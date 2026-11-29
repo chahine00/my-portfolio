@@ -33,6 +33,11 @@
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* The titles' font (loaded in index.html). Body text keeps the system font above. */
   --font-display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* The name "Axihex" as a wordmark, the same everywhere it stands on its own (navbar, footer, the
+     home hexagon, the pillars' center): title case, the titles' font at its boldest, set a touch tight. */
+  --wordmark-font: var(--font-display);
+  --wordmark-weight: 700;
+  --wordmark-tracking: -0.01em;
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
@@ -232,7 +237,9 @@ main {
 }
 
 .navbar__brand {
-  font-weight: 700;
+  font-family: var(--wordmark-font);
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--wordmark-tracking);
   color: var(--text);
 }
 
@@ -3700,6 +3707,20 @@ p.blog-empty {
   background: rgb(0 0 0 / 0.75);
 }
 
+/* With a mouse, the arrows only show while the pointer is over the photo (or a key moves focus onto
+   one), on the page and in the full-screen view. Touch screens can't hover, so they keep them. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery__arrow {
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s;
+  }
+
+  :is(.gallery__main, .lightbox):hover .gallery__arrow,
+  .gallery__arrow:focus-visible {
+    opacity: 1;
+  }
+}
+
 .gallery__arrow--prev {
   left: 12px;
 }
@@ -4557,7 +4578,7 @@ a {
 }
 
 .brand__mark circle {
-  fill: var(--accent);
+  fill: var(--accent-2);
   stroke: none;
 }
 
@@ -6958,9 +6979,10 @@ a {
   align-items: center;
   gap: 8px;
   color: var(--text);
-  font-family: var(--font-display);
+  font-family: var(--wordmark-font);
   font-size: 1.1rem;
-  font-weight: 700;
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--wordmark-tracking);
   text-decoration: none;
 }
 
@@ -6969,12 +6991,12 @@ a {
   height: 22px;
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linejoin: round;
 }
 
 .footer__mark circle {
-  fill: var(--accent);
+  fill: var(--accent-2);
   stroke: none;
 }
 
@@ -7005,8 +7027,9 @@ a {
   align-items: center;
 }
 
-/* A vertical bar between links (not before the first). Decorative: screen readers skip it. */
-.footer__nav li + li::before {
+/* A vertical bar between links (after each but the last, so a wrapped line never starts with a
+   lone bar). Decorative: screen readers skip it. */
+.footer__nav li:not(:last-child)::after {
   content: '|';
   content: '|' / '';
   margin-inline: var(--footer-sep-space);
@@ -7220,7 +7243,8 @@ a {
    Studio page (/studio).
    ------------------------------------------------------------------------------------------------ */
 
-/* The Axihex mark wherever it's drawn bigger than in the navbar: an accent hexagon, cyan dot. */
+/* The Axihex mark: an accent hexagon with a cyan dot, the same everywhere (navbar, footer, home
+   hexagon, pillars, "Built by Axihex", product pages, and the browser tab's icon, public/favicon.svg). */
 :is(.hive__mark, .built-by__mark) {
   flex-shrink: 0;
   fill: none;
@@ -7408,11 +7432,11 @@ a {
 }
 
 .hive__cell--core strong {
-  font-family: var(--font-display);
-  font-size: 4.2cqw;
+  font-family: var(--wordmark-font);
+  font-size: 4.8cqw;
+  font-weight: var(--wordmark-weight);
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--wordmark-tracking);
 }
 
 /* The visitor's cell: dashed and open, an invitation rather than a pillar. */
@@ -8455,6 +8479,8 @@ a {
 }
 
 .built-by__name {
+  font-family: var(--wordmark-font);
+  letter-spacing: var(--wordmark-tracking);
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   -webkit-background-clip: text;
   background-clip: text;
@@ -9701,10 +9727,7 @@ a {
 
   /* The name, as the page's title. */
   .navbar__brand {
-    font-family: var(--font-display);
     font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
   }
 
   .brand__mark {
@@ -9820,7 +9843,7 @@ a {
 }
 
 .product-page__mark circle {
-  fill: var(--accent);
+  fill: var(--accent-2);
   stroke: none;
 }
 
@@ -9847,7 +9870,7 @@ a {
 }
 
 .product-page__studio-mark circle {
-  fill: var(--accent);
+  fill: var(--accent-2);
   stroke: none;
 }
 
@@ -11289,24 +11312,37 @@ a {
 /* The Axihex mark: the logo's hexagon with its dot, glowing softly. */
 .engine__mark {
   fill: none;
-  stroke: var(--accent-2);
+  stroke: var(--accent);
   stroke-width: 2.6;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent-2) 70%, transparent));
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent));
 }
 
 .engine__mark-dot {
   fill: var(--accent-2);
 }
 
-/* The name: smaller, wider apart, in a soft gradient, with an outline in the lens's color under it. */
+/* The name: the wordmark, in a soft gradient. Two layers: under it, an outline in the lens's color
+   (so the glow and lines behind can't blur it); on top, a thin outline in the same gradient as the
+   letters, which thickens them past the font's boldest weight. */
 .engine__name {
-  fill: url(#engine-word);
+  font-family: var(--wordmark-font);
+  font-size: 34px;
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--wordmark-tracking);
+}
+
+.engine__name--halo {
+  fill: var(--e-lens);
   stroke: var(--e-lens);
-  stroke-width: 4px;
-  font-size: 25px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
+  stroke-width: 6px;
+}
+
+.engine__name--bold {
+  fill: url(#engine-word);
+  stroke: url(#engine-word);
+  stroke-width: 1.3px;
+  paint-order: normal;
 }
 
 /* The sockets where the lines plug in. */
@@ -11415,9 +11451,25 @@ a {
     animation-range: var(--hero-top, 64px) calc(var(--hero-top, 64px) + var(--span, 600px));
   }
 
+  /* The two buttons fade on the same clock as the stage that carries them (0.4 → 0.6 of the turn).
+     Faded from the script, their fade and the stage's movement ran on two different clocks: on
+     Android the buttons were redrawn mid-fade at full strength for a moment (a flash) before going. */
+  .engine-hero__actions {
+    opacity: 1;
+    animation: engine-actions-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--hero-top, 64px) + var(--span, 600px) * 0.4) calc(var(--hero-top, 64px) + var(--span, 600px) * 0.6);
+  }
+
   /* Never paused with the rest of the hero's animations: it's the scroll itself. */
-  .engine-hero--asleep .engine-hero__stage {
+  .engine-hero--asleep :is(.engine-hero__stage, .engine-hero__actions) {
     animation-play-state: running !important;
+  }
+}
+
+@keyframes engine-actions-out {
+  to {
+    opacity: 0;
   }
 }
 
@@ -11459,4 +11511,209 @@ a {
 .hive--reading .hive__orbit-light {
   opacity: 0.35;
   animation-duration: 10s;
+}
+
+/* ------------------------------------------------------------------------------------------------
+   The Studio page (StudioPage.tsx): each section gets its own shape, so the page doesn't read as
+   one long stack of identical boxes. Same text everywhere, only the layout changes.
+   On every screen:
+     - what we make: plain, no boxes (a row of three on wide screens, a list on phones);
+     - how we think: the lenses are numbered 01, 02, 03;
+     - "For your idea": a side note with an accent bar, not a box;
+     - the philosophy: big type on its own, a short gradient bar above it, no box.
+   The lenses and the capabilities stay the only cards. */
+.studio-page .offerings .trait {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-page .offerings .trait:hover {
+    background-image: none;
+  }
+}
+
+/* Wide screens: a thin line above the three, which sit in a row. */
+.studio-page .offerings {
+  gap: 28px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.studio-page .lenses {
+  counter-reset: lens;
+}
+
+.studio-page .lens {
+  counter-increment: lens;
+}
+
+/* "01", "02", "03" before each lens's name: decorative, screen readers skip it. */
+.studio-page .lens strong::before {
+  content: '0' counter(lens) '  ';
+  content: '0' counter(lens) '  ' / '';
+  white-space: pre;
+  color: var(--accent);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.studio-page .thinking-client {
+  padding: 2px 0 2px 16px;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  background: none;
+}
+
+.studio-page .philosophy {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.studio-page .philosophy::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin: 0 auto 20px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+/* Phones only: what we make as a list with thin dividers; the lenses as steps down a gradient
+   line, their questions as tags; where products live as small tiles, two by two. */
+@media (max-width: 720px) {
+  .studio-page .offerings {
+    gap: 0;
+    margin-top: 26px;
+    padding-top: 0;
+  }
+
+  .studio-page .offerings .trait {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .studio-page .offerings .trait__icon {
+    grid-row: span 2;
+    margin: 2px 0 0;
+  }
+
+  /* How we think: three steps down a gradient line. */
+  .studio-page .lenses {
+    gap: 0;
+  }
+
+  .studio-page .lens {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 0 0 28px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    translate: none;
+  }
+
+  .studio-page .lens:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The line joining the steps, from under one icon down to the next. */
+  .studio-page .lens::before {
+    inset: 46px auto 4px 19px;
+    width: 2px;
+    height: auto;
+    scale: 1;
+    border-radius: 2px;
+    background: linear-gradient(var(--accent), var(--accent-2));
+    opacity: 0.5;
+  }
+
+  .studio-page .lens:last-child::before {
+    display: none;
+  }
+
+  .studio-page .lens .trait__icon {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  /* The questions: small tags that wrap, beside the line. */
+  .studio-page .lens ul {
+    grid-column: 2;
+    flex-flow: row wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .studio-page .lens ul li {
+    padding: 5px 11px;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    font-size: 0.84rem;
+    line-height: 1.35;
+  }
+
+  .studio-page .lens ul li::before {
+    display: none;
+  }
+
+  /* Where products live: small tiles, two by two. */
+  .studio-page .channels__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .studio-page .channels__list li {
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+
+  .studio-page .channels__list svg {
+    margin: 0;
+  }
+
+  .studio-page .channels__list li > span {
+    font-size: 0.82rem;
+  }
+
+  .studio-page .philosophy p {
+    font-size: 1.5rem;
+    line-height: 1.28;
+  }
+
+  /* The end of the page: the way back sits closer to the buttons. */
+  .studio-page .studio-cta .founder-back {
+    margin-top: 24px;
+  }
 }

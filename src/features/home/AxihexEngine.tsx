@@ -29,6 +29,7 @@ import { Link } from 'react-router'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/iconNames.ts'
 import { pillars } from '../../data/identity.ts'
+import { profile } from '../../data/profile.ts'
 import { openPillar } from '../about/pillarEvents.ts'
 import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
@@ -335,10 +336,13 @@ function AxihexEngine() {
               <polygon className="engine__lens" points={hex(LENS_R)} />
               <polygon className="engine__mark" points={mark} />
               <circle className="engine__mark-dot" cx={CX} cy={MARK_Y} r="4.2" />
-              {/* letter-spacing adds space after the last letter too: nudged right by half of it. */}
-              <text className="engine__name" x={CX + 3} y={CY + 22} textAnchor="middle" dominantBaseline="central">
-                AXIHEX
-              </text>
+              {/* The name, as the wordmark (the same as in the navbar and footer): an outline in the
+                  lens's color under it, then the letters, thickened by an outline of their own. */}
+              {['engine__name engine__name--halo', 'engine__name engine__name--bold'].map((className) => (
+                <text key={className} className={className} x={CX} y={CY + 22} textAnchor="middle" dominantBaseline="central">
+                  {profile.brand}
+                </text>
+              ))}
               {/* The sockets where the lines plug in, and a rivet at each corner. */}
               {[CORE_LEFT, CORE_RIGHT].map((x) => (
                 <g key={x} className="engine__port">

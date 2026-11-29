@@ -1,4 +1,4 @@
-// The Axihex mark: a hexagon outline with a dot in the middle, in the accent color.
+// The Axihex mark: a hexagon outline (accent color) with a dot in the middle (cyan, --accent-2).
 // Used in the navbar (next to the name) and in the About section. Its size and colors are set
 // by the className passed in (see .brand__mark and .axihex__mark in global.css).
 

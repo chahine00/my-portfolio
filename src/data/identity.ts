@@ -18,7 +18,7 @@ import type { IconName } from '../components/iconNames.ts'
 // Writing rule for this page: plain words a visitor uses, no slogans ("transforming ideas",
 // "cutting-edge", "solutions"), and nothing presented as launched before it is.
 export const studioLead =
-  'Axihex is an independent software studio. We spot opportunities, build products around them, and put them in people’s hands. We also take on projects for clients and founders, from a single feature to a complete app.'
+  'Axihex is an independent software studio. We spot opportunities, build products around them, and bring them to screens worldwide. We also partner with clients to turn their ideas into meaningful software solutions that help them achieve their goals.'
 
 // The three things you'll find from Axihex (cards under the Studio page's opening). Our own products first.
 export const offerings: { title: string; text: string; icon: IconName }[] = [

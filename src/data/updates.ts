@@ -352,7 +352,6 @@ It's always a pleasure to see familiar faces (friends, past colleagues, and insp
 
 Grateful for the connections and the opportunity to contribute to the community, and thanks to Nisrine Bou Ghannam for an inspiring collaboration!`,
     images: [
-      '/updates/devfest-2025-with-techlarious/1.jpg',
       '/updates/devfest-2025-with-techlarious/2.jpg',
       '/updates/devfest-2025-with-techlarious/3.jpg',
       '/updates/devfest-2025-with-techlarious/4.jpg',
