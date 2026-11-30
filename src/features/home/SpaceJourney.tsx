@@ -6,15 +6,48 @@
 // scroll-driven animations, "Space journey" in global.css), so it costs nothing to the page's
 // script and stays smooth on phones. Where the browser can't do it, or animations are turned off,
 // it simply isn't there (the page looks as before).
+// In light mode only the nebula and the glow show: a planet and stars don't read on white.
+// Each part is a big layer, so it only exists while its section is within a screen of being seen.
+
+import { useEffect, useRef } from 'react'
+
+// Each part, and the section (id) it goes with.
+const parts = [
+  { className: 'space__nebula', section: 'studio' },
+  { className: 'space__planet', section: 'build' },
+  { className: 'space__stars space__stars--far', section: 'projects' },
+  { className: 'space__stars space__stars--near', section: 'projects' },
+  { className: 'space__core', section: 'contact' },
+]
 
 function SpaceJourney() {
+  const spaceRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const space = spaceRef.current
+    if (!space) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          parts.forEach((part, i) => {
+            if (part.section === entry.target.id) space.children[i].classList.toggle('space__part--away', !entry.isIntersecting)
+          })
+        }
+      },
+      { rootMargin: '100% 0px' },
+    )
+    for (const id of new Set(parts.map((part) => part.section))) {
+      const section = document.getElementById(id)
+      if (section) observer.observe(section)
+    }
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className="space" aria-hidden="true">
-      <div className="space__nebula" />
-      <div className="space__planet" />
-      <div className="space__stars space__stars--far" />
-      <div className="space__stars space__stars--near" />
-      <div className="space__core" />
+    <div ref={spaceRef} className="space" aria-hidden="true">
+      {parts.map((part) => (
+        <div key={part.className} className={part.className} />
+      ))}
     </div>
   )
 }

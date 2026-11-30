@@ -7330,7 +7330,7 @@ a {
      hexagon, so that box showed above it. The hexagon's own colors already show the tap. */
   -webkit-tap-highlight-color: transparent;
   translate: -50% -50%;
-  transition: scale 0.35s cubic-bezier(0.34, 1.4, 0.64, 1), filter 0.35s;
+  transition: scale 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
   animation: hive-wave 5s ease-in-out infinite;
   animation-delay: calc(var(--i) * -0.7s);
 }
@@ -7389,7 +7389,30 @@ a {
 .hive__cell--on {
   z-index: 2;
   scale: 1.07;
-  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--accent) 40%, transparent));
+}
+
+/* Its glow: a blurred hexagon under it, drawn once as part of the cell. (A drop-shadow on the cell
+   itself, which floats, was blurred again on every frame: too much for phones.) */
+.hive__glow {
+  position: absolute;
+  inset: 0;
+  translate: 0 8px;
+  filter: blur(18px);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.hive__glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.hive__cell--on .hive__glow {
+  opacity: 1;
 }
 
 .hive__cell--on .hive__hex {
@@ -11172,20 +11195,45 @@ a {
   animation: none;
 }
 
-.hive__hex::before {
+/* Two overlays on the cell, over the hexagon: "::after" is its edge (the ring between the outer and
+   the inner hexagon), "::before" a soft wash inside it (below). Each is cut to its own shape, outside
+   the hexagon's own clips: inside them, every cell needed extra masks on the graphics chip. */
+.hive__cell::before,
+.hive__cell::after {
   content: '';
   position: absolute;
-  inset: 0;
-  background: var(--accent-2);
+  z-index: 1;
   opacity: 0;
   pointer-events: none;
+}
+
+.hive__cell::after {
+  inset: 0;
+  clip-path: polygon(
+    evenodd,
+    50% 0,
+    100% 25%,
+    100% 75%,
+    50% 100%,
+    0 75%,
+    0 25%,
+    50% 0,
+    50% 1.5px,
+    calc(100% - 1.5px) calc(25% + 0.75px),
+    calc(100% - 1.5px) calc(75% - 0.75px),
+    50% calc(100% - 1.5px),
+    1.5px calc(75% - 0.75px),
+    1.5px calc(25% + 0.75px),
+    50% 1.5px
+  );
+  background: var(--accent-2);
 }
 
 /* The twinkle that shows the pillars can be clicked: it lights them in order, 01 → 05, one every
    0.7s, in step with the orbit's line. "Your idea" (a link, not a pillar) stays out of it, so the
    line passes it quietly before starting again at 01. */
-.hive__cell:not(.hive__cell--core, .hive__cell--on, .hive__cell--you) .hive__hex::before,
-.hive__cell:not(.hive__cell--core, .hive__cell--on, .hive__cell--you) .hive__hex-inner::after {
+.hive--settled .hive__cell:not(.hive__cell--core, .hive__cell--on, .hive__cell--you)::before,
+.hive--settled .hive__cell:not(.hive__cell--core, .hive__cell--on, .hive__cell--you)::after {
   animation: hive-cycle-light 4.2s ease-in-out infinite;
   animation-delay: calc(var(--i) * 0.7s);
 }
@@ -11205,17 +11253,13 @@ a {
    runs in the full brand gradient (indigo to a bright cyan), the cell's inside takes a soft wash of
    the same color as the light passes, and the orbit's line is the indigo accent, thicker, with a
    stronger glow. Same timing as above, so it still runs from cell to cell. */
-.hive__hex-inner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1; /* under the icon and word, over the cell's own background */
+.hive__cell::before {
+  inset: 1.5px;
+  clip-path: var(--hex);
   background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, #06b6d4 14%, transparent));
-  opacity: 0;
-  pointer-events: none;
 }
 
-:root[data-theme='light'] .hive__hex::before {
+:root[data-theme='light'] .hive__cell::after {
   background: linear-gradient(150deg, var(--accent), #06b6d4);
 }
 
@@ -11230,7 +11274,7 @@ a {
 }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .hive__hex::before {
+  :root:not([data-theme='dark']) .hive__cell::after {
     background: linear-gradient(150deg, var(--accent), #06b6d4);
   }
 
@@ -11256,7 +11300,7 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hive__hex-inner::after {
+  .hive__cell::before {
     animation: none !important;
   }
 }
@@ -11267,7 +11311,7 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hive__hex::before {
+  .hive__cell::after {
     animation: none !important;
   }
 }
@@ -11451,40 +11495,170 @@ a {
   --e-shine: rgb(255 255 255 / 0.75);
 }
 
-/* --- The stage's hold-back, in step with the scroll. Set from a script, it was always drawn one
-   frame after the browser had already moved the page, so the engine and the buttons under it
-   wobbled while scrolling. Where the browser can drive an animation from the scroll position
-   itself, it does it here instead (the same movement: holding back in step with the scroll, then
-   stepping back to 65% over the second half), with no lag. Elsewhere the script's version above
-   stays. */
+/* --- The turn, in step with the scroll. Set from a script (--p), every scroll step restyled the
+   whole hero on the page's main thread, one frame after the browser had already moved the page:
+   on Android it lagged, and the engine and its buttons wobbled. Where the browser can drive an
+   animation from the scroll position itself, every part of the turn is one here (only opacity and
+   movement, at the same points of the turn as the --p rules above), and HomeHero.tsx leaves --p at
+   0. Elsewhere the script's version above stays. */
 @supports (animation-timeline: scroll()) {
+  .engine-hero {
+    --t0: var(--hero-top, 64px);
+  }
+
   .engine-hero__stage {
     transform: none;
     scale: none;
     animation: engine-stage-hold linear both;
     animation-timeline: scroll(root block);
-    animation-range: var(--hero-top, 64px) calc(var(--hero-top, 64px) + var(--span, 600px));
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px));
   }
 
-  /* The two buttons fade on the same clock as the stage that carries them (0.4 → 0.6 of the turn).
-     Faded from the script, their fade and the stage's movement ran on two different clocks: on
-     Android the buttons were redrawn mid-fade at full strength for a moment (a flash) before going. */
+  .engine-hero__text {
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.4);
+  }
+
+  .engine-hero__after {
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.1667);
+  }
+
+  .engine__links {
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.3333);
+  }
+
+  .engine__side--in {
+    animation: engine-side-in-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.3333);
+  }
+
+  .engine__side--out {
+    animation: engine-side-out-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.3333);
+  }
+
   .engine-hero__actions {
     opacity: 1;
-    animation: engine-actions-out linear both;
+    animation: engine-turn-out linear both;
     animation-timeline: scroll(root block);
-    animation-range: calc(var(--hero-top, 64px) + var(--span, 600px) * 0.4) calc(var(--hero-top, 64px) + var(--span, 600px) * 0.6);
+    animation-range: calc(var(--t0) + var(--span, 600px) * 0.4) calc(var(--t0) + var(--span, 600px) * 0.6);
+  }
+
+  /* On the parts around and inside the ones that have an entrance of their own: two animations of
+     one property on one element would bring both back to the page's main thread. */
+  .engine__readout-turn {
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.2857);
+  }
+
+  .engine__lean {
+    animation: engine-core-grow linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px));
+  }
+
+  .engine__node {
+    animation: engine-node-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--t0) + var(--span, 600px) * (0.38 + 0.0364 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.683 + 0.0364 * var(--k)));
+  }
+
+  .engine__node-word {
+    animation: engine-turn-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--t0) + var(--span, 600px) * (0.562 + 0.0364 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.683 + 0.0364 * var(--k)));
   }
 
   /* Never paused with the rest of the hero's animations: it's the scroll itself. */
-  .engine-hero--asleep :is(.engine-hero__stage, .engine-hero__actions) {
+  .engine-hero--asleep
+    :is(
+      .engine-hero__stage,
+      .engine-hero__text,
+      .engine-hero__after,
+      .engine-hero__actions,
+      .engine__links,
+      .engine__side,
+      .engine__readout-turn,
+      .engine__lean,
+      .engine__node,
+      .engine__node-word
+    ) {
     animation-play-state: running !important;
   }
 }
 
-@keyframes engine-actions-out {
+/* The light running along the lines is redrawn on every frame (with its glow), the one part of the
+   engine the browser can't just slide. It's the costliest thing on a phone, so on touch screens it
+   holds still from the moment the turn starts (it's fading out anyway), and everywhere it's gone
+   once faded (HomeHero.tsx sets both classes). */
+@media (hover: none) {
+  .engine-hero--turning .engine__flow {
+    animation-play-state: paused;
+  }
+}
+
+.engine-hero--turned :is(.engine__links, .engine__side) {
+  visibility: hidden;
+}
+
+@keyframes engine-turn-out {
+  from {
+    opacity: 1;
+  }
   to {
     opacity: 0;
+  }
+}
+
+@keyframes engine-turn-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A third of the whole slide (12cqw): they've faded by then. */
+@keyframes engine-side-in-out {
+  to {
+    opacity: 0;
+    translate: 4cqw 0;
+  }
+}
+
+@keyframes engine-side-out-out {
+  to {
+    opacity: 0;
+    translate: -4cqw 0;
+  }
+}
+
+@keyframes engine-core-grow {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.05;
+  }
+}
+
+@keyframes engine-node-out {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--to-cx) * 0.35), calc(var(--to-cy) * 0.35)) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
   }
 }
 
@@ -11510,8 +11684,8 @@ a {
 /* The pillars while the visitor reads (PillarHive.tsx, hive--reading: set by a click, a tap or the
    keys, not by hover). Everything goes quiet: the twinkle stops, the cells stop floating (frozen
    where they are, no jump), and the line around the center fades to a faint, slow glide. */
-.hive--reading .hive__cell .hive__hex::before,
-.hive--reading .hive__cell .hive__hex-inner::after {
+.hive--reading .hive__cell.hive__cell.hive__cell::before,
+.hive--reading .hive__cell.hive__cell.hive__cell::after {
   animation: none;
 }
 
@@ -11893,21 +12067,11 @@ a {
   #contact { view-timeline: --sj-contact block; }
 
   .space {
-    /* Light mode: daytime space. A lavender planet with a clear indigo rim and a cyan haze of
-       atmosphere, and stars in the brand's indigo and cyan, a little bigger than at night so they
-       read on white. */
+    /* Light mode: only the soft colors (the nebula, the engine's glow). No planet and no stars there
+       (hidden below): on white, stars read as specks and the planet's rim as a stray band. */
     --sj-nebula-1: rgb(139 92 246 / 0.13);
     --sj-nebula-2: rgb(217 70 239 / 0.08);
     --sj-nebula-3: rgb(99 102 241 / 0.1);
-    --sj-planet: rgb(232 230 255 / 0.96);
-    --sj-rim: rgb(99 102 241 / 0.6);
-    --sj-atmo: rgb(56 189 248 / 0.2);
-    --sj-star: rgb(99 102 241 / 0.5);
-    --sj-star-bright: rgb(14 165 233 / 0.6);
-    --sj-s1: 1.5px;
-    --sj-s2: 2.2px;
-    --sj-s3: 2.8px;
-    --sj-s4: 1.8px;
     --sj-core: rgb(99 102 241 / 0.16);
     display: block;
     position: fixed;
@@ -11921,6 +12085,12 @@ a {
     position: absolute;
     opacity: 0;
     will-change: opacity, transform;
+  }
+
+  /* Its section is more than a screen away (SpaceJourney.tsx): not there at all. Each part is a
+     layer as big as the screen or more, and a phone kept all five in memory all the time. */
+  .space > .space__part--away {
+    display: none;
   }
 
   /* Behind the pillars: three soft clouds, violet, magenta and indigo, around the screen's middle. */
@@ -11939,6 +12109,20 @@ a {
     0% { opacity: 0; transform: scale(1.2) rotate(-4deg); }
     35%, 65% { opacity: 1; transform: none; }
     100% { opacity: 0; transform: scale(0.92) rotate(3deg); }
+  }
+
+  /* Phones: it only fades. Turning and scaling a layer bigger than the screen, right behind the
+     hero's turn into the pillars, was too much for them. */
+  @media (max-width: 720px) {
+    .space__nebula {
+      inset: 0;
+      animation-name: sj-nebula-phone;
+    }
+
+    @keyframes sj-nebula-phone {
+      0%, 100% { opacity: 0; }
+      35%, 65% { opacity: 1; }
+    }
   }
 
   /* What we build: a planet's curve at the bottom of the screen, with a lit rim and a haze of
@@ -12054,6 +12238,17 @@ a {
   }
 }
 
+/* Light: no planet, no stars (written twice, like the theme). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .space > :is(.space__planet, .space__stars) {
+    display: none;
+  }
+}
+
+:root[data-theme='light'] .space > :is(.space__planet, .space__stars) {
+  display: none;
+}
+
 /* Dark: a deep nebula, a dark planet with a cyan rim, white stars. Written twice, like the theme
    (computer is dark and nothing picked; dark picked with the toggle). */
 @media (prefers-color-scheme: dark) {
@@ -12088,110 +12283,6 @@ a {
   --sj-s2: 1.6px;
   --sj-s3: 2px;
   --sj-s4: 1.2px;
-}
-
-/* ================================================================================================
-   What we build: the plates dock with the scroll (HeroMark.tsx). Where the browser can drive an
-   animation from the scroll, the saucer no longer flies together on its own when it comes on
-   screen: the scroll brings it together. As the drawing comes up the screen, the three plates float
-   in from their scattered places, at their tilts, and lock into the saucer one after another (the
-   belly, then the rim, then the dome), with a small overshoot as each one clicks into place; then
-   the rim's lights dock along its edge and switch on, and the beam shines down. Scrolling back up
-   takes it apart again. The plates dock one at a time, spread over most of the drawing's way up the
-   screen, so the forming can be seen; the beam comes on just past the middle of the screen.
-   Elsewhere, the timed assembly above stays.
-   ================================================================================================ */
-@supports (animation-timeline: view()) {
-  .layer-drawing {
-    view-timeline: --dock block;
-  }
-
-  .layer-drawing .plate-place {
-    animation: saucer-dock linear both;
-    animation-timeline: --dock;
-    /* One plate after the other, each over a long stretch of the scroll (so the saucer can be seen
-       forming, even when scrolling fast): the belly starts as soon as the drawing comes up the
-       screen, the rim when the belly is halfway, the dome last, landing as the drawing passes the
-       middle of the screen. */
-    animation-range: cover calc((2 - var(--i)) * 14%) cover calc(26% + (2 - var(--i)) * 13%);
-  }
-
-  .layer-drawing .rim-light-place {
-    animation: saucer-assemble linear both;
-    animation-timeline: --dock;
-    animation-range: cover calc(44% + var(--k) * 1.5%) cover calc(50% + var(--k) * 1.5%);
-  }
-
-  /* The lights flare on as they land (a burst of glow), then twinkle as before. */
-  .layer-drawing .rim-light {
-    animation:
-      rim-light-on linear both,
-      rim-light-blink 2.4s ease-in-out calc(var(--k) * 0.4s) infinite;
-    animation-timeline: --dock, auto;
-    animation-range: cover calc(48% + var(--k) * 1.5%) cover calc(54% + var(--k) * 1.5%), normal;
-  }
-
-  .layer-drawing .saucer-beam {
-    animation:
-      saucer-beam-in linear both,
-      saucer-beam-pulse 3.2s ease-in-out infinite;
-    animation-timeline: --dock, auto;
-    animation-range: cover 54% cover 62%, normal;
-  }
-
-  .layer-drawing .saucer-shadow {
-    animation: saucer-shadow-in linear both;
-    animation-timeline: --dock;
-    animation-range: cover 0% cover 52%;
-  }
-
-  /* The scroll drives them now: never held back until the drawing is "on screen". */
-  .layer-drawing :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam, .saucer-shadow) {
-    animation-play-state: running !important;
-  }
-}
-
-@keyframes saucer-dock {
-  0% {
-    transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-turn)) scale(var(--from-scale, 2.2));
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  /* Just past its place, a touch too big: then it settles in (the click). */
-  86% {
-    transform: translate(0, -4px) scale(1.05);
-  }
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes rim-light-on {
-  0% {
-    scale: 0.4;
-    filter: none;
-  }
-  55% {
-    scale: 1.7;
-    filter: drop-shadow(0 0 6px var(--plate-light));
-  }
-  100% {
-    scale: 1;
-  }
-}
-
-.layer-drawing .rim-light {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .layer-drawing :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam, .saucer-shadow) {
-    animation: none !important;
-  }
 }
 
 /* --- The name in the hexagon: Unbounded (wide, rounded, made for display), only here, so the core
@@ -12432,5 +12523,204 @@ a {
 
   .back-row__all {
     min-height: 44px;
+  }
+}
+
+/* ================================================================================================
+   The contacts as one card (Contact.tsx), on every screen: a row per contact, thin dividers
+   between them, the same frame as the form beside it. Email leads, with a filled icon. A row lights
+   up in the accent under the mouse, with a bar on its left edge, and its arrow moves.
+   ================================================================================================ */
+.contact-aside .contact-tiles {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow-lift);
+}
+
+.contact-aside .contact-tile {
+  position: relative;
+  padding-right: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  transition: background-color 0.2s;
+}
+
+.contact-aside .contact-tile--phones {
+  padding-right: 18px;
+}
+
+.contact-aside .contact-tile + .contact-tile {
+  border-top: 1px solid var(--border);
+}
+
+.contact-aside .contact-tile__main {
+  min-height: 56px;
+  padding-right: 18px;
+  border-radius: 0;
+}
+
+.contact-aside .contact-tile__main:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.contact-aside .contact-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(var(--accent), var(--accent-2));
+  transform: scaleY(0);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+
+.contact-aside .contact-tile--lead .contact-tile__icon {
+  background: var(--accent-fill);
+  color: #fff;
+}
+
+.contact-tile__go {
+  flex-shrink: 0;
+  display: grid;
+  margin-left: auto;
+  color: var(--muted);
+  transition: color 0.2s, translate 0.2s;
+}
+
+/* The numbers on a finger-friendly height, the WhatsApp buttons in line with the arrows. */
+.contact-phones__list {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  row-gap: 12px;
+}
+
+.contact-phones__number {
+  justify-self: start;
+}
+
+/* Stacked above the form: every row only as tall as it needs, so the form comes soon. */
+@media (max-width: 860px) {
+  .contact-aside .contact-tiles {
+    grid-auto-rows: auto;
+  }
+}
+
+.contact-aside .contact-tile:hover {
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-aside .contact-tile:hover {
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+
+  .contact-aside .contact-tile:hover::before {
+    transform: none;
+  }
+
+  .contact-tile__main:hover .contact-tile__go {
+    color: var(--accent);
+    translate: 3px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-aside .contact-tile::before,
+  .contact-tile__go {
+    transition: none;
+  }
+}
+
+/* --- The footer on phones (Footer.tsx): the five links on one line, spread evenly, with no "|"
+   (one hung at the end of the line when they wrapped), and what it is over where it is, each on its
+   own line. On the very narrowest screens the links wrap, with nothing hanging. */
+@media (max-width: 480px) {
+  .footer__brand p > span {
+    display: block;
+  }
+
+  .footer__brand p > .footer__dot {
+    display: none;
+  }
+
+  .footer__nav ul {
+    justify-content: space-between;
+    gap: 0 10px;
+  }
+
+  .footer__nav li:not(:last-child)::after {
+    display: none;
+  }
+
+  .footer__nav a {
+    padding: 10px 0;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+}
+
+/* --- Nothing moves out of sight: the honeycomb's light and float (PillarHive.tsx), the saucer's float
+   and lights (HeroMark.tsx) and the hidden back-to-top button's arrow pause, and go on from where
+   they were. The scattered plates waiting to form (.plate-place…) aren't touched. */
+.hive[data-away] :is(.hive__cell, .hive__orbit-light),
+.hive[data-away] .hive__cell::before,
+.hive[data-away] .hive__cell::after,
+.layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam),
+.layer-figure:has(> .layer-drawing[data-away]) figcaption::before,
+.back-to-top:not(.back-to-top--visible) svg {
+  animation-play-state: paused !important;
+}
+
+/* --- The honeycomb opening (PillarHive.tsx), right while the hero turns: only the cells move. Their
+   float holds still (and goes on from there, with no jump), and the twinkle and the orbit's light,
+   which run in step, start together once the cells have landed (.hive--settled). */
+.hive:not(.hive--settled) .hive__cell {
+  animation-play-state: paused;
+}
+
+.hive:not(.hive--settled) .hive__orbit-light {
+  animation: none;
+}
+
+/* The chosen cell's glow comes in with the cell, not before it. */
+.hive:not(.hive--opened) .hive__glow {
+  opacity: 0;
+}
+
+.hive--opened .hive__glow {
+  transition: opacity 0.5s ease 0.15s;
+}
+
+.hive--settled .hive__glow {
+  transition: opacity 0.35s;
+}
+
+/* Each number's country, small, after it. */
+.contact-phones__country {
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.contact-phones__country::before {
+  content: '· ';
+}
+
+/* The numbers line their countries up (digits all as wide, the same room for both numbers). */
+.contact-phones__value {
+  min-width: 9.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The very narrowest phones: no room for it beside the WhatsApp button; the flag says it. */
+@media (max-width: 350px) {
+  .contact-phones__country {
+    display: none;
   }
 }

@@ -11,7 +11,7 @@
 //   the caption under the drawing says what it means. An input also shows what the engine does
 //   with it: the hexagon flashes as the light reaches it, then the three outputs glow in turn (at rest, it's the studio's line: we spot
 //   opportunities, engineer solutions, and bring products to market).
-// - Each one leads somewhere: an output to a project we built of that kind (in Selected work), an
+// - Each one leads somewhere: an output to a project of that kind (in Selected work), an
 //   input to the Explore pillar. With a mouse or the keyboard, a click goes there; on a touch
 //   screen, the first tap explains it and a second tap goes there.
 // - With a mouse, the hexagon and its rings lean a little toward the pointer.
@@ -106,7 +106,8 @@ const outputs: { label: string; icon: IconName; note: string; project: string }[
   { label: 'Mobile apps', icon: 'smartphone', note: 'Cross-platform apps for iOS and Android, from the first version to the stores.', project: 'cinetwork' },
   { label: 'AI tools', icon: 'ai', note: 'AI that does real work in a product: LLM features, smart search, assistants.', project: 'boxmind-ai-backend' },
 ]
-const OUTPUT_GOES = 'see one we built'
+// Not "one we built": some of this work is the founder's, from a previous job (src/data/projects.ts).
+const OUTPUT_GOES = 'see related work'
 
 // Where an input or output leads.
 function go(side: 'in' | 'out', row: number) {
@@ -473,15 +474,18 @@ function AxihexEngine() {
       </div>
 
       {/* What the lit part means (or the whole idea, at rest). */}
-      <p id="engine-readout" className={readout ? 'engine__readout' : 'engine__readout engine__readout--rest'} aria-live="polite">
-        {readout ? (
-          <span key={readout}>{readout}</span>
-        ) : (
-          <span key="rest" className="engine__tagline">
-            {RESTING[0]} <strong>{RESTING[1]}</strong>
-          </span>
-        )}
-      </p>
+      {/* The box around it fades it out as the hero scrolls away (global.css). */}
+      <div className="engine__readout-turn">
+        <p id="engine-readout" className={readout ? 'engine__readout' : 'engine__readout engine__readout--rest'} aria-live="polite">
+          {readout ? (
+            <span key={readout}>{readout}</span>
+          ) : (
+            <span key="rest" className="engine__tagline">
+              {RESTING[0]} <strong>{RESTING[1]}</strong>
+            </span>
+          )}
+        </p>
+      </div>
     </div>
   )
 }

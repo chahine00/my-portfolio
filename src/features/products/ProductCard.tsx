@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router'
 import { statusLabel, type Product } from '../../data/products.ts'
-import { asset, fallbackTo, thumb } from '../../utils/asset.ts'
+import { asset, fallbackTo, thumb, webpSet } from '../../utils/asset.ts'
 import Icon from '../../components/Icon.tsx'
 
 function ProductCard({ product, featured = false }: { product: Product; featured?: boolean }) {
@@ -16,6 +16,8 @@ function ProductCard({ product, featured = false }: { product: Product; featured
           <img
             className="work-image"
             src={featured ? asset(cover) : thumb(cover)}
+            srcSet={featured ? webpSet(cover) : undefined}
+            sizes={featured ? '(max-width: 720px) 92vw, 560px' : undefined}
             onError={fallbackTo(cover)}
             alt={product.imageAlt ?? product.name}
             width={1600}

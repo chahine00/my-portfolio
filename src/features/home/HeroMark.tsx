@@ -13,9 +13,6 @@
 //   hexagons become the lights around the rim. A soft beam then shines down from it. It plays each
 //   time you scroll down to the drawing (not when scrolling back up to it), and again when the
 //   navbar's Home link (or the back-to-top button) brings you back to the top.
-//   Where the browser can drive animations from the scroll (most today), the scroll itself brings
-//   it together instead ("the plates dock with the scroll" in global.css): scrolling down docks the
-//   plates one after another, scrolling back up takes them apart. The timed version is the fallback.
 // Colors follow the theme (light / dark): see "Home hero" in global.css.
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
@@ -60,6 +57,8 @@ const R = 115
 const SQUASH = 44 / (R * Math.sin(Math.PI / 3))
 const THICK = 9
 const SPIN_MS = 700
+// Longer than the whole formation (the beam lands last, 4.2s in, global.css).
+const FORMATION_MS = 5000
 
 // The six corners after turning the plate by "turn" degrees around its vertical axis.
 function corners(turn: number) {
@@ -169,6 +168,29 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
     return () => {
       observer.disconnect()
       window.removeEventListener(BACK_AT_TOP_EVENT, replay)
+    }
+  }, [])
+
+  // Out of sight, its endless movements (the plates' float, the lights) pause (global.css, data-away):
+  // an SVG's parts are redrawn on every frame. Scrolled past it, that waits until the formation is
+  // surely over, so coming back never finds it half done.
+  useEffect(() => {
+    const drawing = drawingRef.current
+    if (!drawing) return
+    let timer = 0
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer)
+        if (entry.isIntersecting) drawing.removeAttribute('data-away')
+        else if (entry.boundingClientRect.top > 0) drawing.setAttribute('data-away', '')
+        else timer = window.setTimeout(() => drawing.setAttribute('data-away', ''), FORMATION_MS)
+      },
+      { rootMargin: '200px 0px' },
+    )
+    observer.observe(drawing)
+    return () => {
+      window.clearTimeout(timer)
+      observer.disconnect()
     }
   }, [])
 

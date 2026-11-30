@@ -54,15 +54,28 @@ location / {
     try_files $uri $uri.html /index.html;
 }
 
+# Compress text files (by default nginx only compresses HTML).
+gzip_vary on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_types text/css application/javascript application/json application/xml text/xml text/plain image/svg+xml;
+
 # Files with a hash in their name never change: let browsers keep them for a year.
-location /assets/ {
-    expires 1y;
-    add_header Cache-Control "public, immutable";
+location ^~ /assets/ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+    try_files $uri =404;
+}
+
+# Photos and icons keep their names when replaced: browsers keep them for a week.
+location ~* \.(?:jpg|jpeg|png|webp|avif|svg|ico)$ {
+    add_header Cache-Control "public, max-age=604800";
+    try_files $uri =404;
 }
 ```
 
 Don't add `$uri/` to `try_files`: project photos live in `projects/<slug>/`, a folder with the
 same name as the project's page, and nginx would send the page there instead.
+After adding photos: `sh scripts/make-thumbs.sh` and `node scripts/make-webp.mjs` (the light copies).
 After changing the config: `sudo nginx -t && sudo systemctl reload nginx`.
 
 ## Which file teaches what

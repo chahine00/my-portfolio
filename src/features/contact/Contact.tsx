@@ -1,4 +1,4 @@
-// The "Contact" section: a box per contact (email, phones, LinkedIn…), then a form that sends a message.
+// The "Contact" section: one card with a row per contact (email, phones, LinkedIn…), beside a form that sends a message.
 // It uses STATE for the form fields and the sending status, so it's a good one to study.
 
 // useState is a React "hook". It lets a component remember values,
@@ -76,7 +76,7 @@ function Contact() {
     }
   }
 
-  // The "Phone numbers" box: one box for all the numbers, a row per number. Clicking a number copies it;
+  // The "Phone numbers" row of the card: one row for all the numbers, a row per number. Clicking a number copies it;
   // a number that's on WhatsApp also gets the WhatsApp button.
   function renderPhones() {
     return (
@@ -95,7 +95,7 @@ function Contact() {
                     type="button"
                     className="contact-phones__number"
                     onClick={() => copyNumber(phone.label, phone.value)}
-                    aria-label={`Copy ${phone.value}`}
+                    aria-label={`Copy ${phone.value}${phone.country ? ` (${phone.country})` : ''}`}
                     title="Click to copy"
                   >
                     {phone.flag && <img src={asset(phone.flag)} alt="" className="contact-flag" loading="lazy" decoding="async" />}
@@ -109,6 +109,7 @@ function Contact() {
                         {isCopied ? 'Copied!' : ''}
                       </span>
                     </span>
+                    {phone.country && <span className="contact-phones__country">{phone.country}</span>}
                   </button>
                   {phone.whatsapp && (
                     <a
@@ -116,7 +117,7 @@ function Contact() {
                       target="_blank"
                       rel="noreferrer"
                       className="contact-tile__whatsapp"
-                      aria-label={`WhatsApp ${phone.value}`}
+                      aria-label={`WhatsApp ${phone.value}${phone.country ? ` (${phone.country})` : ''}`}
                       title="Chat on WhatsApp"
                     >
                       {/* Icon only; screen readers get the aria-label above. */}
@@ -161,24 +162,25 @@ function Contact() {
 
   return (
     <section id="contact" className="section">
-      {/* One box per contact, read from src/data/contact.ts. Clicking the box opens the contact
-          (email, LinkedIn…); on a phone box it copies the number. A number that's on WhatsApp also gets a small
+      {/* One row per contact, read from src/data/contact.ts. Clicking the row opens the contact
+          (email, LinkedIn…); on a phone number it copies it. A number that's on WhatsApp also gets a small
           "WhatsApp" button: only that button opens the chat. Links starting with https open in a new tab. */}
       <SectionTitle label="Contact" title="Let's" accent="talk." />
       {/* Axihex builds and maintains its own apps first, and also welcomes projects and collaborations:
           the intro names both, in that order, like the form's topic choices (src/data/identity.ts). */}
       <p className="contact-intro">
-        Using one of our apps and need help, or have feedback? Have a project or a collaboration in mind? Reach out by
-        email, on LinkedIn, or with the form.
+        Need help with something we built, or have feedback? Planning a project or a collaboration? Send us a message,
+        or reach out directly by email, phone or LinkedIn.
       </p>
 
       {/* Two boxes side by side on wide screens, level at the top and the bottom: the ways to reach
           out on the left, the message form on the right. Stacked on phones. */}
       <div className="contact-layout">
         <div className="contact-aside">
+          {/* One card, a row per contact (global.css, "The contacts as one card"). */}
           <ul className="contact-tiles">
-            {/* The phone numbers share one "Phone numbers" box (renderPhones below), placed where the first number
-                is in the list; every other contact gets its own box. */}
+            {/* The phone numbers share one "Phone numbers" row (renderPhones above), placed where the first number
+                is in the list; every other contact gets its own row. */}
             {contacts.map((contact) => {
               if (isPhone(contact)) return contact === phones[0] ? renderPhones() : null
               const icon = contact.icon
@@ -201,13 +203,17 @@ function Contact() {
                 </>
               )
               return (
-                <li key={contact.label} className="contact-tile">
+                <li key={contact.label} className={icon === 'email' ? 'contact-tile contact-tile--lead' : 'contact-tile'}>
                   <a
                     href={contact.href}
                     className="contact-tile__main"
                     {...(contact.href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
                   >
                     {content}
+                    {/* Where the row goes: another site, or the mail app. */}
+                    <span className="contact-tile__go" aria-hidden="true">
+                      <Icon name={contact.href.startsWith('http') ? 'external' : 'arrow-right'} size={16} />
+                    </span>
                   </a>
                 </li>
               )

@@ -23,7 +23,11 @@ function Footer() {
             <AxihexMark className="footer__mark" /> {profile.brand}
           </Link>
           {/* What it is and where. */}
-          <p>Independent software studio · {profile.location}</p>
+          <p>
+            <span>Independent software studio</span>
+            <span className="footer__dot"> · </span>
+            <span>{profile.location}</span>
+          </p>
         </div>
 
         <nav className="footer__nav" aria-label="Footer">

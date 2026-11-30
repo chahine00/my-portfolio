@@ -6,6 +6,7 @@ export interface ContactLink {
   value: string // the text shown, e.g. your number or email
   href: string // where clicking goes: "tel:", "mailto:" or a normal https:// link
   flag?: string // optional flag image from public/flags, shown before the value
+  country?: string // the number's country, written after it, e.g. 'Lebanon'
   icon?: 'email' | 'linkedin' | 'github' // contacts with an icon also show in the hero and footer
   whatsapp?: string // a wa.me chat link: shows a small WhatsApp button next to the number
 }
@@ -29,6 +30,7 @@ export const contacts: ContactLink[] = [
     value: '+961 71 994 614',
     href: 'tel:+96171994614',
     flag: '/flags/lb.svg',
+    country: 'Lebanon',
     whatsapp: whatsapp('96171994614'),
   },
   {
@@ -36,6 +38,7 @@ export const contacts: ContactLink[] = [
     value: '+39 349 663 0786',
     href: 'tel:+393496630786',
     flag: '/flags/it.svg',
+    country: 'Italy',
     whatsapp: whatsapp('393496630786'),
   },
   {

@@ -13,47 +13,65 @@ import { hasProducts } from '../products/shownProducts.ts'
 function HomeHero() {
   const heroRef = useRef<HTMLElement>(null)
 
-  // How far the hero has scrolled away, as --p: 0 at the top, 1 once 80% of its height has been
-  // scrolled (on phones, 48%: the screen is short, so the turn into the pillars happens while the
-  // hexagon is still on it). A long stretch, so the turn is slow enough to watch; the stage holds
-  // back more to match, and the hero keeps room under it (global.css, --hold-k and --span-gap). Set straight on the element (no re-render), at most
-  // once a frame. Visitors who turn off animations keep the engine as it is (the CSS ignores --p).
+  // The turn runs over a stretch of scroll: from the hero's top, over 80% of its height (on phones,
+  // 48%: the screen is short, so the turn into the pillars happens while the hexagon is still on
+  // it). A long stretch, so the turn is slow enough to watch; the stage holds back more to match,
+  // and the hero keeps room under it (global.css, --hold-k and --span-gap).
+  // Where the browser can drive animations from the scroll (most today), it plays the whole turn
+  // itself between --hero-top and --hero-top + --span (global.css), and a scroll step here only
+  // checks where it is, to set a class or two along the way. Elsewhere this also sets --p, the turn's progress
+  // from 0 to 1, at most once a frame. Visitors who turn off animations keep the engine as it is.
   useEffect(() => {
     const hero = heroRef.current
     if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const phone = window.matchMedia('(max-width: 720px)')
+    const scrollDriven = CSS.supports('animation-timeline: scroll()')
     let frame = 0
-    // What was last written, so nothing is rewritten unchanged: each write makes the browser
-    // re-check the hero's styles, and past the turn (or before it) every scroll step was a no-op.
+    let top = -1
+    let span = -1
     let lastP = ''
-    let lastSpan = ''
-    let lastTop = ''
+    let stage = ''
     const update = () => {
       frame = 0
+      const p = Math.min(Math.max((window.scrollY - top) / Math.max(span, 1), 0), 1)
+      if (!scrollDriven) {
+        const next = p.toFixed(3)
+        if (next !== lastP) hero.style.setProperty('--p', (lastP = next))
+      }
+      // Turning: started. Turned: the inputs, outputs and lines have faded. Pillars: the pillar
+      // nodes are out, so they can be clicked (before that they're hidden in the hexagon).
+      const nextStage = `${p > 0.02}${p > 0.36}${p > 0.65}`
+      if (nextStage === stage) return
+      stage = nextStage
+      hero.classList.toggle('engine-hero--turning', p > 0.02)
+      hero.classList.toggle('engine-hero--turned', p > 0.36)
+      hero.classList.toggle('engine-hero--pillars', p > 0.65)
+    }
+    // Where the hero starts and how long the turn is, only when the layout changes (reading them
+    // while scrolling is slow). A pixel's difference is rounding: rewriting them for that would
+    // restart the browser's animations in the middle of a scroll.
+    const measure = () => {
       const box = hero.getBoundingClientRect()
-      const span = box.height * (phone.matches ? 0.48 : 0.8)
-      const p = Math.min(Math.max(-box.top / span, 0), 1).toFixed(3)
-      const spanPx = `${Math.round(span)}px`
-      if (spanPx !== lastSpan) hero.style.setProperty('--span', (lastSpan = spanPx))
-      // Where the hero starts on the page: the stage's movement (global.css) is driven by the
-      // browser from the scroll position itself, between this point and this point + --span.
-      const topPx = `${Math.round(box.top + window.scrollY)}px`
-      if (topPx !== lastTop) hero.style.setProperty('--hero-top', (lastTop = topPx))
-      if (p === lastP) return
-      hero.style.setProperty('--p', (lastP = p))
-      // The pillar nodes are out: they can be clicked (before that they're hidden in the hexagon).
-      hero.classList.toggle('engine-hero--pillars', Number(p) > 0.65)
+      const nextTop = Math.round(box.top + window.scrollY)
+      const nextSpan = Math.round(box.height * (phone.matches ? 0.48 : 0.8))
+      if (Math.abs(nextTop - top) > 1) hero.style.setProperty('--hero-top', `${(top = nextTop)}px`)
+      if (Math.abs(nextSpan - span) > 1) hero.style.setProperty('--span', `${(span = nextSpan)}px`)
+      update()
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
-    update()
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(hero)
+    resized.observe(document.body)
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', measure)
     return () => {
       cancelAnimationFrame(frame)
+      resized.disconnect()
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', measure)
     }
   }, [])
 

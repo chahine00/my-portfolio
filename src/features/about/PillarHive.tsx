@@ -59,6 +59,9 @@ const orbit =
 // How long each pillar shows by itself (also the progress bar's length, --hive-step in CSS).
 const STEP_MS = 3400
 
+// The whole opening (the last cell starts 0.45s in and takes 0.9s, global.css), and a moment more.
+const OPENING_MS = 1500
+
 // With a mouse, a pillar opens only once the pointer rests on it this long (in milliseconds), so
 // sweeping across the honeycomb on the way to the card doesn't change the card. A click is instant.
 const HOVER_INTENT_MS = 280
@@ -101,6 +104,17 @@ function PillarHive() {
   // once it's fully off screen (out of sight, so the cells snap back unseen), so it opens again the
   // next time you scroll to it, from either direction.
   const [opened, setOpened] = useState(false)
+  // Set once the cells have landed: their float, the twinkle and the orbit's light start only then, so
+  // nothing else moves while they open (global.css, hive--settled).
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (!opened) return
+    const timer = window.setTimeout(() => setSettled(true), OPENING_MS)
+    return () => {
+      window.clearTimeout(timer)
+      setSettled(false)
+    }
+  }, [opened])
   const hiveRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const hoverTimer = useRef<number | undefined>(undefined)
@@ -124,9 +138,16 @@ function PillarHive() {
       if (!entry.isIntersecting) setOpened(false)
     })
     gone.observe(hive)
+    // A little before it comes on screen, and until a little after it leaves: its light and float
+    // run. Out of sight they pause (global.css, data-away): they were redrawn all the time, for nobody.
+    const near = new IntersectionObserver(([entry]) => hive.toggleAttribute('data-away', !entry.isIntersecting), {
+      rootMargin: '200px 0px',
+    })
+    near.observe(hive)
     return () => {
       observer.disconnect()
       gone.disconnect()
+      near.disconnect()
     }
   }, [])
 
@@ -175,7 +196,7 @@ function PillarHive() {
 
   return (
     <div className="hive-layout">
-      <div className={`hive${opened ? ' hive--opened' : ''}${reading ? ' hive--reading' : ''}`} ref={hiveRef}>
+      <div className={`hive${opened ? ' hive--opened' : ''}${settled ? ' hive--settled' : ''}${reading ? ' hive--reading' : ''}`} ref={hiveRef}>
         {/* The orbit: a faint track around the center, and the line of light running along it.
             Under the cells, so it only shows in the gaps. */}
         <svg className="hive__orbit" viewBox="0 0 100 92" aria-hidden="true">
@@ -219,6 +240,7 @@ function PillarHive() {
               }}
               onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
             >
+              <span className="hive__glow" aria-hidden="true" />
               <span className="hive__hex">
                 <span className="hive__hex-inner">
                   <Icon name={item.icon} size={20} />

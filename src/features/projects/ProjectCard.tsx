@@ -3,7 +3,7 @@
 
 import { Link } from 'react-router'
 import type { Project } from '../../data/projects.ts'
-import { asset, fallbackTo, thumb } from '../../utils/asset.ts'
+import { asset, fallbackTo, thumb, webpSet } from '../../utils/asset.ts'
 import Icon from '../../components/Icon.tsx'
 
 function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
@@ -18,6 +18,8 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
           <img
             className="work-image"
             src={featured ? asset(cover) : thumb(cover)}
+            srcSet={featured ? webpSet(cover) : undefined}
+            sizes={featured ? '(max-width: 720px) 92vw, 560px' : undefined}
             onError={fallbackTo(cover)}
             alt={project.coverAlt ?? project.title}
             width={1600}

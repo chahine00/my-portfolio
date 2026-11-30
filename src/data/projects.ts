@@ -69,22 +69,21 @@ export const projects: Project[] = [
   {
     slug: 'boxmind-ai-backend',
     seoDescription: "Backend and AI integration for boxMind AI's enterprise products: secure APIs, databases and RAG features for banks, schools and healthcare, shipped on AWS.",
-    coverAlt: "boxMind AI enterprise product website",
+    coverAlt: "Diagram of the backend behind several boxMind AI products",
     imageDescriptions: ["Overview of the backend behind several enterprise AI products", "Introduction and video on the boxMind enterprise website", "The boxMind product suite arranged by business function"],
     title: 'boxMind AI: the backend behind its AI products',
     category: 'experience',
-    context: 'As backend engineer at boxMind AI',
-    summary: 'Built secure backend systems and AI integrations that helped bring enterprise AI products into production.',
-    highlight: '~3 years building AI products for enterprises',
+    context: 'As backend developer at boxMind AI',
+    summary: 'Led the backend of enterprise AI products: architecture, APIs, security, AI integration and deployment.',
+    highlight: 'Primary backend engineer, 2023 – 2026',
     cardTech: ['Python', 'FastAPI', 'RAG', 'AWS'],
-    role: 'Backend & AI integration',
+    role: 'Backend developer (primary engineer)',
     period: 'Jul 2023 – Mar 2026',
     team: 'With the AI and frontend teams',
-    status: 'In production',
     problem:
       "boxMind, Allied Engineering Group's AI arm, builds privacy-first AI for banks, government, telecoms, insurers and healthcare. Each product needed a secure backend for production.",
     result:
-      "For almost three years, the founder built the backend behind many of its AI products, turning the AI team's work into secure APIs and live-streamed answers.",
+      "For almost three years, the founder led the backend as its primary engineer, taking the AI team's work into production through secure APIs and live-streamed answers.",
     tech: ['Python', 'FastAPI', 'Flask', 'Socket.IO', 'MySQL', 'Milvus', 'LLMs & RAG', 'Docker', 'AWS'],
     images: [
       '/projects/boxmind-ai-backend/1.svg',
@@ -93,7 +92,7 @@ export const projects: Project[] = [
     ],
     overview: `boxMind is the AI arm of Allied Engineering Group (AEG). It designs and deploys enterprise AI for organizations where data sovereignty, regulatory compliance and reliability are non-negotiable: banks, government entities, telecoms, insurers and healthcare providers across the Middle East and Africa. Its products combine large language models, computer vision and structured-data AI, with role-based access and full audit trails, and are often deployed on the client's own servers.
 
-The founder joined in the company's early days as its first hire, and for almost three years was the backend developer working between the AI team and the frontend team. That meant taking care of the database, the APIs, security, testing and deployment.
+The founder joined in the company's early days as its first hire, and for almost three years was its primary backend engineer, between the AI team and the frontend team: responsible for designing, building and maintaining the backend architecture, from the database, APIs and security to testing, deployment and monitoring. It also meant leading the backend planning and breaking it down into tasks.
 
 It wasn't one project but many: AI chatbots and RAG assistants that answer questions over an organization's own documents, AI models for predictions and inference, an AI learning platform for schools (boxMind Academy, which has its own page here), and solutions for banks and hospitals.
 
@@ -103,6 +102,7 @@ To make the AI feel instant, the LLM's answers were streamed to the frontend in 
 
 The role went beyond code: it included the discussions and decisions on which features to build and how to grow the product.`,
     built: [
+      'Led the backend planning and task definition, matching technical decisions to what each product needed',
       'Architected the MySQL database from scratch: schema, relationships, data models and query tuning',
       'Built the APIs in FastAPI and Flask, with clear API, business-logic and data layers, and the folder structure and coding principles behind them',
       'Streamed LLM answers to the frontend in real time with Socket.IO: tokens arrive as they are generated, with events for start, progress, done and errors',
@@ -169,7 +169,7 @@ The role went beyond code: it included the discussions and decisions on which fe
     title: 'Cinetwork',
     category: 'founder-led',
     context: 'Independent client project',
-    summary: 'One film community, three platforms.',
+    summary: 'A network for film professionals, engineered end to end: one codebase for iOS, Android and the web.',
     highlight: 'Live on Google Play, the App Store and the web',
     cardTech: ['React Native', 'Flask', 'MySQL', 'AWS'],
     role: 'Mobile, web & backend engineering',
@@ -252,13 +252,12 @@ Before its official launch, Cinetwork got an exclusive sneak peek at the Byblos 
     imageDescriptions: ["boxMind Academy’s introduction for schools", "Demonstration of the AI tutor on the Academy website", "Adventurer, Explorer and Mastermind learning levels", "Introduction to the generative AI program", "Introduction to the robotics program"],
     title: 'boxMind Academy: the backend for AI learning in schools',
     category: 'experience',
-    context: 'As backend engineer at boxMind AI',
-    summary: 'Designed the database and built the backend for an AI-supported learning platform used by schools.',
-    highlight: 'Used by schools under contract',
+    context: 'As backend developer at boxMind AI',
+    summary: 'Designed the database and built the whole backend of an AI-supported learning platform.',
+    highlight: 'Used by schools',
     cardTech: ['Python', 'MySQL', 'AI Integration', 'AWS'],
     role: 'Backend developer & database architect',
     team: 'With the AI, frontend and education teams',
-    status: 'Live',
     problem:
       'Schools wanted to teach Generative AI and robotics, and use AI to improve learning. They needed a platform to run school-wide courses, guide each student with AI, and handle contracts and pricing.',
     result:

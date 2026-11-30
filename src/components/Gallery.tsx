@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { asset, fallbackTo, thumb } from '../utils/asset.ts'
+import { asset, fallbackTo, thumb, webpSet } from '../utils/asset.ts'
 
 // How long each photo stays before the gallery moves on by itself, in milliseconds.
 const AUTOPLAY_MS = 3000
@@ -100,7 +100,16 @@ function Gallery({ images, title, descriptions }: GalleryProps) {
     >
       <div className="gallery__main">
         <button type="button" className="gallery__open" onClick={openFullScreen} aria-label="View full size">
-          <img src={asset(images[index])} alt={alt} decoding="async" />
+          {/* The light copies here; the full-screen view shows the original photo. */}
+          <img
+            src={asset(images[index])}
+            srcSet={webpSet(images[index])}
+            sizes="(max-width: 900px) 94vw, 860px"
+            onError={fallbackTo(images[index])}
+            alt={alt}
+            decoding="async"
+            fetchPriority={index === 0 ? 'high' : undefined}
+          />
         </button>
         {arrows}
         {hasMany && (

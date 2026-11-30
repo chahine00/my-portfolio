@@ -38,9 +38,10 @@ export const experience: Job[] = [
         title: 'Backend Developer',
         period: 'Jul 2023 – Mar 2026',
         points: [
-          "First hire. I built the backend that turned the AI team's models into real products",
-          'Secure APIs and databases for clients in education, banking and healthcare',
-          'LLM and RAG features with Milvus, shipped with Docker on AWS',
+          'First hire and primary backend engineer: I designed, built and maintained the backend architecture',
+          'Led backend planning and task definition, in line with product requirements',
+          'Secure APIs (JWT, RBAC) and tuned databases for education, banking and healthcare',
+          'LLM and RAG features taken to production with the AI team, deployed and monitored on AWS',
         ],
       },
     ],
