@@ -186,6 +186,15 @@ function Icon({ name, size = 20 }: IconProps) {
           <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3Z" />
         </svg>
       )
+    // AI: sparkles, a big four-point star with a small one up to its right.
+    case 'ai':
+      return (
+        <svg {...stroke}>
+          <path d="M10 4.5c.7 4 2.5 5.8 6.5 6.5-4 .7-5.8 2.5-6.5 6.5-.7-4-2.5-5.8-6.5-6.5 4-.7 5.8-2.5 6.5-6.5Z" />
+          <path d="M18 2.8c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5Z" />
+          <path d="M18 16.5v4M16 18.5h4" />
+        </svg>
+      )
     case 'target':
       return (
         <svg {...stroke}>

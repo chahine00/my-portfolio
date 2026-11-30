@@ -25,6 +25,13 @@ const isPhone = (contact: ContactLink) => contact.href.startsWith('tel:')
 // The numbers shown in the "Phone numbers" box (none when SHOW_PHONE_NUMBERS is off).
 const phones = SHOW_PHONE_NUMBERS ? contacts.filter(isPhone) : []
 
+// The hexagon of the Axihex mark (the same shape as the hero's engine), in a 24 × 24 box.
+const HEX = 'M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z'
+
+// The shortest time "Sending…" shows: long enough for the light to run once around the hexagon
+// beside "Send a message", even when the message goes out at once (otherwise it would just blink).
+const MIN_SENDING_MS = 700
+
 function Contact() {
   // useState returns two things: [currentValue, functionToChangeIt].
   // The value in useState(...) is the starting value.
@@ -136,7 +143,10 @@ function Contact() {
     // try/catch: run the code in "try". If anything throws an error, jump to "catch".
     try {
       // The topic goes first in the message, so the email says what it's about.
-      await sendContactMessage({ name, email, message: chosen ? `[${chosen.tag}]\n\n${message}` : message })
+      await Promise.all([
+        sendContactMessage({ name, email, message: chosen ? `[${chosen.tag}]\n\n${message}` : message }),
+        new Promise((resolve) => window.setTimeout(resolve, MIN_SENDING_MS)),
+      ])
       setSentName(name.trim())
       setStatus('sent')
 
@@ -206,14 +216,30 @@ function Contact() {
         </div>
 
         <div className="contact-panel">
-          <p className="contact-form-label">Send a message</p>
+          {/* The little engine: the Axihex hexagon beside the title. While the message goes out, a light
+              runs around it and its core beats (the hero engine's running light, in small); once it's
+              sent, the core flashes. The page ends on the same engine it opens with. */}
+          <p className="contact-form-label">
+            <svg className="send-core" data-status={status} viewBox="0 0 24 24" aria-hidden="true">
+              <path className="send-core__hex" d={HEX} pathLength={60} />
+              <path className="send-core__run" d={HEX} pathLength={60} />
+              <circle className="send-core__dot" cx="12" cy="12" r="2.6" />
+            </svg>
+            Send a message
+          </p>
 
           {/* After sending, a clear success box replaces the form. */}
           {status === 'sent' ? (
             // role="status" makes screen readers announce it; tabIndex={-1} lets us focus it from code.
             <div className="form-alert form-alert--success" role="status" ref={successRef} tabIndex={-1}>
-              <span className="form-alert__icon" aria-hidden="true">
-                ✓
+              {/* A hexagon pops in, a check draws itself inside, and a pulse leaves its edge, like the
+                  hero engine's pulse. */}
+              <span className="form-alert__icon sent-mark" aria-hidden="true">
+                <span className="sent-mark__pulse" />
+                <svg viewBox="0 0 24 24">
+                  <path className="sent-mark__hex" d={HEX} />
+                  <path className="sent-mark__check" d="M8.2 12.4 10.9 15l5-5.4" pathLength={1} />
+                </svg>
               </span>
               <div>
                 <p className="form-alert__title">Message sent!</p>

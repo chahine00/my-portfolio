@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { filterUpdates, sortedUpdates } from '../../data/updates.ts'
 import { readListSpot, saveListSpot } from './listSpot.ts'
-import { restoringTo, useBack } from '../../utils/pageHistory.ts'
+import { restoringTo, useBack, restoreScroll } from '../../utils/pageHistory.ts'
 import BackLink from '../../components/BackLink.tsx'
 import BlogFilters from './BlogFilters.tsx'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
@@ -45,6 +45,8 @@ function UpdatesPage() {
   // How the page was opened, kept from its first showing.
   const [opening] = useState(() => ({
     returnTo: (location.state as { returnTo?: string } | null)?.returnTo,
+    // From a post's top "Back to Blog": the list exactly where it was left, like the back button.
+    exactSpot: (location.state as { exactSpot?: boolean } | null)?.exactSpot === true,
     back: navigationType === 'POP',
     search: location.search,
     // Being brought back to an exact saved spot (App.tsx does it): no scrolling of its own.
@@ -54,7 +56,7 @@ function UpdatesPage() {
   useLayoutEffect(() => {
     if (opening.restoring) return
     let top = 0
-    const { returnTo, back, search } = opening
+    const { returnTo, back, search, exactSpot } = opening
     if (returnTo || back) {
       const spot = readListSpot()
       const sameList = spot !== null && spot.search === search
@@ -65,11 +67,15 @@ function UpdatesPage() {
         const cardTop = card.getBoundingClientRect().top + window.scrollY - y
         return cardTop > 0 && cardTop < window.innerHeight - 80
       }
-      if (sameList && cardInView(spot.y)) top = spot.y
+      if (sameList && (exactSpot || cardInView(spot.y))) top = spot.y
       else if (card) top = cardTarget(card)
     }
+    // A spot down the list: held there until the page has its full height (the cards' pictures
+    // may still be loading, on a phone above all, and a single scroll would stop short, near the
+    // top), the same way the browser's back button brings the list back (App.tsx).
+    if (top > 0) restoreScroll(top)
     // 'instant': skip the smooth scrolling set in global.css, so the page doesn't glide there.
-    window.scrollTo({ top, left: 0, behavior: 'instant' })
+    else window.scrollTo({ top, left: 0, behavior: 'instant' })
   }, [opening])
 
   // Remember where the list is scrolled to (and which search/category it shows), for coming back.

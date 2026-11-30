@@ -13,9 +13,10 @@ import { hasProducts } from '../products/shownProducts.ts'
 function HomeHero() {
   const heroRef = useRef<HTMLElement>(null)
 
-  // How far the hero has scrolled away, as --p: 0 at the top, 1 once a little over half of it is
-  // gone (on phones, after a shorter scroll: the screen is short, so the turn into the pillars
-  // happens while the hexagon is still on it). Set straight on the element (no re-render), at most
+  // How far the hero has scrolled away, as --p: 0 at the top, 1 once 80% of its height has been
+  // scrolled (on phones, 48%: the screen is short, so the turn into the pillars happens while the
+  // hexagon is still on it). A long stretch, so the turn is slow enough to watch; the stage holds
+  // back more to match, and the hero keeps room under it (global.css, --hold-k and --span-gap). Set straight on the element (no re-render), at most
   // once a frame. Visitors who turn off animations keep the engine as it is (the CSS ignores --p).
   useEffect(() => {
     const hero = heroRef.current
@@ -30,7 +31,7 @@ function HomeHero() {
     const update = () => {
       frame = 0
       const box = hero.getBoundingClientRect()
-      const span = box.height * (phone.matches ? 0.32 : 0.55)
+      const span = box.height * (phone.matches ? 0.48 : 0.8)
       const p = Math.min(Math.max(-box.top / span, 0), 1).toFixed(3)
       const spanPx = `${Math.round(span)}px`
       if (spanPx !== lastSpan) hero.style.setProperty('--span', (lastSpan = spanPx))

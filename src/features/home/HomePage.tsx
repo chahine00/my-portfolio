@@ -3,6 +3,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import HomeHero from './HomeHero.tsx'
+import SpaceJourney from './SpaceJourney.tsx'
 import Products from '../products/Products.tsx'
 import About from '../about/About.tsx'
 import BuildSection from '../studio/BuildSection.tsx'
@@ -108,6 +109,8 @@ function HomePage() {
           pillar leads to its place below (or to the Studio page / blog). The founder's background has
           its own page (/background), linked under the work; the full identity has its own page too
           (/studio, "Studio" in the navbar). */}
+      {/* The background travels with the scroll: nebula, planet, stars, then calm (SpaceJourney.tsx). */}
+      <SpaceJourney />
       <HomeHero />
       <About />
       {/* Axihex's own products, the main highlight once there are some. Not shown at all until

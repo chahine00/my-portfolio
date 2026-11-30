@@ -7,6 +7,7 @@ import { projects } from '../../data/projects.ts'
 import Gallery from '../../components/Gallery.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import BackLink from '../../components/BackLink.tsx'
+import BackRow from '../../components/BackRow.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { projectDescription, projectTitle } from '../../data/seo.ts'
@@ -78,8 +79,16 @@ function ProjectPage() {
 
   return (
     <article className="section project-page page-enter" key={project.slug}>
-      {/* Back to the page you came from (src/utils/pageHistory.ts). */}
-      <BackLink back={back} onClick={goBackToPast} />
+      {/* Back to the page you came from (src/utils/pageHistory.ts), and "Back to Work" (all projects) beside it
+          unless that's where Back goes already (came from the home page's Work section: Back
+          returns to this project's card there). */}
+      <BackRow
+        back={back}
+        onBack={goBackToPast}
+        allLabel="Back to Work"
+        onAll={goBack}
+        showAll={!(back.path === '/' && back.homeSection === 'projects')}
+      />
 
       <header className="project-page__header">
         {project.context && <p className="eyebrow">{project.context}</p>}

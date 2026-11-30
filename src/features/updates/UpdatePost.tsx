@@ -9,6 +9,7 @@ import { readListSpot } from './listSpot.ts'
 import Gallery from '../../components/Gallery.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import BackLink from '../../components/BackLink.tsx'
+import BackRow from '../../components/BackRow.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { postDescription } from '../../data/seo.ts'
@@ -109,6 +110,15 @@ function UpdatePost() {
     navigate(`/blog${search}`, { state: { returnTo: slug } })
   }
 
+  // "Back to Blog" at the top right, when the back link beside it goes elsewhere (the post was
+  // opened from the home page, say): the same as the Blog list's own "Back to Blog", the list just
+  // as you last left it (its search, category and scroll spot). Never on the list yet: at this
+  // post's card.
+  function goBackToList() {
+    const spot = readListSpot()
+    navigate(`/blog${spot?.search ?? ''}`, { state: { returnTo: slug, exactSpot: true } })
+  }
+
   // Start at the top whenever you open a post (including via Older/Newer links).
   useLayoutEffect(() => {
     // 'instant': skip the smooth scrolling set in global.css, so the page opens at the top
@@ -136,8 +146,9 @@ function UpdatePost() {
 
   return (
     <article className="section post page-enter" key={post.slug}>
-      {/* A button styled like the other back links: it returns to the list where you left it. */}
-      <BackLink back={back} onClick={goBackToPast} />
+      {/* Back to the page you came from, and "Back to Blog" beside it unless that's where Back
+          goes already (came from the Blog list). */}
+      <BackRow back={back} onBack={goBackToPast} allLabel="Back to Blog" onAll={goBackToList} showAll={back.path !== '/blog'} />
 
       <header className="post__header">
         {/* The category opens the Blog page showing only that category. */}

@@ -97,7 +97,9 @@ function PillarHive() {
   const [reading, setReading] = useState(false)
   const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [onScreen, setOnScreen] = useState(false)
-  // Set the first time the hive is on screen: the cells open out of the center (global.css).
+  // Set each time the hive comes on screen: the cells open out of the center (global.css). Cleared
+  // once it's fully off screen (out of sight, so the cells snap back unseen), so it opens again the
+  // next time you scroll to it, from either direction.
   const [opened, setOpened] = useState(false)
   const hiveRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -117,7 +119,15 @@ function PillarHive() {
       { threshold: 0.35 },
     )
     observer.observe(hive)
-    return () => observer.disconnect()
+    // Fully gone (not even a pixel on screen): close it, ready to open again.
+    const gone = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setOpened(false)
+    })
+    gone.observe(hive)
+    return () => {
+      observer.disconnect()
+      gone.disconnect()
+    }
   }, [])
 
   useEffect(() => {

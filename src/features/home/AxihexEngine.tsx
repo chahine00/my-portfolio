@@ -1,6 +1,6 @@
 // The home hero's picture: the Axihex engine. What goes in on the left (ideas, demand, problems),
 // the Axihex hexagon in the middle, and what comes out on the right (web products, mobile apps,
-// intelligent tools), joined by lines with light flowing along them.
+// AI tools), joined by lines with light flowing along them.
 //
 // On arrival it powers up: the hexagon lights, the lines draw themselves in, then out, and the
 // tiles pop in, before the light starts running. After that the core sends out a slow pulse. It
@@ -8,7 +8,8 @@
 //
 // Interactive:
 // - Point at (or focus) an input or an output: its line lights up, the light runs faster, and
-//   the caption under the drawing says what it means (at rest, it's the studio's line: we spot
+//   the caption under the drawing says what it means. An input also shows what the engine does
+//   with it: the hexagon flashes as the light reaches it, then the three outputs glow in turn (at rest, it's the studio's line: we spot
 //   opportunities, engineer solutions, and bring products to market).
 // - Each one leads somewhere: an output to a project we built of that kind (in Selected work), an
 //   input to the Explore pillar. With a mouse or the keyboard, a click goes there; on a touch
@@ -69,24 +70,41 @@ const mark = Array.from({ length: 6 }, (_, k) => {
 const CORE_LEFT = CX - CORE_R * Math.cos(Math.PI / 6)
 const CORE_RIGHT = CX + CORE_R * Math.cos(Math.PI / 6)
 
+// The rows, shared by both sides: each input faces the output across from it (Ideas → Web
+// products, Demand → Mobile apps, Problems → AI tools): both words sit on top, the input's
+// right over its dot, the output's right over its tile, on the same line. The lines are exact
+// mirror images: from each dot into the hexagon, and from the hexagon out to the point across from
+// the dot, inside the tile (that last stretch hidden behind it). The tile hangs TILE_DROP below
+// its line, so its top is level with the top of the dot's glow (15.5 units over the line): with
+// the same gap over the tile as over the dot (global.css), the two words then sit on the same
+// line, as close to their tile as to their dot. The line plugs into the upper part of the tile's
+// side.
 const ROWS = [150, 310, 470]
-const IN_X = 175
 const OUT_X = 840
-const BOX_W = 124
+const IN_X = W - OUT_X
+const TILE_DROP = 47 - 15.5
+// The small "In →" / "Out →" over each column, above the top row's words.
+const SIDE_LABEL_Y = 48
+// How far each line runs flat out of a dot or into a tile, and out of or into the hexagon.
+const BEND_OUTER = 150
+const BEND_CORE = 110
 
 // What each one means (for the caption under the drawing) and where it leads: the inputs to the
 // Explore pillar, each output to a project of that kind in Selected work ("project": its slug in
-// src/data/projects.ts).
+// src/data/projects.ts). The words follow the Studio page (src/data/identity.ts): the inputs are
+// its lenses (ideas tested with a prototype, demand and timing, who a problem hurts and what fixing
+// it is worth), the outputs its capabilities, for our own products and for clients. Plain words,
+// nothing claimed bigger than it is.
 const inputs = [
-  { label: 'Ideas', note: 'Our own, and the ones founders bring to us.' },
-  { label: 'Demand', note: 'What people are already looking for, and not finding.' },
-  { label: 'Problems', note: 'The slow, the broken and the missing, worth solving.' },
+  { label: 'Ideas', note: 'Ours, and the ones clients and founders bring us. Each is tested with a quick prototype first.' },
+  { label: 'Demand', note: 'What people already look for and can’t find yet. We move when the timing is right.' },
+  { label: 'Problems', note: 'The slow, the broken and the missing. We ask who it hurts and what fixing it is worth.' },
 ]
 const INPUT_GOES = 'see how we explore'
 const outputs: { label: string; icon: IconName; note: string; project: string }[] = [
-  { label: 'Web products', icon: 'globe', note: 'Web apps, platforms, dashboards and online tools.', project: 'boxmind-academy' },
-  { label: 'Mobile apps', icon: 'smartphone', note: 'Apps for iOS and Android, live in both stores.', project: 'cinetwork' },
-  { label: 'Intelligent tools', icon: 'bulb', note: 'AI features that do real work inside a product.', project: 'boxmind-ai-backend' },
+  { label: 'Web products', icon: 'globe', note: 'Web apps, platforms, dashboards and online tools, for us and for clients.', project: 'boxmind-academy' },
+  { label: 'Mobile apps', icon: 'smartphone', note: 'Cross-platform apps for iOS and Android, from the first version to the stores.', project: 'cinetwork' },
+  { label: 'AI tools', icon: 'ai', note: 'AI that does real work in a product: LLM features, smart search, assistants.', project: 'boxmind-ai-backend' },
 ]
 const OUTPUT_GOES = 'see one we built'
 
@@ -111,9 +129,14 @@ function go(side: 'in' | 'out', row: number) {
 const RESTING = ['We spot opportunities, engineer solutions,', 'and bring products to market.']
 const CORE_NOTE = 'Inside: five pillars that turn one into the other. Click to look inside.'
 
-const inPath = (y: number) => `M${IN_X} ${y} C${IN_X + 130} ${y}, ${CORE_LEFT - 110} ${CY}, ${CORE_LEFT} ${CY}`
-const outPath = (y: number) =>
-  `M${CORE_RIGHT} ${CY} C${CORE_RIGHT + 110} ${CY}, ${OUT_X - BOX_W / 2 - 120} ${y}, ${OUT_X - BOX_W / 2} ${y}`
+const inPath = (row: number) => {
+  const y = ROWS[row]
+  return `M${IN_X} ${y} C${IN_X + BEND_OUTER} ${y}, ${CORE_LEFT - BEND_CORE} ${CY}, ${CORE_LEFT} ${CY}`
+}
+const outPath = (row: number) => {
+  const y = ROWS[row]
+  return `M${CORE_RIGHT} ${CY} C${CORE_RIGHT + BEND_CORE} ${CY}, ${OUT_X - BEND_OUTER} ${y}, ${OUT_X} ${y}`
+}
 
 // The five pillar nodes: a ring around the hexagon, Explore at the top, then clockwise.
 const NODE_R = 238
@@ -227,7 +250,9 @@ function AxihexEngine() {
     <div className="engine-wrap" key={run}>
       <div
         ref={engineRef}
-        className={`engine${hot ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}`}
+        className={`engine${hot ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}${
+          hot && hot !== 'core' && hot.side === 'in' ? ' engine--feeding' : ''
+        }`}
         onPointerMove={lean}
         onPointerLeave={unlean}
       >
@@ -250,7 +275,9 @@ function AxihexEngine() {
           </Layer>
         </span>
 
-        {/* In and out: the lines, then the light running along them (its own layer). */}
+        {/* In and out: the lines, then the light running along them (its own layer). All six run in
+            step: the pulses on the three inputs reach the hexagon together just as the next ones
+            leave it on the three outputs, so it reads as one light flowing through, left to right. */}
         <Layer className="engine__links">
           <defs>
             {/* The lines brighten toward the core: dim where they start, cyan where they plug in. */}
@@ -258,31 +285,31 @@ function AxihexEngine() {
               <stop style={{ stopColor: 'var(--e-line)' }} />
               <stop offset="1" style={{ stopColor: 'var(--accent-2)' }} />
             </linearGradient>
-            <linearGradient id="engine-line-out" gradientUnits="userSpaceOnUse" x1={CORE_RIGHT} y1="0" x2={OUT_X - BOX_W / 2} y2="0">
+            <linearGradient id="engine-line-out" gradientUnits="userSpaceOnUse" x1={CORE_RIGHT} y1="0" x2={OUT_X} y2="0">
               <stop style={{ stopColor: 'var(--accent-2)' }} />
               <stop offset="1" style={{ stopColor: 'var(--e-line)' }} />
             </linearGradient>
           </defs>
           {ROWS.map((y, row) => (
             <g key={`in-${y}`} className={isHot('in', row) ? 'engine__link engine__link--hot' : 'engine__link'}>
-              <path className="engine__line engine__line--in" d={inPath(y)} pathLength={100} style={{ '--row': row } as CSSProperties} />
+              <path className="engine__line engine__line--in" d={inPath(row)} pathLength={100} style={{ '--row': row } as CSSProperties} />
             </g>
           ))}
           {ROWS.map((y, row) => (
             <g key={`out-${y}`} className={isHot('out', row) ? 'engine__link engine__link--hot' : 'engine__link'}>
-              <path className="engine__line engine__line--out" d={outPath(y)} pathLength={100} style={{ '--row': row } as CSSProperties} />
+              <path className="engine__line engine__line--out" d={outPath(row)} pathLength={100} style={{ '--row': row } as CSSProperties} />
             </g>
           ))}
         </Layer>
         <Layer className="engine__links engine__flows">
           {ROWS.map((y, row) => (
             <g key={`in-${y}`} className={isHot('in', row) ? 'engine__link engine__link--hot' : 'engine__link'}>
-              <path className="engine__flow" d={inPath(y)} pathLength={100} style={{ '--d': `${y / -300}s` } as CSSProperties} />
+              <path className="engine__flow" d={inPath(row)} pathLength={100} />
             </g>
           ))}
           {ROWS.map((y, row) => (
             <g key={`out-${y}`} className={isHot('out', row) ? 'engine__link engine__link--hot' : 'engine__link'}>
-              <path className="engine__flow" d={outPath(y)} pathLength={100} style={{ '--d': `${y / -300 - 0.6}s` } as CSSProperties} />
+              <path className="engine__flow" d={outPath(row)} pathLength={100} />
             </g>
           ))}
         </Layer>
@@ -339,10 +366,18 @@ function AxihexEngine() {
               {/* The name, as the wordmark (the same as in the navbar and footer): an outline in the
                   lens's color under it, then the letters, thickened by an outline of their own. */}
               {['engine__name engine__name--halo', 'engine__name engine__name--bold'].map((className) => (
-                <text key={className} className={className} x={CX} y={CY + 22} textAnchor="middle" dominantBaseline="central">
+                <text key={className} className={className} x={CX} y={CY + 16} textAnchor="middle" dominantBaseline="central">
                   {profile.brand}
                 </text>
               ))}
+              {/* Under the name, engraved small: what the engine is, between two fine rules. */}
+              <g className="engine__subline">
+                <line x1={CX - 52} y1={CY + 44} x2={CX - 34} y2={CY + 44} />
+                <text x={CX} y={CY + 44} textAnchor="middle" dominantBaseline="central">
+                  STUDIO
+                </text>
+                <line x1={CX + 34} y1={CY + 44} x2={CX + 52} y2={CY + 44} />
+              </g>
               {/* The sockets where the lines plug in, and a rivet at each corner. */}
               {[CORE_LEFT, CORE_RIGHT].map((x) => (
                 <g key={x} className="engine__port">
@@ -368,8 +403,13 @@ function AxihexEngine() {
           {...lightUp('core')}
         />
 
-        {/* What goes in: a dot at the start of each line, its word above. */}
+        {/* What goes in: a dot at the start of each line, its word right over it, facing the tile and
+            its word across from it. */}
         <div className="engine__side engine__side--in">
+          {/* Over the column: which way it goes (in, then out: one flow, left to right). */}
+          <span className="engine__side-label" style={at(IN_X, SIDE_LABEL_Y)} aria-hidden="true">
+            In <span className="engine__side-arrow">→</span>
+          </span>
           {inputs.map((input, row) => (
             <button
               key={input.label}
@@ -385,14 +425,18 @@ function AxihexEngine() {
           ))}
         </div>
 
-        {/* What comes out: a tile with its icon, the name under it. */}
+        {/* What comes out: a tile with its icon, the name over it (like the inputs' words). */}
         <div className="engine__side engine__side--out">
+          {/* Over the column: which way it goes (in, then out: one flow, left to right). */}
+          <span className="engine__side-label" style={at(OUT_X, SIDE_LABEL_Y)} aria-hidden="true">
+            Out <span className="engine__side-arrow">→</span>
+          </span>
           {outputs.map((output, row) => (
             <button
               key={output.label}
               type="button"
               className={isHot('out', row) ? 'engine__output is-hot' : 'engine__output'}
-              style={at(OUT_X, ROWS[row], { '--row': row })}
+              style={at(OUT_X, ROWS[row] + TILE_DROP, { '--row': row })}
               aria-describedby="engine-readout"
               {...part('out', row)}
             >

@@ -13,18 +13,24 @@
 //   hexagons become the lights around the rim. A soft beam then shines down from it. It plays each
 //   time you scroll down to the drawing (not when scrolling back up to it), and again when the
 //   navbar's Home link (or the back-to-top button) brings you back to the top.
+//   Where the browser can drive animations from the scroll (most today), the scroll itself brings
+//   it together instead ("the plates dock with the scroll" in global.css): scrolling down docks the
+//   plates one after another, scrolling back up takes them apart. The timed version is the fallback.
 // Colors follow the theme (light / dark): see "Home hero" in global.css.
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
+// "description": the caption under the drawing, in the words of the capabilities each layer lights
+// beside it (BuildSection.tsx, src/data/identity.ts): Interface → Web and Mobile, Backend →
+// Backend and AI integration, Infrastructure → Cloud.
 // "y": where the plate sits in the saucer; "sx"/"sy": its size there (Infrastructure the biggest,
 // then Backend, then Interface: the dome, small and a little taller). "from": where it starts,
 // scattered: an offset, a tilt and a size.
 const layers = [
   {
     name: 'Interface',
-    description: 'The screens people use to find information and get things done.',
+    description: 'The web and mobile screens people see and use, built to feel quick and clear.',
     y: 100,
     sx: 0.46,
     sy: 0.62,
@@ -32,7 +38,7 @@ const layers = [
   },
   {
     name: 'Backend',
-    description: 'The rules, data and integrations behind each action on screen.',
+    description: 'What runs behind every tap: APIs, data, business rules and AI features.',
     y: 124,
     sx: 0.72,
     sy: 0.8,
@@ -40,7 +46,7 @@ const layers = [
   },
   {
     name: 'Infrastructure',
-    description: 'The hosting and deployment that keep the product available.',
+    description: 'The cloud it runs on: hosting, deployment and reliability, so it stays up.',
     y: 146,
     sx: 1,
     sy: 1,
@@ -297,6 +303,9 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
         ))}
       </fieldset>
       <p className="layer-caption" aria-live="polite">
+        {/* The layer's name, shown on phones only: there the switch above steps aside (the
+            capability tiles under the drawing pick the layers), so the caption says which it is. */}
+        <strong className="layer-caption__name">{layers[selected].name}</strong>
         {layers[selected].description}
       </p>
     </figure>

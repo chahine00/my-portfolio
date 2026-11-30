@@ -36,6 +36,8 @@ export type IconName =
   // The studio's identity (src/data/identity.ts):
   | 'server'
   | 'bulb'
+  // AI: sparkles, a big four-point star and a small one (the hero engine's "AI tools").
+  | 'ai'
   | 'target'
   | 'shield'
   | 'trend'

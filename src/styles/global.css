@@ -9913,11 +9913,16 @@ a {
    ================================================================================================ */
 .engine-hero {
   --hero-width: min(84rem, calc(100vw - 2 * clamp(16px, 3vw, 40px)));
-  /* How much of the scroll the stage holds back (it then moves up at a quarter of the scroll's
-     speed, roughly). --span, the length of the turn's scroll in px, is set by HomeHero.tsx. */
-  --hold-k: 0.7;
+  /* How much of the scroll the stage holds back (it then moves up at about a fifth of the scroll's
+     speed). --span, the length of the turn's scroll in px, is set by HomeHero.tsx.
+     The turn is spread over a long scroll (slow enough to watch), so the stage holds back more, and
+     the hero keeps the extra room it moves into at its bottom (--span-gap of the span), so the
+     ring ends where it did, clear of the navbar and of the pillars' title. */
+  --hold-k: 0.79;
+  --span-gap: 0.3125;
   width: var(--hero-width);
   margin-left: calc((100% - var(--hero-width)) / 2);
+  margin-bottom: calc(var(--span, 0px) * var(--span-gap));
   padding-block: clamp(1.25rem, 2.5vw, 2.25rem) clamp(1rem, 3vw, 2rem);
   text-align: center;
   scroll-margin-top: calc(var(--navbar-height, 64px) - 40px);
@@ -10254,7 +10259,8 @@ a {
   pointer-events: auto;
 }
 
-/* The dot sits on the line's start; the word floats above it. The button is bigger than the dot,
+/* The dot sits on the line's start; its word right over it, on the same line as the word over the
+   tile across from it (the tile hangs a little below its line for that, AxihexEngine.tsx). The button is bigger than the dot,
    so it's easy to point at. */
 .engine__input {
   display: grid;
@@ -10276,12 +10282,15 @@ a {
 
 .engine__input-word {
   position: absolute;
-  bottom: calc(100% + 0.6cqw);
+  /* 0.8cqw over the dot's glow (the dot's radius and its ring: 1.55cqw from its center, which is
+     2cqw under this button's top): the same gap as the word over the tile across from it. */
+  bottom: calc(100% - 2cqw + 1.55cqw + 0.8cqw);
   left: 50%;
   translate: -50% 0;
   color: var(--text);
   font-size: clamp(0.72rem, 2.8cqw, 1.75rem);
   font-weight: 500;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color 0.3s;
@@ -10300,7 +10309,8 @@ a {
   width: 12.4cqw;
   height: 9.4cqw;
   border: max(1.5px, 0.25cqw) solid var(--e-tile-border);
-  border-radius: 1.6cqw;
+  /* A touch less round than before, so the line (which plugs in near the top) meets a straight side. */
+  border-radius: 1.3cqw;
   background: var(--e-tile);
   color: var(--accent);
   box-shadow: var(--shadow-soft);
@@ -10312,13 +10322,17 @@ a {
   height: 4.8cqw;
 }
 
-/* Under the tile, outside the box's centering (so the tile stays on the line). */
+/* Over the tile, outside the box's centering, like the inputs' words over their dots: the same gap,
+   and on the same line as them. */
 .engine__output-word {
   position: absolute;
-  top: calc(100% + 0.8cqw);
+  bottom: calc(100% + 0.8cqw);
   color: var(--text);
-  font-size: clamp(0.7rem, 2.5cqw, 1.55rem);
+  /* A little smaller than the inputs' words, so none reaches back over the line coming in from the
+     hexagon. */
+  font-size: clamp(0.62rem, 2.15cqw, 1.35rem);
   font-weight: 500;
+  line-height: 1.25;
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition: color 0.3s;
@@ -10575,7 +10589,8 @@ a {
    tap targets. */
 @media (max-width: 720px) {
   .engine-hero {
-    --hold-k: 0.7;
+    --hold-k: 0.8;
+    --span-gap: 0.3333;
     padding-top: 28px;
   }
 
@@ -10656,7 +10671,7 @@ a {
 
 /* ================================================================================================
    The five pillars (About.tsx): their own section right after the hero, big and centered. The
-   honeycomb opens out of its center the first time it's on screen (.hive--opened, PillarHive.tsx).
+   honeycomb opens out of its center each time it comes on screen (.hive--opened, PillarHive.tsx).
    ================================================================================================ */
 .pillars-stage {
   --hero-width: min(72rem, calc(100vw - 2 * clamp(16px, 4vw, 48px)));
@@ -10701,7 +10716,7 @@ a {
   font-weight: 600;
 }
 
-/* The cells' first entrance: from the center, small and hidden, out to their places one after
+/* The cells' entrance (each time the hive comes on screen): from the center, small and hidden, out to their places one after
    another (on the hexagon shape inside each cell, so the cells' own float and lift still apply). */
 .hive:not(.hive--opened) .hive__cell:not(.hive__cell--core) .hive__hex {
   opacity: 0;
@@ -10953,7 +10968,7 @@ a {
    pillars section starts a little lower, to leave room for the ring at the end of the turn. */
 @media (min-width: 721px) and (max-width: 1024px) {
   .engine-hero {
-    --hold-k: 0.86;
+    --hold-k: 0.9;
   }
 
   .pillars-stage {
@@ -11715,5 +11730,707 @@ a {
   /* The end of the page: the way back sits closer to the buttons. */
   .studio-page .studio-cta .founder-back {
     margin-top: 24px;
+  }
+}
+
+/* --- The little engine in the contact form (Contact.tsx): the Axihex hexagon beside "Send a
+   message". While a message goes out, a light runs around it and its core beats; once it's sent,
+   the core flashes. The success box's icon is a hexagon too: it pops in, a check draws itself, and a
+   pulse leaves its edge. Only runs when someone sends, so it costs nothing while scrolling. */
+.contact-panel .contact-form-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.send-core {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+.send-core__hex {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.send-core__run {
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 12 48;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.send-core__dot {
+  fill: var(--accent-2);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.send-core[data-status='sending'] .send-core__run {
+  opacity: 1;
+  animation: send-core-run 0.7s linear infinite;
+}
+
+.send-core[data-status='sending'] .send-core__dot {
+  animation: send-core-beat 0.7s ease-in-out infinite;
+}
+
+.send-core[data-status='sent'] .send-core__dot {
+  animation: send-core-flash 0.8s ease-out;
+}
+
+@keyframes send-core-run {
+  to { stroke-dashoffset: -60; }
+}
+
+@keyframes send-core-beat {
+  50% { scale: 1.45; }
+}
+
+@keyframes send-core-flash {
+  30% { scale: 1.9; filter: drop-shadow(0 0 4px var(--accent-2)); }
+}
+
+.form-alert__icon.sent-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: none;
+}
+
+.sent-mark svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sent-mark__hex {
+  fill: var(--alert);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sent-mark-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) 0.1s backwards;
+}
+
+.sent-mark__check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: sent-mark-draw 0.35s ease-out 0.45s backwards;
+}
+
+/* The pulse: a hexagon of the same green that grows from the icon's edge and fades. */
+.sent-mark__pulse {
+  position: absolute;
+  inset: 0;
+  background: var(--alert);
+  clip-path: polygon(50% 10.4%, 84.2% 30.2%, 84.2% 69.8%, 50% 89.6%, 15.8% 69.8%, 15.8% 30.2%);
+  opacity: 0;
+  animation: sent-mark-pulse 0.9s cubic-bezier(0.2, 0.6, 0.4, 1) 0.4s;
+}
+
+@keyframes sent-mark-pop {
+  from { scale: 0.3; opacity: 0; }
+}
+
+@keyframes sent-mark-draw {
+  from { stroke-dashoffset: 1; }
+}
+
+@keyframes sent-mark-pulse {
+  from { opacity: 0.45; scale: 1; }
+  to { opacity: 0; scale: 2.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .send-core *,
+  .sent-mark *,
+  .sent-mark__pulse {
+    animation: none !important;
+  }
+
+  .send-core[data-status='sending'] .send-core__run {
+    stroke-dasharray: none;
+    opacity: 0.6;
+  }
+}
+
+/* ================================================================================================
+   Space journey (SpaceJourney.tsx): the background travels with the scroll on the home page.
+     hero          deep space, as it is (nothing added);
+     the pillars   a violet nebula comes in behind the honeycomb, and goes as you leave;
+     What we build a planet rises at the bottom of the screen, then sets behind you;
+     Work          two fields of stars drift past, the near one faster (you feel the movement);
+     Contact       calm again, with the engine's glow low on the screen at the end.
+   Each part follows its own section's place on the screen (a "view timeline" named on the section,
+   shared page-wide by timeline-scope), driven by the browser from the scroll itself. Only opacity
+   and movement change, on layers of their own, so nothing is redrawn while scrolling. Without
+   support, or with animations turned off, the layer isn't shown at all.
+   ================================================================================================ */
+.space {
+  display: none;
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  body {
+    timeline-scope: --sj-studio, --sj-build, --sj-work, --sj-contact;
+  }
+
+  #studio { view-timeline: --sj-studio block; }
+  #build { view-timeline: --sj-build block; }
+  #projects { view-timeline: --sj-work block; }
+  #contact { view-timeline: --sj-contact block; }
+
+  .space {
+    /* Light mode: daytime space. A lavender planet with a clear indigo rim and a cyan haze of
+       atmosphere, and stars in the brand's indigo and cyan, a little bigger than at night so they
+       read on white. */
+    --sj-nebula-1: rgb(139 92 246 / 0.13);
+    --sj-nebula-2: rgb(217 70 239 / 0.08);
+    --sj-nebula-3: rgb(99 102 241 / 0.1);
+    --sj-planet: rgb(232 230 255 / 0.96);
+    --sj-rim: rgb(99 102 241 / 0.6);
+    --sj-atmo: rgb(56 189 248 / 0.2);
+    --sj-star: rgb(99 102 241 / 0.5);
+    --sj-star-bright: rgb(14 165 233 / 0.6);
+    --sj-s1: 1.5px;
+    --sj-s2: 2.2px;
+    --sj-s3: 2.8px;
+    --sj-s4: 1.8px;
+    --sj-core: rgb(99 102 241 / 0.16);
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .space > * {
+    position: absolute;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+
+  /* Behind the pillars: three soft clouds, violet, magenta and indigo, around the screen's middle. */
+  .space__nebula {
+    inset: -10%;
+    background:
+      radial-gradient(ellipse 42% 34% at 50% 46%, var(--sj-nebula-1), transparent 70%),
+      radial-gradient(ellipse 28% 24% at 30% 62%, var(--sj-nebula-2), transparent 70%),
+      radial-gradient(ellipse 30% 24% at 72% 34%, var(--sj-nebula-3), transparent 70%);
+    animation: sj-nebula linear both;
+    animation-timeline: --sj-studio;
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes sj-nebula {
+    0% { opacity: 0; transform: scale(1.2) rotate(-4deg); }
+    35%, 65% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: scale(0.92) rotate(3deg); }
+  }
+
+  /* What we build: a planet's curve at the bottom of the screen, with a lit rim and a haze of
+     atmosphere above it. It rises as the section comes in and sets as it leaves. */
+  .space__planet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48vh;
+    background:
+      radial-gradient(ellipse 120% 110% at 50% 150%, var(--sj-planet) 0 95.5%, var(--sj-rim) 97.5%, transparent 100%),
+      radial-gradient(ellipse 135% 125% at 50% 150%, var(--sj-atmo) 0 82%, transparent 100%);
+    transform: translateY(100%);
+    animation: sj-planet linear both;
+    animation-timeline: --sj-build;
+    animation-range: cover 0% cover 100%;
+  }
+
+  @keyframes sj-planet {
+    0% { opacity: 0; transform: translateY(100%); }
+    40%, 60% { opacity: 1; transform: translateY(42%); }
+    100% { opacity: 0; transform: translateY(100%); }
+  }
+
+  /* Phones: the screen is narrow and has the menu bar at the bottom, which hid the curve. So the
+     planet is a wide, flat horizon there (its ellipse much wider than the screen), it rises higher
+     (its top a little above the menu bar), and its rim is drawn twice, so it's brighter. */
+  @media (max-width: 720px) {
+    .space__planet {
+      height: 60vh;
+      background:
+        radial-gradient(ellipse 260% 110% at 50% 150%, transparent 0 96%, var(--sj-rim) 97.6%, transparent 99.4%),
+        radial-gradient(ellipse 260% 110% at 50% 150%, var(--sj-planet) 0 95.5%, var(--sj-rim) 97.5%, transparent 100%),
+        radial-gradient(ellipse 280% 125% at 50% 150%, var(--sj-atmo) 0 80%, transparent 100%);
+      animation-name: sj-planet-phone;
+    }
+
+    @keyframes sj-planet-phone {
+      0% { opacity: 0; transform: translateY(100%); }
+      40%, 60% { opacity: 1; transform: translateY(13%); }
+      100% { opacity: 0; transform: translateY(100%); }
+    }
+  }
+
+  /* The work: stars, tiny dots repeated over the screen, in two fields. Taller than the screen, so
+     they can drift up past you; the near field moves twice as far (parallax). */
+  .space__stars {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 200%;
+    animation-timeline: --sj-work;
+    animation-range: cover 0% cover 100%;
+  }
+
+  .space__stars--far {
+    background:
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 20px 30px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 90px 140px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 160px 60px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 210px 190px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 50px 220px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s1) var(--sj-s1) at 130px 250px, var(--sj-star) 99%, transparent);
+    background-size: 260px 270px;
+    animation-name: sj-stars-far;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  .space__stars--near {
+    background:
+      radial-gradient(var(--sj-s2) var(--sj-s2) at 40px 80px, var(--sj-star-bright) 99%, transparent),
+      radial-gradient(var(--sj-s4) var(--sj-s4) at 230px 30px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s2) var(--sj-s2) at 300px 260px, var(--sj-star) 99%, transparent),
+      radial-gradient(var(--sj-s4) var(--sj-s4) at 120px 340px, var(--sj-star-bright) 99%, transparent),
+      radial-gradient(var(--sj-s3) var(--sj-s3) at 360px 150px, var(--sj-star-bright) 99%, transparent);
+    background-size: 420px 400px;
+    animation-name: sj-stars-near;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  @keyframes sj-stars-far {
+    0% { opacity: 0; transform: translateY(0); }
+    25%, 75% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-12%); }
+  }
+
+  @keyframes sj-stars-near {
+    0% { opacity: 0; transform: translateY(0); }
+    25%, 75% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-25%); }
+  }
+
+  /* Contact: the engine's glow, low on the screen, coming up as the page ends. */
+  .space__core {
+    inset: 0;
+    background: radial-gradient(ellipse 55% 42% at 50% 105%, var(--sj-core), transparent 70%);
+    animation: sj-core linear both;
+    animation-timeline: --sj-contact;
+    animation-range: cover 0% cover 45%;
+  }
+
+  @keyframes sj-core {
+    from { opacity: 0; transform: translateY(12%); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .space {
+      display: none;
+    }
+  }
+}
+
+/* Dark: a deep nebula, a dark planet with a cyan rim, white stars. Written twice, like the theme
+   (computer is dark and nothing picked; dark picked with the toggle). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .space {
+    --sj-nebula-1: rgb(139 92 246 / 0.2);
+    --sj-nebula-2: rgb(217 70 239 / 0.1);
+    --sj-nebula-3: rgb(99 102 241 / 0.16);
+    --sj-planet: rgb(12 22 40 / 0.95);
+    --sj-rim: rgb(56 189 248 / 0.55);
+    --sj-atmo: rgb(56 189 248 / 0.12);
+    --sj-star: rgb(226 232 240 / 0.55);
+    --sj-star-bright: rgb(165 243 252 / 0.85);
+    --sj-core: rgb(99 102 241 / 0.28);
+    --sj-s1: 1px;
+    --sj-s2: 1.6px;
+    --sj-s3: 2px;
+    --sj-s4: 1.2px;
+  }
+}
+
+:root[data-theme='dark'] .space {
+  --sj-nebula-1: rgb(139 92 246 / 0.2);
+  --sj-nebula-2: rgb(217 70 239 / 0.1);
+  --sj-nebula-3: rgb(99 102 241 / 0.16);
+  --sj-planet: rgb(12 22 40 / 0.95);
+  --sj-rim: rgb(56 189 248 / 0.55);
+  --sj-atmo: rgb(56 189 248 / 0.12);
+  --sj-star: rgb(226 232 240 / 0.55);
+  --sj-star-bright: rgb(165 243 252 / 0.85);
+  --sj-core: rgb(99 102 241 / 0.28);
+  --sj-s1: 1px;
+  --sj-s2: 1.6px;
+  --sj-s3: 2px;
+  --sj-s4: 1.2px;
+}
+
+/* ================================================================================================
+   What we build: the plates dock with the scroll (HeroMark.tsx). Where the browser can drive an
+   animation from the scroll, the saucer no longer flies together on its own when it comes on
+   screen: the scroll brings it together. As the drawing comes up the screen, the three plates float
+   in from their scattered places, at their tilts, and lock into the saucer one after another (the
+   belly, then the rim, then the dome), with a small overshoot as each one clicks into place; then
+   the rim's lights dock along its edge and switch on, and the beam shines down. Scrolling back up
+   takes it apart again. The plates dock one at a time, spread over most of the drawing's way up the
+   screen, so the forming can be seen; the beam comes on just past the middle of the screen.
+   Elsewhere, the timed assembly above stays.
+   ================================================================================================ */
+@supports (animation-timeline: view()) {
+  .layer-drawing {
+    view-timeline: --dock block;
+  }
+
+  .layer-drawing .plate-place {
+    animation: saucer-dock linear both;
+    animation-timeline: --dock;
+    /* One plate after the other, each over a long stretch of the scroll (so the saucer can be seen
+       forming, even when scrolling fast): the belly starts as soon as the drawing comes up the
+       screen, the rim when the belly is halfway, the dome last, landing as the drawing passes the
+       middle of the screen. */
+    animation-range: cover calc((2 - var(--i)) * 14%) cover calc(26% + (2 - var(--i)) * 13%);
+  }
+
+  .layer-drawing .rim-light-place {
+    animation: saucer-assemble linear both;
+    animation-timeline: --dock;
+    animation-range: cover calc(44% + var(--k) * 1.5%) cover calc(50% + var(--k) * 1.5%);
+  }
+
+  /* The lights flare on as they land (a burst of glow), then twinkle as before. */
+  .layer-drawing .rim-light {
+    animation:
+      rim-light-on linear both,
+      rim-light-blink 2.4s ease-in-out calc(var(--k) * 0.4s) infinite;
+    animation-timeline: --dock, auto;
+    animation-range: cover calc(48% + var(--k) * 1.5%) cover calc(54% + var(--k) * 1.5%), normal;
+  }
+
+  .layer-drawing .saucer-beam {
+    animation:
+      saucer-beam-in linear both,
+      saucer-beam-pulse 3.2s ease-in-out infinite;
+    animation-timeline: --dock, auto;
+    animation-range: cover 54% cover 62%, normal;
+  }
+
+  .layer-drawing .saucer-shadow {
+    animation: saucer-shadow-in linear both;
+    animation-timeline: --dock;
+    animation-range: cover 0% cover 52%;
+  }
+
+  /* The scroll drives them now: never held back until the drawing is "on screen". */
+  .layer-drawing :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam, .saucer-shadow) {
+    animation-play-state: running !important;
+  }
+}
+
+@keyframes saucer-dock {
+  0% {
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-turn)) scale(var(--from-scale, 2.2));
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  /* Just past its place, a touch too big: then it settles in (the click). */
+  86% {
+    transform: translate(0, -4px) scale(1.05);
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes rim-light-on {
+  0% {
+    scale: 0.4;
+    filter: none;
+  }
+  55% {
+    scale: 1.7;
+    filter: drop-shadow(0 0 6px var(--plate-light));
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.layer-drawing .rim-light {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-drawing :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam, .saucer-shadow) {
+    animation: none !important;
+  }
+}
+
+/* --- The name in the hexagon: Unbounded (wide, rounded, made for display), only here, so the core
+   reads as the engine's nameplate. Under it, "STUDIO" engraved small between two fine rules. */
+.engine {
+  --engine-wordmark-font: 'Unbounded', var(--wordmark-font);
+}
+
+.engine__name {
+  font-family: var(--engine-wordmark-font);
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.engine__subline line {
+  stroke: color-mix(in srgb, var(--accent-2) 70%, transparent);
+  stroke-width: 1.2;
+}
+
+.engine__subline text {
+  fill: color-mix(in srgb, var(--text) 62%, transparent);
+  font: 600 10.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.32em;
+}
+
+@media (max-width: 720px) {
+  .engine__subline {
+    display: none;
+  }
+}
+
+/* --- Lit inputs and outputs in light mode: the cyan is a dark teal there, which reads as green on
+   white; a lit dot or tile turns indigo (the brand's color) instead, with its line to the hexagon.
+   Written twice, like the theme (computer is light and nothing picked; light picked with the toggle). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .engine__input.is-hot .engine__dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  :root:not([data-theme='dark']) :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
+    color: var(--accent);
+  }
+
+  :root:not([data-theme='dark']) .engine__output.is-hot .engine__tile {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, #fff);
+    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
+  }
+
+  :root:not([data-theme='dark']) .engine__link--hot .engine__line {
+    stroke: var(--accent);
+  }
+}
+
+:root[data-theme='light'] .engine__input.is-hot .engine__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+:root[data-theme='light'] :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
+  color: var(--accent);
+}
+
+:root[data-theme='light'] .engine__output.is-hot .engine__tile {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
+}
+
+:root[data-theme='light'] .engine__link--hot .engine__line {
+  stroke: var(--accent);
+}
+
+/* --- "In →" and "Out →" over the two columns of the hero engine (AxihexEngine.tsx): small, muted,
+   in the mono style of "STUDIO" in the hexagon, so they say which way it flows without drawing the
+   eye. Both arrows point right: one flow, in on the left, out on the right. */
+.engine__side-label {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--muted);
+  font: 600 clamp(0.55rem, 1.25cqw, 0.8rem) / 1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: engine-pop 0.5s ease-out 0.3s backwards;
+}
+
+.engine__side-arrow {
+  color: var(--accent-2);
+  letter-spacing: 0;
+}
+
+/* --- One flow, and what the engine does with an input (AxihexEngine.tsx).
+   The light: all six lines run in step (no per-line delay), so the pulses on the inputs reach the
+   hexagon together just as the next ones leave it on the outputs: one light flowing through, left
+   to right.
+   Pointing at an input ("engine--feeding"): its light runs in, the hexagon flashes once as it
+   arrives, then the three outputs glow one after another: what goes in comes out as products.
+   Played once each time; the color is the cyan, indigo in light mode (where cyan reads as green). */
+.engine {
+  --e-hot: var(--accent-2);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .engine {
+    --e-hot: var(--accent);
+  }
+}
+
+:root[data-theme='light'] .engine {
+  --e-hot: var(--accent);
+}
+
+.engine__flow {
+  --d: 0s;
+}
+
+/* The flash: a glow over the hexagon (its link's own hexagon), fading in and out. */
+.engine__core-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--e-hot) 40%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.engine--feeding .engine__core-link::after {
+  animation: engine-feed-flash 0.7s ease-out 0.3s;
+}
+
+.engine--feeding .engine__output .engine__tile {
+  animation: engine-feed-glow 0.8s ease-out calc(0.6s + var(--row) * 0.12s);
+}
+
+@keyframes engine-feed-flash {
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes engine-feed-glow {
+  35% {
+    border-color: var(--e-hot);
+    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--e-hot) 18%, transparent), 0 0 2.2cqw color-mix(in srgb, var(--e-hot) 40%, transparent);
+  }
+}
+
+/* ================================================================================================
+   The anatomy of an app on phones (HeroMark.tsx, in What we build). Under it, the capability tiles
+   already pick the layers (a tile spins its layer), so the layer switch would be a second row of
+   buttons for the same thing: on phones it steps aside (still there for screen readers and the
+   keyboard), and the caption starts with the layer's name instead. With that room, the saucer is
+   bigger, and it floats in space as on wide screens: the grid fades out toward the box's edges
+   (no hard rectangle) and a soft glow sits behind the saucer.
+   ================================================================================================ */
+.layer-caption__name {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .layer-switch {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .layer-caption__name {
+    display: inline;
+    margin-right: 0.4em;
+    color: var(--fig-dot);
+    font-weight: 700;
+  }
+
+  .layer-caption__name::after {
+    content: ' ·';
+    color: var(--fig-caption);
+    font-weight: 400;
+  }
+
+  .layer-drawing {
+    margin-block: 0.2rem 0.4rem;
+    background: none;
+  }
+
+  /* The grid, on its own layer under the saucer, fading out toward the edges. */
+  .layer-drawing::before,
+  .layer-drawing::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .layer-drawing::before {
+    background-image: linear-gradient(var(--fig-grid) 1px, transparent 1px), linear-gradient(90deg, var(--fig-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 40%, transparent 100%);
+  }
+
+  /* The glow behind the saucer. */
+  .layer-drawing::after {
+    background: radial-gradient(ellipse 45% 40% at 50% 52%, color-mix(in srgb, var(--fig-dot) 16%, transparent), transparent 75%);
+  }
+
+  .layer-drawing svg {
+    position: relative;
+    z-index: 1;
+    height: clamp(13rem, 54vw, 15.5rem);
+  }
+}
+
+/* --- The top of a post or project page with two ways back (BackRow.tsx): "← Back to …" on the
+   left, "All posts →" / "All projects →" on the right, on one line. Spaced like a lone back link. */
+.section:has(> .back-row:first-child) {
+  padding-top: 10px;
+}
+
+.back-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+@media (max-width: 720px) {
+  .section > .back-row:first-child {
+    margin-block: -8px;
+  }
+
+  .back-row__all {
+    min-height: 44px;
   }
 }
