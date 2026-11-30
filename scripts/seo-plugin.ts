@@ -31,6 +31,7 @@ import {
   BLOG_TITLE,
   DEFAULT_IMAGE,
   FOUNDER_DESCRIPTION,
+  FOUNDER_TITLE,
   HOME_DESCRIPTION,
   SITE_URL,
   STUDIO_DESCRIPTION,
@@ -195,7 +196,7 @@ const posts: Page[] = sortedPosts.map((post) => {
   const image = shareImage(post.images)
   return {
     path,
-    title: pageTitle(post.title),
+    title: pageTitle(post.seoTitle ?? post.title),
     description: postDescription(post),
     image,
     imageAlt: post.title,
@@ -211,7 +212,8 @@ const posts: Page[] = sortedPosts.map((post) => {
         dateModified: post.date,
         url: absoluteUrl(path),
         mainEntityOfPage: absoluteUrl(path),
-        image: image ? [absoluteUrl(image)] : undefined,
+        // Posts without a photo: the studio's picture (Google asks for one on every article).
+        image: [absoluteUrl(image ?? DEFAULT_IMAGE.path)],
         articleSection: post.category,
         keywords: post.tags?.join(', '),
         inLanguage: 'en',
@@ -296,7 +298,7 @@ const productPages: Page[] = publishedProducts.map((product) => {
 
 const background: Page = {
   path: '/background',
-  title: pageTitle(`${profile.name}, Founder`),
+  title: pageTitle(FOUNDER_TITLE),
   description: BACKGROUND_DESCRIPTION,
   image: FOUNDER_IMAGE,
   imageAlt: `${profile.name}, software engineer and founder of ${profile.brand}`,

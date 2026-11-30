@@ -36,6 +36,7 @@ export interface Project {
 
   // --- Shown on the home page card only (short, so the card reads in seconds) ---
   summary?: string // one sentence on what you did; the card shows "problem" if left out
+  cardImages?: string[] // the card's photos, shown in turn (the first is the cover): only ones that look good cropped
   cardTech?: string[] // the 3–4 technologies on the card; the first 4 of "tech" if left out
 
   // --- Shown on the page ---
@@ -77,6 +78,7 @@ export const projects: Project[] = [
     summary: 'Led the backend of enterprise AI products: architecture, APIs, security, AI integration and deployment.',
     highlight: 'Primary backend engineer, 2023 – 2026',
     cardTech: ['Python', 'FastAPI', 'RAG', 'AWS'],
+    cardImages: ['/projects/boxmind-ai-backend/1.svg', '/projects/boxmind-ai-backend/3.jpg'],
     role: 'Backend developer (primary engineer)',
     period: 'Jul 2023 – Mar 2026',
     team: 'With the AI and frontend teams',
@@ -172,6 +174,7 @@ The role went beyond code: it included the discussions and decisions on which fe
     summary: 'A network for film professionals, engineered end to end: one codebase for iOS, Android and the web.',
     highlight: 'Live on Google Play, the App Store and the web',
     cardTech: ['React Native', 'Flask', 'MySQL', 'AWS'],
+    cardImages: ['/projects/cinetwork/1.jpg', '/projects/cinetwork/2.jpg', '/projects/cinetwork/3.jpg'],
     role: 'Mobile, web & backend engineering',
     period: '2025 – present',
     team: 'Engineered for the client, in close collaboration',
@@ -256,6 +259,7 @@ Before its official launch, Cinetwork got an exclusive sneak peek at the Byblos 
     summary: 'Designed the database and built the whole backend of an AI-supported learning platform.',
     highlight: 'Used by schools',
     cardTech: ['Python', 'MySQL', 'AI Integration', 'AWS'],
+    cardImages: ['/projects/boxmind-academy/1.jpg', '/projects/boxmind-academy/4.jpg', '/projects/boxmind-academy/5.jpg'],
     role: 'Backend developer & database architect',
     team: 'With the AI, frontend and education teams',
     problem:

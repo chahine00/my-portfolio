@@ -21,6 +21,7 @@ export interface Update {
   category: Category
   title: string
   date: string // written as 'YYYY-MM-DD', e.g. '2026-10-26'
+  seoTitle?: string // for Google, when the title is over 60 characters
   summary: string // one or two sentences, shown on the cards
   seoDescription?: string // for Google, when the summary is over 155 characters (a full sentence, never cut)
   content: string // the full post. Leave an empty line between paragraphs.
@@ -31,6 +32,86 @@ export interface Update {
 // The backticks ` ` let the text span several lines, so you can paste a whole post.
 // These posts come from my LinkedIn (linkedin.com/in/chahine21).
 export const updates: Update[] = [
+  {
+    slug: 'devfest-2026-startup-lessons',
+    seoDescription: 'What I took from the “Tech Startups in Lebanon” panel at DevFest Lebanon 2026, as I prepare to officially start Axihex in December.',
+    category: 'Community',
+    title: 'DevFest Lebanon 2026: startup lessons before starting Axihex',
+    date: '2026-11-30',
+    summary:
+      'What I took from the “Tech Startups in Lebanon” panel at DevFest Lebanon 2026, right before officially starting a new chapter with Axihex in December.',
+    content: `This December, I'll officially start a new chapter in my entrepreneurial journey with Axihex.
+
+Axihex is an independent software studio built around a vision: exploring technological opportunities, building meaningful digital products, and turning ideas into real-world solutions.
+
+With this journey about to begin, attending DevFest Lebanon 2026 couldn't have come at a better time.
+
+One session that particularly resonated with me was the panel discussion “Tech Startups in Lebanon: Investments and Entrepreneurship.” Throughout the discussion, I found myself taking notes, reflecting on my own plans, and reconsidering how I should approach building Axihex.
+
+Some of the insights that stuck with me
+- Fall in love with the problem, not the solution.
+- Replace assumptions with real conversations.
+- Validate ideas with potential users before building and launching.
+- Test quickly, embrace feedback, adapt, and iterate.
+- Study the risks and understand your resources.
+- Think regionally and internationally, beyond the local market.
+- Leverage Lebanon's exceptional talent despite its challenges.
+- Focus on problem-solving, business understanding, and engineering fundamentals rather than just writing code.
+
+A special thank you to Rudy Shoushany for moderating the discussion, and to Ramzi Farah, Maha Zouwayhed, and Mohamad Abbas for sharing their valuable experiences and perspectives.
+
+And thank you to GDG Lebanon for creating a space where technology, innovation, and entrepreneurship come together.
+
+A new chapter begins. Axihex: we build what's next. 🚀`,
+    images: [
+      '/updates/devfest-2026-startup-lessons/1.jpg',
+      '/updates/devfest-2026-startup-lessons/2.jpg',
+    ],
+    tags: ['Event', 'Axihex', 'Startups'],
+  },
+  {
+    slug: 'devfest-2026-ai-mindset',
+    category: 'Community',
+    title: 'DevFest 2026: the truth behind AI and the new mindset',
+    date: '2026-11-28',
+    summary:
+      'DevFest felt different this year: it told the truth behind AI, and showed clearly what a modern mindset in the AI era should be.',
+    content: `DevFest this year is so different.
+
+The important thing I noticed is that it told the truth behind AI, by showing clearly what the modern mindset in the AI era should be.
+
+When you trust an idea, you feel very happy to hear your own perspective from AI leaders. The knowledge becomes a principle, and you know that you are on the right path.
+
+Thank you Dr. Ammar Mohanna, Tarek Ayna, Alexi Akl, and Hekmat Kassir for making this happen.`,
+    images: [
+      '/updates/devfest-2026-ai-mindset/1.jpg',
+      '/updates/devfest-2026-ai-mindset/2.jpg',
+      '/updates/devfest-2026-ai-mindset/3.jpg',
+    ],
+    tags: ['Event', 'AI', 'Community'],
+  },
+  {
+    slug: 'domain-naming-the-result',
+    seoDescription: 'I followed my own research on domain naming and chose a distinct name. Within days of launch, Axihex was at the top of Google for its brand name.',
+    category: 'Ideas',
+    title: 'Domain naming, the result: at the top of Google',
+    date: '2026-11-26',
+    summary:
+      'A few weeks after my research on domain naming, I followed my own findings. Within days of launch, axihex.com was at the top of Google for its brand name.',
+    content: `A few weeks ago, I shared a post here about my research on choosing a domain name without getting lost in a sea of competitors. 🌊
+
+I trusted my research, followed my findings, and made my strategy: choose a URL that works with SEO, and build a branded website around it.
+
+The result? Within just a few days of launch, my website is already at the top of Google search results for its brand name, with zero competition. 🎯
+
+Imagine if I had named it StudioSoftwareAI.com.
+
+Do your research, but above all, trust your own strategy, and have the confidence to execute it for the first time.`,
+    images: [
+      '/updates/domain-naming-the-result/1.jpg',
+    ],
+    tags: ['Branding', 'SEO', 'Building in Public'],
+  },
   {
     slug: 'introducing-axihex',
     seoDescription: "How a simple question about building an identity that grows led to Axihex: real work, experience and an engineering mindset, brought together as a studio.",
@@ -118,6 +199,7 @@ I have always preferred Android. At least it doesn't force me to buy a MacBook j
     slug: 'cinetwork-byblos-film-festival',
     category: 'Milestones',
     title: 'Cinetwork gets a sneak peek at the Byblos International Film Festival',
+    seoTitle: 'Cinetwork at the Byblos International Film Festival',
     date: '2026-09-01',
     summary:
       'Cinetwork, the app I built for the film and cinema community, was presented at the Byblos International Film Festival ahead of its official launch.',

@@ -82,7 +82,7 @@ function UpdatePost() {
   const location = useLocation()
   const navigate = useNavigate()
   // The tab and Google show the post's title and summary (or "Post not found", kept out of Google).
-  useDocumentTitle(post ? post.title : 'Post not found', { description: post && postDescription(post), noindex: !post })
+  useDocumentTitle(post ? (post.seoTitle ?? post.title) : 'Post not found', { description: post && postDescription(post), noindex: !post })
 
   // "All posts" (top and bottom of the post): to the Blog list, where you left it. Opened straight from the list: just step back
   // (the list remembers its scroll spot). Otherwise (after Older/Newer, or a shared link), open the

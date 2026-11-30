@@ -34,6 +34,9 @@ export const FOUNDER_DESCRIPTION =
   `${profile.name} is a software engineer in Beirut and the founder of ${profile.brand}. ` +
   'He builds secure APIs and databases, cross-platform mobile apps, LLM & RAG features and web apps, end to end.'
 
+// The founder's page: the words recruiters search for, then the name of the studio.
+export const FOUNDER_TITLE = `${profile.name}, Software Engineer & Founder`
+
 export const BACKGROUND_DESCRIPTION =
   `${profile.name}, software engineer and founder of ${profile.brand}: backend systems, AI integration, ` +
   'mobile and cloud. Work history, skills, education and CV.'

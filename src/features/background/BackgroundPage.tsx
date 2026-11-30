@@ -13,7 +13,7 @@
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { profile } from '../../data/profile.ts'
-import { BACKGROUND_DESCRIPTION } from '../../data/seo.ts'
+import { BACKGROUND_DESCRIPTION, FOUNDER_TITLE } from '../../data/seo.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { clearHash } from '../../utils/goToTop.ts'
 import SectionTitle from '../../components/SectionTitle.tsx'
@@ -72,7 +72,7 @@ function FounderContact() {
 }
 
 function BackgroundPage() {
-  useDocumentTitle(`${profile.name}, Founder`, { description: BACKGROUND_DESCRIPTION })
+  useDocumentTitle(FOUNDER_TITLE, { description: BACKGROUND_DESCRIPTION })
   // The way back to the page you came from (the home page if there's none).
   const back = useBack('/background', '/')
 

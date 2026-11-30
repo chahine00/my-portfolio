@@ -3,10 +3,19 @@
 
 import { Link } from 'react-router'
 import type { Project } from '../../data/projects.ts'
-import { asset, fallbackTo, thumb, webpSet } from '../../utils/asset.ts'
 import Icon from '../../components/Icon.tsx'
+import CardPhotos from './CardPhotos.tsx'
 
-function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
+// turn, load, onDone: the card's photos, which change by themselves (CardPhotos.tsx, Projects.tsx).
+interface ProjectCardProps {
+  project: Project
+  featured: boolean
+  turn: number
+  load: boolean
+  onDone: () => void
+}
+
+function ProjectCard({ project, featured, turn, load, onDone }: ProjectCardProps) {
   const cover = project.images?.[0]
   const tech = project.cardTech ?? project.tech.slice(0, 4)
 
@@ -14,20 +23,7 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
     // data-project-slug: coming back from a project's page, the home page scrolls to its card.
     <article className={featured ? 'work-card work-card--feature' : 'work-card'} data-project-slug={project.slug}>
       <Link className="work-card-link" to={`/projects/${project.slug}`}>
-        {cover && (
-          <img
-            className="work-image"
-            src={featured ? asset(cover) : thumb(cover)}
-            srcSet={featured ? webpSet(cover) : undefined}
-            sizes={featured ? '(max-width: 720px) 92vw, 560px' : undefined}
-            onError={fallbackTo(cover)}
-            alt={project.coverAlt ?? project.title}
-            width={1600}
-            height={900}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
+        {cover && <CardPhotos project={project} featured={featured} turn={turn} load={load} onDone={onDone} />}
         <div className="work-copy">
           {project.context && <p className="eyebrow">{project.context}</p>}
           <h3>{project.title}</h3>

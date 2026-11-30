@@ -47,12 +47,20 @@ Besides `index.html`, it has one HTML file per page (`blog.html`, `blog/<slug>.h
 and text (see `scripts/seo-plugin.ts` and `scripts/prerender.ts`), plus `404.html`, `sitemap.xml`
 and `robots.txt`.
 
-nginx needs to try those files before falling back to the app:
+nginx serves those files (a real 404 for anything else):
 
 ```nginx
-location / {
-    try_files $uri $uri.html /index.html;
-}
+# One address per page: /blog/ and /blog.html -> /blog, /index.html -> /
+rewrite ^/(.+)/$ https://axihex.com/$1 permanent;
+if ($request_uri ~ "^/index\.html(\?.*)?$") { return 301 https://axihex.com/$1; }
+if ($request_uri ~ "^/([^?]+)/index\.html(\?.*)?$") { return 301 https://axihex.com/$1$2; }
+if ($request_uri ~ "^/([^?]+)\.html(\?.*)?$") { return 301 https://axihex.com/$1$2; }
+
+location = / { try_files /index.html =404; }
+location = /404 { return 404; }
+location / { try_files $uri $uri.html =404; }
+error_page 404 /404.html;
+location = /404.html { internal; }
 
 # Compress text files (by default nginx only compresses HTML).
 gzip_vary on;
