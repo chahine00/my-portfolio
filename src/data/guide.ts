@@ -58,8 +58,8 @@ export const guideTips: GuideTip[] = [
     // Over the second post of the short list, on its left (clear of "All posts" on the far right).
     section: 'blog',
     desktopOnly: true,
-    text: 'The latest posts and events.',
-    robotText: 'Fresh data: the latest posts and events.',
+    text: 'What I learn while building.',
+    robotText: 'Fresh from the studio: what we learn while building.',
     anchor: '.notes-list li',
     index: 1,
     align: 'left',
@@ -69,8 +69,8 @@ export const guideTips: GuideTip[] = [
   {
     // Standing beside the contact form, in the empty space on its right.
     section: 'contact',
-    text: 'Want to reach out? Message me here.',
-    robotText: 'Want to connect with Axihex? Send a message here.',
+    text: 'Want to talk? Message me here.',
+    robotText: 'A project, a question or feedback? Send it here.',
     anchor: '.contact-form',
     edge: 'beside',
     bubble: 'above',
@@ -91,15 +91,15 @@ export const founderGuideTips: GuideTip[] = [
   // Right under the hero, so on screen as the page opens: it waits until you scroll. It stands
   // beside the "Think bigger. Adapt faster." title, its bubble above it. (No room there on a phone:
   // it uses the nearest free spot instead.)
-  founderTip('mindset', 'This is how I think about building software.', {
+  founderTip('mindset', 'Axihex grew out of this.', {
     afterScroll: true,
     anchor: '.mindset__title',
     index: 0,
     edge: 'beside',
     bubble: 'above',
   }),
-  founderTip('experience', 'I was lucky to explore different roles across the industry.'),
+  founderTip('experience', 'Employee, freelancer, founder: each role shaped what Axihex is today.'),
   // No tip for "Experience in practice" (selected-work) or Education: they speak for themselves.
-  founderTip('skills', 'These are my weapons of choice.'),
-  founderTip('founder-contact', 'Looking for an engineer? Let’s talk.'),
+  founderTip('skills', 'My weapons behind the screen.'),
+  founderTip('founder-contact', 'A role or a project? Either way, let’s talk.'),
 ]

@@ -2,11 +2,14 @@
 // The data comes from src/data/experience.ts.
 // Each job appears as you scroll down to it.
 
+import { Link } from 'react-router'
 import { experience } from '../../data/experience.ts'
 import { stats } from '../../data/profile.ts'
 import TimelineDot from '../../components/TimelineDot.tsx'
 import { useReveal } from '../../utils/useReveal.ts'
 import SectionTitle from '../../components/SectionTitle.tsx'
+import AxihexMark from '../../components/AxihexMark.tsx'
+import Icon from '../../components/Icon.tsx'
 import { asset } from '../../utils/asset.ts'
 import type { Job } from '../../data/experience.ts'
 
@@ -76,11 +79,21 @@ function Experience() {
                   <img className="job__logo" src={asset(job.logo)} alt="" width={40} height={40} loading="lazy" decoding="async" />
                 ) : (
                   <span className="job__logo job__logo--initials" aria-hidden="true">
-                    {initials(job.company)}
+                    {job.mark ? (
+                      <AxihexMark className="job__mark" />
+                    ) : job.icon ? (
+                      <Icon name={job.icon} size={20} />
+                    ) : (
+                      initials(job.company)
+                    )}
                   </span>
                 )}
                 <h3>
-                  {job.url ? (
+                  {job.to ? (
+                    <Link className="job__company" to={job.to}>
+                      {job.company}
+                    </Link>
+                  ) : job.url ? (
                     <a className="job__company" href={job.url} target="_blank" rel="noreferrer">
                       {job.company}
                     </a>

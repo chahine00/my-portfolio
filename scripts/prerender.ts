@@ -115,7 +115,7 @@ export function founderBody() {
       '</section>' +
       `<section id="experience">${el('h2', 'Work history')}${jobs}</section>` +
       `<section id="selected-work">${el('h2', 'Experience in practice')}` +
-      el('p', 'Explore the projects I’ve built and contributed to throughout my engineering journey.') +
+      el('p', 'What this experience looks like as finished work, each project credited to who it was built for.') +
       list(projects.map((p) => link(`/projects/${p.slug}`, p.title))) +
       '</section>' +
       (testimonials.length

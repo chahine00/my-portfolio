@@ -1,5 +1,6 @@
-// The founder's page (/background, "Founder" in the navbar): Ali Chahine's professional portfolio,
-// for recruiters and companies. The home page is about Axihex; its "Meet the founder" card leads here.
+// The founder's page (/background, "Founder" in the navbar): the engineering experience behind Axihex,
+// for clients who want to know who builds it, and for recruiters and companies. Secondary on purpose:
+// the home page is about the studio, and its "Meet the founder" line leads here.
 //   1. Personal introduction: the original hero ("Meet Ali Chahine", the avatar and its drawing)
 //   2. Engineering mindset
 //   3. Professional experience
@@ -36,7 +37,7 @@ function SelectedWorkLink() {
   return (
     <section id="selected-work" className="section">
       <SectionTitle label="Selected Work" title="Experience in" accent="practice." />
-      <p className="page-intro">Explore the projects I've built and contributed to throughout my engineering journey.</p>
+      <p className="page-intro">What this experience looks like as finished work, each project credited to who it was built for.</p>
       <Link to="/#projects" className="button arrow-button">
         View selected projects <span aria-hidden="true">→</span>
       </Link>
@@ -51,12 +52,17 @@ function FounderContact() {
     <section id="founder-contact" className="section">
       <SectionTitle label="Contact" title="Let's" accent="talk." />
       <p className="page-intro">
-        {profile.founderAvailability && `${profile.founderAvailability}. `}Send a message and I'll get back to you.
+        {profile.founderAvailability && `${profile.founderAvailability}, alongside ${profile.brand}. `}Hiring, or have a project
+        for the studio? Send a message and I'll get back to you.
       </p>
       <div className="hero-actions">
         {/* The form opens with "A role for the founder" chosen (Contact.tsx). */}
         <Link to="/#contact" state={{ topic: 'role' }} className="button">
-          Get in touch
+          Talk about a role
+        </Link>
+        {/* Visitors who came for the studio: the same form, with "New project" chosen. */}
+        <Link to="/#contact" state={{ topic: 'project' }} className="button button-outline">
+          Start a project
         </Link>
       </div>
       {/* The end of the page: the way back to the page you came from, like the link at the top. */}

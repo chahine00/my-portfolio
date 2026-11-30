@@ -42,5 +42,5 @@ export const profile = {
 export const stats = [
   { value: '3+', label: 'years experience' },
   { value: '2', label: 'companies' },
-  { value: '4', label: 'roles' },
+  { value: '1', label: 'studio founded' },
 ]

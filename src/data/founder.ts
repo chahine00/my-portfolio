@@ -6,42 +6,43 @@ export const mindset = {
   eyebrow: 'The Mindset',
   title: 'Think bigger.',
   titleAccent: 'Adapt faster.', // in the accent gradient
-  lead: 'In the AI era, writing code keeps getting easier. I believe what makes the difference now is how you think: seeing the bigger picture, knowing how all the pieces fit together, and adapting quickly as things change.',
-  // How you work, in three short points. Keep each one to a title and one line.
+  lead: 'AI makes writing code easier. What makes the difference now is judgment: seeing what’s worth building, knowing how the pieces fit together, and adapting as things change. Axihex grew out of this way of thinking.',
+  // How you work, in three short points. Keep each one to a title and one line. They echo the
+  // studio's own lenses (engineering, opportunity and product thinking, src/data/identity.ts).
   principles: [
     {
       title: 'Backend at my core',
-      text: 'Strong foundations in backend engineering, from APIs and databases to system architecture.',
+      text: 'APIs, databases, security and architecture: the part of a product people never see, and rely on most.',
     },
     {
       title: 'Adaptable by nature',
-      text: 'Now that AI is everywhere, building and achieving matter more than being labeled by a single tool or framework.',
+      text: 'Web, mobile, AI or cloud: I choose what the product needs, instead of tying myself to one tool.',
     },
     {
       title: 'Beyond the code',
-      text: 'With degrees in both computer science and business management, I focus on why a feature matters, not just how to build it.',
+      text: 'With degrees in computer science and business, I ask why, for whom and what it’s worth, before how.',
     },
   ],
 }
 
-// A SHORT core stack, not everything you've ever used: about 4 groups, 15–20 skills, the most
-// important first. The projects are where you prove them.
+// A SHORT core stack, not everything you've ever used: about 4 groups, 20 or so skills, the most
+// important first, all of them in the CV. The groups are the studio's capabilities (identity.ts).
 export const coreStack = [
   {
     category: 'Backend',
-    skills: ['Python', 'FastAPI', 'Flask', 'REST APIs', 'JWT / OAuth2', 'Node.js', 'C# / ASP.NET Core'],
+    skills: ['Python', 'FastAPI', 'Flask', 'C# / ASP.NET Core', 'Node.js', 'REST APIs', 'JWT / OAuth2', 'WebSockets'],
   },
   {
-    category: 'AI Integration',
-    skills: ['LLMs', 'RAG Pipelines', 'Milvus', 'Prompt Engineering', 'AI Agents'],
+    category: 'AI integration',
+    skills: ['LLMs', 'RAG pipelines', 'Milvus', 'LangChain', 'Prompt engineering'],
   },
   {
-    category: 'Data & Cloud',
-    skills: ['SQL (MySQL)', 'Docker', 'AWS', 'Nginx', 'CI/CD'],
+    category: 'Web & mobile',
+    skills: ['React Native', 'React', 'Angular'],
   },
   {
-    category: 'Mobile & Frontend',
-    skills: ['React Native', 'React'],
+    category: 'Data & cloud',
+    skills: ['MySQL', 'MongoDB', 'AWS', 'Docker', 'Linux', 'Nginx', 'CI/CD'],
   },
 ]
 

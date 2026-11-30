@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The site's icon: the Axihex mark as drawn on the site (an indigo hexagon with a cyan dot, the
-       dark theme's accent and accent-2 colors), on a dark rounded tile so it stands out on light and
-       dark tab bars. PNG copies: scripts/favicon.html. -->
-  <rect width="64" height="64" rx="14" fill="#0d1117"/>
-  <path d="M32 11 50.2 21.5v21L32 53 13.8 42.5v-21Z" fill="none" stroke="#8b93f9" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="32" cy="32" r="6.5" fill="#22d3ee"/>
+  <!-- The site's icon: the Axihex mark (an indigo hexagon with a cyan dot), with nothing behind it.
+       It had a dark tile, and browsers put a white square behind icons that dark on a dark tab bar,
+       which looked like a white border. These two colors read on light and dark tab bars alike.
+       PNG copies: scripts/favicon.html. -->
+  <path d="M32 6 54.5 19v26L32 58 9.5 45V19Z" fill="none" stroke="#7178f6" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="8.5" fill="#13b9d8"/>
 </svg>

@@ -18,9 +18,9 @@ img,.tile{position:absolute;left:0;top:0;display:block}
   const img = document.createElement('img')
   img.src = '../public/favicon.svg'
   if (params.has('square')) {
-    // Dark background edge to edge, and the mark at 84%, centered.
+    // Dark background edge to edge, and the mark at 66%, centered.
     document.body.style.background = '#0d1117'
-    const inner = Math.round(size * 0.84), offset = Math.round((size - inner) / 2)
+    const inner = Math.round(size * 0.66), offset = Math.round((size - inner) / 2)
     img.style.cssText = `width:${inner}px;height:${inner}px;left:${offset}px;top:${offset}px`
   } else {
     img.style.cssText = `width:${size}px;height:${size}px`

@@ -12724,3 +12724,18 @@ a {
     display: none;
   }
 }
+
+/* The Axihex mark in a job's badge (Experience.tsx). */
+.job__mark {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.job__mark circle {
+  fill: var(--accent-2);
+  stroke: none;
+}
