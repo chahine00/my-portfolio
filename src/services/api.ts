@@ -11,7 +11,7 @@ export interface ContactMessage {
 // The site has no server of its own (it's static files on GitHub Pages), so a small
 // Google Apps Script web app receives the message and emails it. It runs inside the
 // skewnest21@gmail.com Google account, so the email is sent from that Gmail address to
-// leb_ach@hotmail.com. No password is needed here: never put an email password in this
+// hello@axihex.com. No password is needed here: never put an email password in this
 // file, because everything in the frontend is public.
 // The script's code is in apps-script/contact-form.gs.
 const CONTACT_FORM_URL = 'https://script.google.com/macros/s/AKfycbwtBI__Jjb-J8liRn0TnIT6dRYgBTOvKEIdFGrctDyEc6Iwln3wfQIE6oayznHF4pnF/exec'

@@ -6875,7 +6875,8 @@ a {
 
 .contact-aside .contact-tiles {
   flex: 1;
-  grid-auto-rows: 1fr;
+  /* Rows as tall as they need, sharing what's left up to the form's height. */
+  grid-auto-rows: auto;
   margin: 0;
 }
 
@@ -12601,13 +12602,6 @@ a {
 
 .contact-phones__number {
   justify-self: start;
-}
-
-/* Stacked above the form: every row only as tall as it needs, so the form comes soon. */
-@media (max-width: 860px) {
-  .contact-aside .contact-tiles {
-    grid-auto-rows: auto;
-  }
 }
 
 .contact-aside .contact-tile:hover {

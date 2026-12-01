@@ -183,7 +183,7 @@ function Contact() {
                 is in the list; every other contact gets its own row. */}
             {contacts.map((contact) => {
               if (isPhone(contact)) return contact === phones[0] ? renderPhones() : null
-              const icon = contact.icon
+              const icon = contact.icon ?? contact.tileIcon
               // The inside of the box.
               const content = (
                 <>
@@ -332,7 +332,7 @@ function Contact() {
                   <div>
                     <p className="form-alert__title">Your message wasn't sent.</p>
                     <p>
-                      Please try again, or email me directly at <a href={contacts[0].href}>{contacts[0].value}</a>.
+                      Please try again, or email us directly at <a href={contacts[0].href}>{contacts[0].value}</a>.
                     </p>
                   </div>
                 </div>

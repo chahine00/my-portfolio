@@ -20,7 +20,7 @@
 import { execFileSync } from 'node:child_process'
 import type { Plugin } from 'vite'
 import { blogBody, founderBody, homeBody, postBody, productBody, projectBody, studioBody } from './prerender.ts'
-import { contacts } from '../src/data/contact.ts'
+import { contacts, supportEmail } from '../src/data/contact.ts'
 import { profile } from '../src/data/profile.ts'
 import { projects } from '../src/data/projects.ts'
 import { publishedProducts } from '../src/data/products.ts'
@@ -122,6 +122,8 @@ const brand = {
   url: absoluteUrl('/'),
   logo: absoluteUrl('/favicon-192.png'),
   image: absoluteUrl(DEFAULT_IMAGE.path),
+  email: contacts.find((contact) => contact.icon === 'email')?.value,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: supportEmail, availableLanguage: 'English' },
   founder: { '@id': PERSON_ID },
   description: HOME_DESCRIPTION,
   slogan: `${profile.headline} ${profile.headlineAccent}`,

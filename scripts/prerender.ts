@@ -16,7 +16,7 @@ import { coreStack, mindset, testimonials } from '../src/data/founder.ts'
 import { projects, selectedProjects, type Project } from '../src/data/projects.ts'
 import { publishedProducts, statusLabel, type Product } from '../src/data/products.ts'
 import { formatDate, type Update } from '../src/data/updates.ts'
-import { contacts } from '../src/data/contact.ts'
+import { contacts, founderEmail } from '../src/data/contact.ts'
 import { experience } from '../src/data/experience.ts'
 import { certificates, degrees, languages } from '../src/data/education.ts'
 
@@ -50,7 +50,14 @@ const nav = `<nav>${[
 ].join(' ')}</nav>`
 
 // The contact links (email, LinkedIn, GitHub), without phone numbers, like the Contact section.
-const contactLinks = list(contacts.filter((c) => !c.href.startsWith('tel:')).map((c) => `${esc(c.label)}: ${link(c.href, c.value)}`))
+const contactList = (links: { label: string; value: string; href: string }[]) =>
+  list(links.map((c) => `${esc(c.label)}: ${link(c.href, c.value)}`))
+const written = contacts.filter((c) => !c.href.startsWith('tel:'))
+const contactLinks = contactList(written)
+// The founder's page: the founder's own address, like the icons in its hero (SocialLinks.tsx).
+const founderLinks = contactList(
+  written.filter((c) => c.icon).map((c) => (c.icon === 'email' ? { label: c.label, value: founderEmail, href: `mailto:${founderEmail}` } : c)),
+)
 
 // While the app loads, visitors see a branded loading screen (the Axihex mark, breathing), not
 // this plain text: on a slow connection the text used to show up first, like a page without its
@@ -129,7 +136,7 @@ export function founderBody() {
       `<section id="education">${el('h2', 'Education & languages')}${list(education)}` +
       el('p', languages.map((l) => `${l.name} (${l.label})`).join(', ')) +
       '</section>' +
-      `<section id="founder-contact">${el('h2', 'Let’s talk.')}${contactLinks}<p>${cv}</p></section>`,
+      `<section id="founder-contact">${el('h2', 'Let’s talk.')}${founderLinks}<p>${cv}</p></section>`,
   )
 }
 

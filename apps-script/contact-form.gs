@@ -5,7 +5,7 @@
 // This file is only a copy for reference; the live version lives at script.google.com.
 // To change it: edit it there, then Deploy → Manage deployments → Edit → Version: New version.
 
-const TO = 'leb_ach@hotmail.com'
+const TO = 'hello@axihex.com'
 
 // Called when the website sends the form (an HTTP POST to the web app's URL).
 function doPost(e) {
