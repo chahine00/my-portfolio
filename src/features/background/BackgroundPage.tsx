@@ -13,6 +13,7 @@
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { profile } from '../../data/profile.ts'
+import { founderEmail } from '../../data/contact.ts'
 import { BACKGROUND_DESCRIPTION, FOUNDER_TITLE } from '../../data/seo.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { clearHash } from '../../utils/goToTop.ts'
@@ -65,6 +66,10 @@ function FounderContact() {
           Start a project
         </Link>
       </div>
+      {/* Or straight to his own inbox. */}
+      <p className="founder-email">
+        Or email me directly at <a href={`mailto:${founderEmail}`}>{founderEmail}</a>
+      </p>
       {/* The end of the page: the way back to the page you came from, like the link at the top. */}
       <BackLink back={back} className="founder-back" />
     </section>

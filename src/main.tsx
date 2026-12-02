@@ -29,4 +29,4 @@ createRoot(rootElement).render(
 )
 
 // A small hello for the curious ones who open the browser's console.
-console.log('%c⬢ Axihex%c  Curious? hello@axihex.com', 'color:#6366f1;font-weight:700', 'color:inherit')
+console.log('%c⬢ Axihex%c  Curious? contact@axihex.com', 'color:#6366f1;font-weight:700', 'color:inherit')

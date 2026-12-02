@@ -20,8 +20,8 @@ const whatsapp = (number: string) =>
   `https://wa.me/${number}?text=${encodeURIComponent('Hi, I came across Axihex and would like to talk.')}`
 
 // The axihex.com addresses the site shows, each with one job. The others (billing@, sales@, careers@,
-// info@, contact@) stay off the pages: fewer choices for visitors, and less spam.
-const STUDIO_EMAIL = 'hello@axihex.com' // the studio: projects, collaborations, anything general
+// info@, hello@) stay off the pages: fewer choices for visitors, and less spam.
+const STUDIO_EMAIL = 'contact@axihex.com' // the studio: projects, collaborations, anything general
 export const supportEmail = 'support@axihex.com' // people using an Axihex app (also for the app stores)
 export const founderEmail = 'alichahine@axihex.com' // the founder's page: roles and recruiters
 

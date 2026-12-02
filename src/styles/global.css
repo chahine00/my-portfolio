@@ -13282,3 +13282,15 @@ html {
     margin: 0;
   }
 }
+
+/* The founder's own email, under "Let's talk"'s buttons (BackgroundPage.tsx). */
+.founder-email {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.founder-email a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
