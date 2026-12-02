@@ -14,6 +14,7 @@
 // - Each one leads somewhere: an output to a project of that kind (in Selected work), an
 //   input to the Explore pillar. With a mouse or the keyboard, a click goes there; on a touch
 //   screen, the first tap explains it and a second tap goes there.
+// - Pointing at "Build with us" under it sends an idea through: in at Ideas, out as products.
 // - With a mouse, the hexagon and its rings lean a little toward the pointer.
 // - The hexagon is a way in: clicking it goes down to the five pillars.
 // - Once the pillar nodes are out (below), clicking one opens that pillar in the honeycomb.
@@ -174,7 +175,9 @@ function Layer({ className, children }: { className?: string; children: ReactNod
 // What's lit: an input ('in', row) or an output ('out', row), the core, or nothing.
 type Hot = { side: 'in' | 'out'; row: number } | 'core' | null
 
-function AxihexEngine() {
+// feeding: "Build with us" is pointed at (HomeHero.tsx): the visitor's idea goes in. It looks like pointing
+// at "Ideas", but the caption stays, so the buttons under it never move.
+function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
   const [hot, setHot] = useState<Hot>(null)
   // How the last press came: by touch, the first tap only explains.
   const [touch, setTouch] = useState(false)
@@ -196,7 +199,8 @@ function AxihexEngine() {
     return () => window.removeEventListener(BACK_AT_TOP_EVENT, replay)
   }, [])
 
-  const isHot = (side: 'in' | 'out', row: number) => hot !== null && hot !== 'core' && hot.side === side && hot.row === row
+  const isHot = (side: 'in' | 'out', row: number) =>
+    hot === null ? feeding && side === 'in' && row === 0 : hot !== 'core' && hot.side === side && hot.row === row
   const lit = hot && hot !== 'core' ? (hot.side === 'in' ? inputs : outputs)[hot.row] : null
   const goes = hot && hot !== 'core' ? (hot.side === 'in' ? INPUT_GOES : OUTPUT_GOES) : ''
   const readout =
@@ -251,8 +255,8 @@ function AxihexEngine() {
     <div className="engine-wrap" key={run}>
       <div
         ref={engineRef}
-        className={`engine${hot ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}${
-          hot && hot !== 'core' && hot.side === 'in' ? ' engine--feeding' : ''
+        className={`engine${hot || feeding ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}${
+          (hot ? hot !== 'core' && hot.side === 'in' : feeding) ? ' engine--feeding' : ''
         }`}
         onPointerMove={lean}
         onPointerLeave={unlean}
@@ -316,12 +320,14 @@ function AxihexEngine() {
         </Layer>
 
         {/* The pulse: two waves going out from the hexagon, one after the other. */}
-        <Layer className="engine__pulse">
-          <polygon points={hex(CORE_R)} />
-        </Layer>
-        <Layer className="engine__pulse engine__pulse--late">
-          <polygon points={hex(CORE_R)} />
-        </Layer>
+        <span className="engine__layer engine__pulses" aria-hidden="true">
+          <Layer className="engine__pulse">
+            <polygon points={hex(CORE_R)} />
+          </Layer>
+          <Layer className="engine__pulse engine__pulse--late">
+            <polygon points={hex(CORE_R)} />
+          </Layer>
+        </span>
 
         {/* The core: a cut gem. A glassy hexagon lit from the top left, with six facets, a
             gradient rim and a fine bevel; two sockets where the lines plug in, and rivets at its

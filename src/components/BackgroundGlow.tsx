@@ -9,6 +9,8 @@ function BackgroundGlow() {
 
   // Tell the CSS how far down the page you are, as --scroll: 0 at the top, 1 at the bottom.
   useEffect(() => {
+    // Where the browser can drive it from the scroll itself (global.css), there's nothing to do here.
+    if (CSS.supports('animation-timeline: scroll()')) return
     let frame = 0
     function update() {
       frame = 0

@@ -68,9 +68,9 @@ function Experience() {
         ))}
       </ul>
 
-      <ol className="timeline timeline--reveal" ref={listRef}>
+      <ol className="timeline timeline--reveal timeline--fill" ref={listRef}>
         {experience.map((job) => (
-          <li className="timeline__item" key={job.company}>
+          <li className={job.mark ? 'timeline__item timeline__item--hex' : 'timeline__item'} key={job.company}>
             <TimelineDot label={job.company} />
             <article className="card job">
               {/* The company: its logo (or initials), its name, and how long in total. */}

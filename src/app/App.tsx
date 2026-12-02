@@ -51,18 +51,24 @@ function App() {
     shownPath.current = pathname
     // navigationType only changes together with the address, so this runs once per page change.
   }, [pathname, search, navigationType])
-  // Save how far down the page is: as you scroll (once per frame at most), and on any click, just
+  // Save how far down the page is: as you scroll (a few times a second: it's written to the
+  // browser's storage), when the page is hidden, and on any click, just
   // before a link or back button takes you away.
   useEffect(() => {
-    let frame = 0
+    let timer = 0
     const onScroll = () => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(rememberScroll)
+      if (timer) return
+      timer = window.setTimeout(() => {
+        timer = 0
+        rememberScroll()
+      }, 120)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pagehide', rememberScroll)
     document.addEventListener('click', rememberScroll, true)
     return () => {
-      cancelAnimationFrame(frame)
+      window.clearTimeout(timer)
+      window.removeEventListener('pagehide', rememberScroll)
       window.removeEventListener('scroll', onScroll)
       document.removeEventListener('click', rememberScroll, true)
     }

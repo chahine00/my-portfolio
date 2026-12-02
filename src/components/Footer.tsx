@@ -1,7 +1,8 @@
 // The footer at the bottom of every page, kept quiet: one row on wide screens (the Axihex mark with
 // what it is and where | the links), two short rows on phones. No social icons (they're in Contact).
 
-import { Link } from 'react-router'
+import { lazy, Suspense } from 'react'
+import { Link, useLocation } from 'react-router'
 import AxihexMark from './AxihexMark.tsx'
 import { profile } from '../data/profile.ts'
 
@@ -14,9 +15,21 @@ const links = [
   { to: '/#contact', label: 'Contact' },
 ]
 
+// The footer robot: the founder's page only, and its file is only loaded there.
+const FooterRobot = lazy(() => import('./FooterRobot.tsx'))
+
 function Footer() {
+  const founder = useLocation().pathname.replace(/\/$/, '') === '/background'
   return (
     <footer className="footer">
+      {/* It patrols the footer's top line. */}
+      {founder && (
+        <div className="footer__track">
+          <Suspense fallback={null}>
+            <FooterRobot />
+          </Suspense>
+        </div>
+      )}
       <div className="footer__inner">
         <div className="footer__brand">
           <Link to="/#home" className="footer__logo" state={{ replayWelcome: true }}>

@@ -8,6 +8,7 @@ import { Link } from 'react-router'
 import { selectedProjects } from '../../data/projects.ts'
 import { studio } from '../../data/studio.ts'
 import { asset } from '../../utils/asset.ts'
+import GradientText from '../../components/GradientText.tsx'
 import ProjectCard from './ProjectCard.tsx'
 import { useReveal } from '../../utils/useReveal.ts'
 
@@ -61,7 +62,7 @@ function Projects() {
         <div>
           <p className="eyebrow">Work</p>
           <h2 id="work-title">
-            Selected <em>work.</em>
+            Selected <GradientText text="work." />
           </h2>
         </div>
       </header>

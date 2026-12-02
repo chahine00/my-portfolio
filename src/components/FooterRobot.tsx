@@ -1,4 +1,4 @@
-// A second tiny robot, on the footer's last line (the "© … · View source" line). It's the same
+// A second tiny robot, on the footer's top line, on the founder's page only (Footer.tsx). It's the same
 // drawing and moves as the hero robot (RobotSprite.tsx, "tiny robot" styles in global.css), but
 // much simpler: it patrols that one line of text and never leaves it.
 // - it walks in servo steps from one end of the line to the other, turns around, and now and then
@@ -24,10 +24,10 @@ type Mode = 'idle' | 'walk' | 'turn' | 'scan' | 'wave' | 'hop' | 'dance'
 
 const LINES = [
   'You reached the footer. Achievement unlocked: Professional Scroller.',
-  "I guard the footer. Nobody gets past me. Except the 'View source' link.",
+  'I guard the footer. Nobody gets past me. Except you, apparently.',
   "This is the end of the page. I checked. Twice.",
   'Fun fact: I walk this line all day. It’s a short line, but it’s mine.',
-  'Psst… the contact form is just above. Ali reads every message.',
+  'Psst… “Talk about a role” is just above. Ali reads every message.',
   'Back to top is that way ↑. I’ll stay here and hold the fort.',
   '404: more page not found. You’ve seen it all!',
   'My other job is in the hero section. This one has a better view.',
@@ -51,12 +51,13 @@ const DURATIONS: Record<Mode, [number, number]> = {
 // and on phones. It promises "one last thing", so the first thing it says when clicked right
 // after is the useful one (PROMISED_LINE).
 const INVITE = 'Before you go…'
-const PROMISED_LINE = 'Psst… the contact form is just above. Ali reads every message.'
+const PROMISED_LINE = 'Psst… “Talk about a role” is just above. Ali reads every message.'
 const PROMISE_MS = 10000 // clicked this soon after its invite: it says PROMISED_LINE
 const INVITE_GAPS = [1800] // the wait before each invite while the footer is in view: just one
 const TOUCH_DANCE_MS = 900 // touch: a finger on it makes it dance this long (same as the hero robot)
 const PRESS_CLICK_GUARD_MS = 1500 // touch: the click that ends a press that opened a joke doesn't open another
 const INVITE_SHOW_MS = 3200 // how long the words stay (same as robot-invite in global.css)
+const ABOVE_PX = 60 // its words may reach this far above the footer: the room it stands in is empty
 const GLOW_MS = 1600 // same as robot-glow in global.css
 
 const between = ([min, max]: [number, number]) => min + Math.random() * (max - min)
@@ -163,7 +164,7 @@ function FooterRobot() {
 
     // Where the pill (w × h) can go around the robot standing at `at` on the line: above its head,
     // or beside it (toward the line's middle first). The first place that covers no text, stays
-    // inside the footer (so nothing above it is covered) and on screen, as a position inside the
+    // in the footer or the empty room just above it, and on screen, as a position inside the
     // robot's box, or null.
     function inviteSpot(at: number, w: number, h: number, list: DOMRect[]) {
       const box = root!.getBoundingClientRect()
@@ -185,7 +186,7 @@ function FooterRobot() {
         const rr = l + w
         const b = t + h
         if (l < Math.max(8, area.left) || rr > Math.min(viewWidth - 8, area.right)) continue
-        if (t < Math.max(4, area.top) || b > Math.min(window.innerHeight - 4, area.bottom)) continue
+        if (t < Math.max(4, area.top - ABOVE_PX) || b > Math.min(window.innerHeight - 4, area.bottom)) continue
         if (list.some((o) => o.left < rr + 3 && o.right > l - 3 && o.top < b + 3 && o.bottom > t - 3)) continue
         return { x: dx, y: dy, name }
       }

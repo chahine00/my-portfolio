@@ -59,8 +59,8 @@ const orbit =
 // How long each pillar shows by itself (also the progress bar's length, --hive-step in CSS).
 const STEP_MS = 3400
 
-// The whole opening (the last cell starts 0.45s in and takes 0.9s, global.css), and a moment more.
-const OPENING_MS = 1500
+// The whole opening (the last cell starts 0.7s in and takes 1.5s, global.css), and a moment more.
+const OPENING_MS = 2350
 
 // With a mouse, a pillar opens only once the pointer rests on it this long (in milliseconds), so
 // sweeping across the honeycomb on the way to the card doesn't change the card. A click is instant.
@@ -119,7 +119,8 @@ function PillarHive() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const hoverTimer = useRef<number | undefined>(undefined)
   const id = useId()
-  const cycling = auto && onScreen && !reduceMotion
+  // Only once the cells have landed: the progress bar starting with them cost their first frames.
+  const cycling = auto && onScreen && settled && !reduceMotion
 
   // Only cycle while the hive is on screen.
   useEffect(() => {
@@ -128,6 +129,9 @@ function PillarHive() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         setOnScreen(entry.isIntersecting)
+        // Mostly off screen: its light and float pause (global.css, data-away). The light is redrawn
+        // on every frame, which the hero's turn needs for itself.
+        hive.toggleAttribute('data-away', !entry.isIntersecting)
         if (entry.isIntersecting) setOpened(true)
       },
       { threshold: 0.35 },
@@ -138,16 +142,9 @@ function PillarHive() {
       if (!entry.isIntersecting) setOpened(false)
     })
     gone.observe(hive)
-    // A little before it comes on screen, and until a little after it leaves: its light and float
-    // run. Out of sight they pause (global.css, data-away): they were redrawn all the time, for nobody.
-    const near = new IntersectionObserver(([entry]) => hive.toggleAttribute('data-away', !entry.isIntersecting), {
-      rootMargin: '200px 0px',
-    })
-    near.observe(hive)
     return () => {
       observer.disconnect()
       gone.disconnect()
-      near.disconnect()
     }
   }, [])
 

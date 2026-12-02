@@ -285,6 +285,14 @@ function AvatarGuide({ tips = guideTips, turns = ['robot'], phoneMax = PHONE_MAX
         // Quick test first: is this section around the reading area at all?
         const rect = section.getBoundingClientRect()
         if (rect.top > window.innerHeight * LOWEST || rect.bottom < nav + 100) continue
+        // Not while the page is scrolling: finding a spot measures the whole section, which cost a
+        // frame or more on a phone, and it only comes out once the page rests anyway. The time the
+        // section has been in view counts from now all the same.
+        const rest = SETTLE_MS - (now - scrolledAt)
+        if (rest > 0) {
+          if (candidate?.section !== tip.section) candidate = { section: tip.section, since: now }
+          return later(rest + 20)
+        }
         // A post with room next to it on screen, or, when you've scrolled into the middle of the
         // section (past its title), the screen's corner.
         const spot =

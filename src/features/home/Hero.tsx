@@ -14,6 +14,7 @@ import { useRobotHome } from '../../components/robotStore.ts'
 import { Link } from 'react-router'
 import BackLink from '../../components/BackLink.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
+import { useLocalTime } from '../../utils/useLocalTime.ts'
 import RobotPerch from './RobotPerch.tsx'
 
 // Loaded only when needed, so the page's first download stays small: the tiny robot once it comes
@@ -183,6 +184,7 @@ function Hero({ variant = 'founder' }: { variant?: 'founder' }) {
   const nameRef = useRef<HTMLSpanElement>(null)
   // The way back to the page you came from (the home page if there's none).
   const back = useBack('/background', '/')
+  const time = useLocalTime(profile.timeZone)
   // The hover drawing behind the photo. "hovered": the pointer is on the photo (drawing shown).
   // "drawing": the drawing is on the page; it stays a moment after you leave, so it can fade out.
   // "run" changes on every hover, which rebuilds the drawing so it starts again from nothing.
@@ -344,6 +346,10 @@ function Hero({ variant = 'founder' }: { variant?: 'founder' }) {
           <ul className="hero__meta">
             <li>
               <Icon name="pin" size={16} /> {profile.location}
+              {/* His time now, so people elsewhere know when to write. */}
+              <time className="hero__time" title={`Local time in ${profile.location}`}>
+                {time.label}
+              </time>
             </li>
             {profile.founderAvailability && (
               // Every few seconds the line gives a little shake (see global.css).

@@ -8,6 +8,7 @@
 //   shooting star), in light mode the day (a sun with slowly turning rays, a few clouds);
 // - a laptop on the desk whose screen "types" code (colored bars, line after line), then starts over,
 //   with its glow on the desk in front of it;
+// - a wall clock with the real time in Beirut (late at night the coffee stops steaming and the screen dims);
 // - a desk lamp lighting the desk, a mug of coffee with rising steam, and a plant swaying a little.
 // - The tiny robot (HeroRobot.tsx) has its home here while the desk shows, instead of the welcome
 //   box: it stands on the desk, between the laptop and the mug, and comes out into the hero by
@@ -19,6 +20,8 @@
 // (The file keeps its old name, RobotLab: the scene used to be a big robot.)
 
 import { useEffect, useId, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { profile } from '../../data/profile.ts'
+import { useLocalTime } from '../../utils/useLocalTime.ts'
 import RobotSprite from '../../components/RobotSprite.tsx'
 import { callRobotOut, isRobotDismissed, useRobotDismissed } from '../../components/robotStore.ts'
 
@@ -47,6 +50,9 @@ const KID = 34 // its size
 const KID_X = 184 // its center
 const KID_Y = DESK_Y - (KID * 38) / 40 // its feet (38 of 40 in its drawing) on the desk
 
+// The wall clock, between the window and the lamp.
+const CLOCK = { x: 160, y: 50, r: 17 }
+
 const STARS = [
   { x: 34, y: 30, r: 1.3 },
   { x: 58, y: 22, r: 0.9 },
@@ -64,6 +70,9 @@ interface RobotLabProps {
 function RobotLab({ robotHome }: RobotLabProps) {
   const kidRef = useRef<SVGGElement>(null)
   const dismissed = useRobotDismissed()
+  // The real time in Beirut, on the wall clock. Late at night, the coffee is cold and, in dark mode, the laptop dims.
+  const time = useLocalTime(profile.timeZone)
+  const late = time.hours >= 23 || time.hours < 6
 
   // Comes out by itself a moment after the desk appears (unless it was sent home with its "×").
   useEffect(() => {
@@ -85,7 +94,7 @@ function RobotLab({ robotHome }: RobotLabProps) {
 
   return (
     <div className="lab">
-      <svg className="desk" viewBox="0 0 260 220" aria-hidden={robotHome ? undefined : true}>
+      <svg className={late ? 'desk desk--late' : 'desk'} viewBox="0 0 260 220" aria-hidden={robotHome ? undefined : true}>
         <defs>
           <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#0b1030" />
@@ -145,6 +154,39 @@ function RobotLab({ robotHome }: RobotLabProps) {
           <line className="desk__frame" x1="18" y1="52" x2="122" y2="52" />
         </g>
 
+        {/* The wall clock: the real time in Beirut. */}
+        <g className="desk__clock">
+          <circle className="desk__clock-face" cx={CLOCK.x} cy={CLOCK.y} r={CLOCK.r} />
+          {[0, 90, 180, 270].map((angle) => (
+            <line
+              key={angle}
+              className="desk__clock-tick"
+              x1={CLOCK.x}
+              x2={CLOCK.x}
+              y1={CLOCK.y - CLOCK.r + 3}
+              y2={CLOCK.y - CLOCK.r + 5.5}
+              transform={`rotate(${angle} ${CLOCK.x} ${CLOCK.y})`}
+            />
+          ))}
+          <line
+            className="desk__clock-hand"
+            x1={CLOCK.x}
+            y1={CLOCK.y}
+            x2={CLOCK.x}
+            y2={CLOCK.y - 8}
+            transform={`rotate(${((time.hours % 12) + time.minutes / 60) * 30} ${CLOCK.x} ${CLOCK.y})`}
+          />
+          <line
+            className="desk__clock-hand desk__clock-hand--minute"
+            x1={CLOCK.x}
+            y1={CLOCK.y}
+            x2={CLOCK.x}
+            y2={CLOCK.y - 12}
+            transform={`rotate(${time.minutes * 6} ${CLOCK.x} ${CLOCK.y})`}
+          />
+          <circle className="desk__clock-pin" cx={CLOCK.x} cy={CLOCK.y} r="1.6" />
+        </g>
+
         {/* The lamp's light on the desk (drawn first, under everything on the desk). */}
         <path className="desk__cone" d="M206 104 L162 176 L246 176 Z" fill={`url(#${id}-cone)`} />
 
@@ -197,6 +239,8 @@ function RobotLab({ robotHome }: RobotLabProps) {
             height="6"
             rx="1"
           />
+          {/* Late at night, in dark mode: the screen dims (global.css). */}
+          <rect className="desk__dim" x={SCREEN.x} y={SCREEN.y} width={SCREEN.w} height={SCREEN.h} rx="2" />
           <path className="desk__base" d={`M${SCREEN.x - 14} ${DESK_Y} L${SCREEN.x - 5} ${SCREEN.y + SCREEN.h + 5} H${SCREEN.x + SCREEN.w + 5} L${SCREEN.x + SCREEN.w + 14} ${DESK_Y} Z`} />
         </g>
 

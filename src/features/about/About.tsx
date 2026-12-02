@@ -7,6 +7,7 @@
 
 import { Link } from 'react-router'
 import { studio } from '../../data/studio.ts'
+import GradientText from '../../components/GradientText.tsx'
 import PillarHive from './PillarHive.tsx'
 
 function About() {
@@ -15,7 +16,9 @@ function About() {
       <header className="pillars-stage__head">
         <p className="eyebrow">{studio.eyebrow}</p>
         <h2 id="pillars-title" className="pillars-stage__title">
-          {studio.pillarsTitle} <span className="studio__subtitle-muted">{studio.pillarsAccent}</span>
+          {studio.pillarsTitle} <span className="pillars-stage__accent">
+            <GradientText text={studio.pillarsAccent} />
+          </span>
         </h2>
       </header>
 

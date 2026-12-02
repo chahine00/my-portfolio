@@ -522,6 +522,16 @@ export function filterUpdates(posts: Update[], query: string, category: string) 
   })
 }
 
+// One post to read next: the one sharing the most tags, then the same category, then the newest.
+// "skip": the posts already linked under it (older and newer).
+export function relatedPost(post: Update, skip: (Update | undefined)[]) {
+  const score = (other: Update) =>
+    2 * (other.tags ?? []).filter((tag) => post.tags?.includes(tag)).length + (other.category === post.category ? 1 : 0)
+  const others = sortedUpdates.filter((other) => other.slug !== post.slug && !skip.includes(other))
+  const best = [...others].sort((a, b) => score(b) - score(a))[0] // a stable sort: equal scores stay newest first
+  return best && score(best) > 0 ? best : undefined
+}
+
 export const hasRecentUpdate = sortedUpdates.length > 0 && isRecent(sortedUpdates[0].date)
 
 // Turns '2026-10-26' into something readable like 'October 26, 2026'.

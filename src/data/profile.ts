@@ -15,6 +15,8 @@ export const profile = {
   // The founder line at the bottom of the hero.
   founderTitle: 'Software Engineer',
   location: 'Beirut, Lebanon',
+  // For the local time on the founder's page (beside the location, and the clock over the night desk).
+  timeZone: 'Asia/Beirut',
   // The founder's page (/background): a short status line with a pulsing dot, for recruiters and
   // companies. Set to '' to hide it. (The home page has no status line.)
   founderAvailability: 'Open to engineering opportunities',

@@ -41,7 +41,7 @@ const STEP = 24 // how far apart the spots tried along an edge are
 const GAP = 4 // the empty space kept around texts and cards
 const MARGIN = 8 // the space kept from the screen's left and right edges
 const HAND = 0.25 // the waving hand sticks out on the left by this much of the avatar's width
-const BESIDE_GAP = 16 // between a post and the avatar standing beside it
+const BESIDE_GAP = 16 // between a post and the avatar standing beside it (a tip's "gap" changes it)
 const DOCK_CLEAR = 20 // the space kept between the corner spot's bubble and the back-to-top button
 const PHONE_MAX = 720 // up to this width, a tip's "phone" spot is used (same breakpoint as --guide-w in global.css)
 
@@ -221,16 +221,17 @@ export function findPlacements(section: HTMLElement, tip: GuideTip): Placement[]
   const chosen = matches[first]
   const posts = chosen ? [chosen, ...matches.slice(first + 1)] : []
   const preferred = spot.bubble ? [spot.bubble, ...sides.filter((s) => s !== spot.bubble)] : sides
+  const gap = spot.gap ?? BESIDE_GAP
   for (const post of posts) {
     const box = pageBox(post)
     if (spot.edge === 'beside') {
       // Standing in the empty space on the post's right, on the line of its bottom.
-      const from = box.r + BESIDE_GAP + width * HAND
+      const from = box.r + gap + width * HAND
       edges.push({ anchor: post, edge: 'bottom', from, to: contentRight - width, align: 'left', sides: preferred })
     } else if (spot.edge === 'beside-left') {
       // The same on the post's left, in the page's margin, as close to the post as it fits.
       const from = scrollX + MARGIN + width * HAND
-      edges.push({ anchor: post, edge: 'bottom', from, to: box.l - BESIDE_GAP - width, align: 'right', sides: preferred })
+      edges.push({ anchor: post, edge: 'bottom', from, to: box.l - gap - width, align: 'right', sides: preferred })
     } else {
       edges.push({ anchor: post, edge: 'top', from: box.l + width * HAND + 12, to: box.r - width - 12, align: spot.align ?? 'right', sides: preferred })
     }

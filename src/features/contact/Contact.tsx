@@ -32,18 +32,51 @@ const HEX = 'M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z'
 // beside "Send a message", even when the message goes out at once (otherwise it would just blink).
 const MIN_SENDING_MS = 700
 
+// What's been typed but not sent yet, kept for this tab only (sessionStorage), so a reload or a look
+// at another page doesn't lose it. Gone once it's sent, or once the tab is closed.
+// "key" is the visit (the address's key): a link that picks a topic wins over an older draft's.
+const DRAFT_KEY = 'contact-draft'
+interface Draft {
+  name: string
+  email: string
+  message: string
+  topic: Topic | null
+  key: string
+}
+
+function readDraft(): Partial<Draft> {
+  try {
+    const saved: unknown = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null')
+    if (!saved || typeof saved !== 'object') return {}
+    const { name, email, message, topic, key } = saved as Record<string, unknown>
+    const text = (value: unknown) => (typeof value === 'string' ? value : '')
+    return { name: text(name), email: text(email), message: text(message), topic: topics.find((item) => item.id === topic)?.id ?? null, key: text(key) }
+  } catch {
+    return {} // blocked storage, or something unreadable in it
+  }
+}
+
+// Good enough to say "this field is done" (the browser checks the address for real on sending).
+const looksLikeEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim())
+
 function Contact() {
   // useState returns two things: [currentValue, functionToChangeIt].
   // The value in useState(...) is the starting value.
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
+  // They start from the unsent draft, if there's one (a function in useState runs once).
+  const [draft] = useState(readDraft)
+  const [name, setName] = useState(draft.name ?? '')
+  const [email, setEmail] = useState(draft.email ?? '')
+  const [message, setMessage] = useState(draft.message ?? '')
   const [status, setStatus] = useState<Status>('idle') // <Status> tells TypeScript which values are allowed
   // What the message is about (a project, a collaboration, a role…): optional. Links like the hero's
   // "Start a project" choose one for the visitor (they pass { topic } in the link's state).
   const { state, key } = useLocation()
   const wantedTopic = (state as { topic?: Topic } | null)?.topic
-  const [topic, setTopic] = useState<Topic | null>(wantedTopic ?? null)
+  const [topic, setTopic] = useState<Topic | null>(() => {
+    const saved = draft.topic ?? null
+    if (wantedTopic) return draft.key === key ? saved : wantedTopic
+    return saved === 'role' ? null : saved // "A role" only shows when coming from the founder's page
+  })
   // A new link with a topic (even the same one again, "key" changes) picks it.
   const [seenKey, setSeenKey] = useState(key)
   if (key !== seenKey) {
@@ -51,6 +84,20 @@ function Contact() {
     if (wantedTopic) setTopic(wantedTopic)
   }
   const chosen = topics.find((item) => item.id === topic)
+  // How many of the three fields are done: each lights two sides of the hexagon beside the title.
+  const filled = [name.trim() !== '', looksLikeEmail(email), message.trim() !== ''].filter(Boolean).length
+  const lit = status === 'idle' || status === 'error' ? filled : 3
+
+  // Keep the draft as it's typed (nothing typed: nothing kept).
+  useEffect(() => {
+    try {
+      if (name || email || message) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ name, email, message, topic, key }))
+      else sessionStorage.removeItem(DRAFT_KEY)
+    } catch {
+      // Blocked storage (private mode): the form works, only without the draft.
+    }
+  }, [name, email, message, topic, key])
+
   // Remembers who just wrote, so the thank-you message can use their name after the form is cleared.
   const [sentName, setSentName] = useState('')
   // The label of the phone number that was just copied, so its box can say "Copied!" for a moment.
@@ -222,12 +269,15 @@ function Contact() {
         </div>
 
         <div className="contact-panel">
-          {/* The little engine: the Axihex hexagon beside the title. While the message goes out, a light
+          {/* The little engine: the Axihex hexagon beside the title. Each field you fill in lights two
+              of its sides, so it's fully lit once the message is ready. While the message goes out, a light
               runs around it and its core beats (the hero engine's running light, in small); once it's
               sent, the core flashes. The page ends on the same engine it opens with. */}
           <p className="contact-form-label">
-            <svg className="send-core" data-status={status} viewBox="0 0 24 24" aria-hidden="true">
+            <svg className="send-core" data-status={status} data-ready={lit === 3 ? '' : undefined} viewBox="0 0 24 24" aria-hidden="true">
               <path className="send-core__hex" d={HEX} pathLength={60} />
+              {/* Lights up as the form fills: two of its six sides per field (60 long in all). */}
+              <path className="send-core__fill" d={HEX} pathLength={60} style={{ strokeDashoffset: 60 - lit * 20 }} />
               <path className="send-core__run" d={HEX} pathLength={60} />
               <circle className="send-core__dot" cx="12" cy="12" r="2.6" />
             </svg>

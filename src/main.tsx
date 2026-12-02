@@ -27,3 +27,6 @@ createRoot(rootElement).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+// A small hello for the curious ones who open the browser's console.
+console.log('%c⬢ Axihex%c  Curious? hello@axihex.com', 'color:#6366f1;font-weight:700', 'color:inherit')

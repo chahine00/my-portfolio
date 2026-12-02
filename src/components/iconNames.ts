@@ -12,6 +12,7 @@ export type IconName =
   | 'arrow-up'
   | 'arrow-right'
   | 'external'
+  | 'link'
   | 'phone'
   | 'search'
   // The menu's section icons (shown on phones, see Navbar.tsx):

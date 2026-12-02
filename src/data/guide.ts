@@ -15,6 +15,7 @@
 //         'beside-left' → the same, in the empty space on the post's left (the page's margin).
 //   align: for 'top', where along the edge: 'left', 'center' or 'right' (the default).
 //   bubble: where its speech bubble goes first: 'left', 'right' or 'above' of it.
+//   gap: for 'beside' and 'beside-left', the space kept from the post, in px (16 without it).
 //   phone: the same settings for phones (screens up to 720px wide), where posts are stacked in one
 //     column. There the free space is usually on the right of the short section title, just
 //     above the first post. Without it, phones try the desktop spot.
@@ -30,6 +31,7 @@ export interface GuideSpot {
   edge?: 'top' | 'beside' | 'beside-left'
   align?: 'left' | 'center' | 'right'
   bubble?: 'left' | 'right' | 'above'
+  gap?: number
 }
 
 export interface GuideTip extends GuideSpot {
@@ -79,27 +81,29 @@ export const guideTips: GuideTip[] = [
 ]
 
 // The founder's page: your avatar, as you. More stops than the home page: this page is about you.
-// No set spot: each comes out in the free space by its section's heading (see the top of this file).
-const founderTip = (section: string, text: string, spot: Partial<GuideTip> = {}): GuideTip => ({
+// Always on the same side: standing on the right of the section's title, a little apart from its
+// words, with its bubble on its right. (No room there on a phone: it uses the nearest free spot.)
+const founderTip = (section: string, text: string, title: string, more: Partial<GuideTip> = {}): GuideTip => ({
   section,
   text,
   robotText: text,
-  ...spot,
+  anchor: title,
+  index: 0,
+  edge: 'beside',
+  bubble: 'right',
+  gap: 56,
+  phone: { anchor: title, index: 0, edge: 'beside', bubble: 'right', gap: 24 },
+  ...more,
 })
 
+// The title's own box, as wide as its words (SectionTitle.tsx).
+const TITLE = '.section-title > div'
+
 export const founderGuideTips: GuideTip[] = [
-  // Right under the hero, so on screen as the page opens: it waits until you scroll. It stands
-  // beside the "Think bigger. Adapt faster." title, its bubble above it. (No room there on a phone:
-  // it uses the nearest free spot instead.)
-  founderTip('mindset', 'Axihex grew out of this.', {
-    afterScroll: true,
-    anchor: '.mindset__title',
-    index: 0,
-    edge: 'beside',
-    bubble: 'above',
-  }),
-  founderTip('experience', 'Employee, freelancer, founder: each role shaped what Axihex is today.'),
+  // Right under the hero, so on screen as the page opens: it waits until you scroll.
+  founderTip('mindset', 'Axihex grew out of this.', '.mindset__title', { afterScroll: true }),
+  founderTip('experience', 'Employee, freelancer, founder: each role shaped what Axihex is today.', TITLE),
   // No tip for "Experience in practice" (selected-work) or Education: they speak for themselves.
-  founderTip('skills', 'My weapons behind the screen.'),
-  founderTip('founder-contact', 'A role or a project? Either way, let’s talk.'),
+  founderTip('skills', 'My weapons behind the screen.', TITLE),
+  founderTip('founder-contact', 'A role or a project? Either way, let’s talk.', TITLE),
 ]

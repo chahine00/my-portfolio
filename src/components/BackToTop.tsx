@@ -36,7 +36,10 @@ function BackToTop() {
   const hideTimer = useRef<number | undefined>(undefined)
 
   useEffect(() => {
-    function handleScroll() {
+    let frame = 0
+    // Once a frame at most: where things are on screen is slow to read while the page moves.
+    function check() {
+      frame = 0
       window.clearTimeout(hideTimer.current)
       // React only re-draws when the value actually changes, so this stays cheap while scrolling.
       const show = window.scrollY > 400 && !isOverSkills()
@@ -45,8 +48,12 @@ function BackToTop() {
         hideTimer.current = window.setTimeout(() => setVisible(false), HIDE_AFTER_MS)
       }
     }
+    function handleScroll() {
+      if (!frame) frame = requestAnimationFrame(check)
+    }
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => {
+      cancelAnimationFrame(frame)
       window.removeEventListener('scroll', handleScroll)
       window.clearTimeout(hideTimer.current)
     }

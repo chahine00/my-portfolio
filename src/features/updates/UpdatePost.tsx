@@ -4,8 +4,10 @@
 import { Fragment, useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { filterUpdates, formatDate, readingTime, sortedUpdates } from '../../data/updates.ts'
+import { filterUpdates, formatDate, readingTime, relatedPost, sortedUpdates } from '../../data/updates.ts'
 import { readListSpot } from './listSpot.ts'
+import PostEnd from './PostEnd.tsx'
+import PostHeading from './PostHeading.tsx'
 import Gallery from '../../components/Gallery.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import BackLink from '../../components/BackLink.tsx'
@@ -13,6 +15,11 @@ import BackRow from '../../components/BackRow.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { postDescription } from '../../data/seo.ts'
+
+// A section title's id, for its address: "💡 Key takeaway" → "key-takeaway". (No Latin letters in it:
+// its paragraph's number. Two titles the same: both get the same id, the first one wins.)
+const headingId = (text: string, key: number) =>
+  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `section-${key}`
 
 // Turns one paragraph of a post into what the page shows.
 // Lines starting with "- " become a real bulleted list, so a long point that wraps lines up
@@ -26,7 +33,7 @@ function renderParagraph(paragraph: string, key: number) {
 
   const first = lines[0].trim()
   if (lines.length > 1 && first.length <= 50 && !/[.!?:,;]/.test(first) && !first.startsWith('- ')) {
-    parts.push(<h2 key="title" className="post__subhead">{first}</h2>)
+    parts.push(<PostHeading key="title" id={headingId(first, key)} text={first} />)
     lines.shift()
   }
 
@@ -123,8 +130,11 @@ function UpdatePost() {
   useLayoutEffect(() => {
     // 'instant': skip the smooth scrolling set in global.css, so the page opens at the top
     // instead of gliding up from where the previous page was.
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [slug])
+    // A link to one of its sections (copied from the section's title): straight there.
+    const section = location.hash ? document.getElementById(location.hash.slice(1)) : null
+    if (section) section.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [slug, location.hash])
 
   // If the URL doesn't match any post (a typo, or a deleted post), say so.
   if (!post) {
@@ -177,6 +187,8 @@ function UpdatePost() {
       <div className="post__body">
         {paragraphs.map(renderParagraph)}
       </div>
+
+      <PostEnd key={post.slug} related={relatedPost(post, [older, newer])} />
 
       {/* Older post | All posts | Newer post (phones: All posts under the other two), like a
           project's page. All posts goes back to the list where you left it. */}
