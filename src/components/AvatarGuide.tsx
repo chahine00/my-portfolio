@@ -378,14 +378,22 @@ function AvatarGuide({ tips = guideTips, turns = ['robot'], phoneMax = PHONE_MAX
   //    When almost all of the avatar is off screen (under the navbar, or below the bottom), it's
   //    "away": step 1 moves it to a post of the section that's on screen. It leaves only when
   //    its whole section is off screen (for LEAVE_MS).
+  //    It looks again only when something can have changed: the page scrolled, the window or the
+  //    page's height changed, and a few times a second for the rest (a picture loading, the time
+  //    it waits before leaving). Looking on every frame measured the page 60 to 120 times a second
+  //    for as long as it was out, which kept the page busy even while nobody scrolled.
   useEffect(() => {
     if (!shown) return
     const { spot, tip } = shown
     let frame = 0
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(follow)
+    }
     let awaySince = 0 // 0 while it's on screen
     let leftSince = 0 // 0 while its section is on screen
     let placed: { x: number; y: number } | null = null
     function follow() {
+      frame = 0
       const root = rootRef.current
       if (root && spot.dock) {
         // In the screen's corner: fixed there by the CSS, just above the phone's tab bar when it
@@ -434,10 +442,22 @@ function AvatarGuide({ tips = guideTips, turns = ['robot'], phoneMax = PHONE_MAX
           setPhase('out')
         }
       }
-      frame = requestAnimationFrame(follow)
+      // In the corner it rides on the phone's tab bar, which slides in and out: every frame then.
+      if (spot.dock) schedule()
     }
     follow()
-    return () => cancelAnimationFrame(frame)
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    const resized = new ResizeObserver(schedule)
+    resized.observe(document.body)
+    const beat = window.setInterval(schedule, 100)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      resized.disconnect()
+      window.clearInterval(beat)
+    }
   }, [shown])
 
   // 3. Rise → type the sentence → wait while it's read → sink.

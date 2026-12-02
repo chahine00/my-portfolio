@@ -241,7 +241,10 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
             <g className="saucer-shadow">
               <ellipse className="layer-shadow" cx="0" cy="232" rx="110" ry="14" />
             </g>
-            <path className="saucer-beam" d="M-40 200 L40 200 L100 234 L-100 234 Z" fill="url(#saucer-beam)" />
+            {/* The group fades the beam in, the beam breathes (global.css: one animation each). */}
+            <g className="saucer-beam-place">
+              <path className="saucer-beam" d="M-40 200 L40 200 L100 234 L-100 234 Z" fill="url(#saucer-beam)" />
+            </g>
             {/* Drawn bottom to top, so the upper plates sit in front of the lower ones. */}
             {[2, 1, 0].map((i) => {
               const active = i === selected

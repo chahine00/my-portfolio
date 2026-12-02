@@ -100,16 +100,26 @@ function Gallery({ images, title, descriptions }: GalleryProps) {
     >
       <div className="gallery__main">
         <button type="button" className="gallery__open" onClick={openFullScreen} aria-label="View full size">
-          {/* The light copies here; the full-screen view shows the original photo. */}
-          <img
-            src={asset(images[index])}
-            srcSet={webpSet(images[index])}
-            sizes="(max-width: 900px) 94vw, 860px"
-            onError={fallbackTo(images[index])}
-            alt={alt}
-            decoding="async"
-            fetchPriority={index === 0 ? 'high' : undefined}
-          />
+          {/* All the photos are here at once, stacked in the frame, and only the chosen one shows.
+              So they're all downloaded as soon as the gallery comes near the screen, and a click on
+              an arrow or a thumbnail shows its photo right away. (Swapping one photo's file made
+              the browser download it first, up to a second, while the old photo stayed.)
+              The light copies here; the full-screen view shows the original photo. */}
+          {images.map((src, i) => (
+            <img
+              key={src}
+              className={i === index ? 'is-shown' : undefined}
+              src={asset(src)}
+              srcSet={webpSet(src)}
+              sizes="(max-width: 900px) 94vw, 860px"
+              onError={fallbackTo(src)}
+              alt={i === index ? alt : ''}
+              aria-hidden={i === index ? undefined : true}
+              decoding="async"
+              loading={i === 0 ? undefined : 'lazy'}
+              fetchPriority={i === 0 ? 'high' : 'low'}
+            />
+          ))}
         </button>
         {arrows}
         {hasMany && (

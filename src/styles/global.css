@@ -3735,17 +3735,40 @@ p.blog-empty {
 .gallery__open {
   display: block;
   width: 100%;
+  /* One fixed frame for every photo: tall or wide, each fits inside it, so the gallery (and the page
+     under it) never changes size when the photo changes. */
+  aspect-ratio: 16 / 10;
+  max-height: 480px;
   padding: 0;
   border: none;
   background: none;
   cursor: zoom-in;
 }
 
+.gallery__open {
+  position: relative;
+}
+
+/* The photos lie on top of each other in the frame; the chosen one fades in over the others. */
 .gallery__main img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  max-height: 480px;
+  height: 100%;
   object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.gallery__main img.is-shown {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__main img {
+    transition: none;
+  }
 }
 
 .gallery__arrow {
@@ -9089,12 +9112,17 @@ a {
   }
 }
 
-/* The beam under the saucer: fades in once it has come together, then breathes softly. */
+/* The beam under the saucer: fades in once it has come together (its group, .saucer-beam-place),
+   then breathes softly (the beam itself). Two boxes, not two animations on the beam: two animations
+   of the same property on one part can't be handed to the graphics card, so the page redrew the
+   breath itself on every frame while the saucer was on screen. It looks exactly the same. */
+.saucer-beam-place {
+  animation: saucer-beam-in 1.1s ease-out 3.1s both;
+}
+
 .saucer-beam {
   pointer-events: none;
-  animation:
-    saucer-beam-in 1.1s ease-out 3.1s both,
-    saucer-beam-pulse 3.2s ease-in-out 4.2s infinite;
+  animation: saucer-beam-pulse 3.2s ease-in-out 4.2s infinite;
 }
 
 @keyframes saucer-beam-in {
@@ -9118,7 +9146,7 @@ a {
   }
 }
 
-.saucer-beam {
+.saucer-beam-place {
   transform-box: fill-box;
   transform-origin: top center;
 }
@@ -9143,7 +9171,7 @@ a {
   }
 }
 
-.layer-drawing:not(.layer-drawing--assemble) :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam, .saucer-shadow) {
+.layer-drawing:not(.layer-drawing--assemble) :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam-place, .saucer-beam, .saucer-shadow) {
   animation-play-state: paused;
 }
 
@@ -9370,6 +9398,7 @@ a {
   .plate-place,
   .rim-light-place,
   .rim-light,
+  .saucer-beam-place,
   .saucer-beam,
   .saucer-shadow,
   .layer-figure figcaption::before {
@@ -10171,7 +10200,11 @@ a {
   pointer-events: none;
 }
 
-/* The glow behind the core (600 units across, centered): it grows in on arrival, then breathes. */
+/* The glow behind the core (600 units across, centered): it grows in on arrival, then breathes.
+   The two are on two boxes (the arrival on the span, the breath on its ::before, which holds the
+   color): two animations of the same properties on one box can't be handed to the graphics card,
+   so the breath was redrawn by the page itself on every frame for as long as the hero was on
+   screen. Split, the browser runs both on its own; it looks exactly the same. */
 .engine__glow {
   inset: auto;
   left: 20%;
@@ -10179,10 +10212,16 @@ a {
   width: 60cqw;
   height: 60cqw;
   border-radius: 50%;
+  animation: engine-glow-in 1.2s ease 0.1s backwards;
+}
+
+.engine__glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 30%, transparent), transparent);
-  animation:
-    engine-glow-in 1.2s ease 0.1s backwards,
-    engine-glow 5s ease-in-out 1.3s infinite;
+  animation: engine-glow 5s ease-in-out 1.3s infinite;
 }
 
 /* Two dashed rings, turning slowly in opposite directions; with a mouse they lean away from it. */
@@ -12802,7 +12841,7 @@ a {
 .hive[data-away] :is(.hive__cell, .hive__orbit-light),
 .hive[data-away] .hive__cell::before,
 .hive[data-away] .hive__cell::after,
-.layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam),
+.layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam-place, .saucer-beam),
 .layer-figure:has(> .layer-drawing[data-away]) figcaption::before,
 .back-to-top:not(.back-to-top--visible) svg {
   animation-play-state: paused !important;
