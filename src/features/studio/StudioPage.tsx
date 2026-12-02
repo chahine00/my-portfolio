@@ -96,8 +96,8 @@ function StudioPage() {
           <div className="channels__text">
             <h3>With our name, or with its own.</h3>
             <p>
-              Small tools live right here on axihex.com. Bigger apps and services get their own name and website.
-              Wherever you find one, this mark tells you we built it:
+              Some of our own tools and digital experiences live right here on axihex.com. Others have their own name
+              and website. Wherever you find an Axihex Original, look for this mark.
             </p>
             <span className="built-by built-by--feature">
               <AxihexMark className="built-by__mark" /> Built by <span className="built-by__name">Axihex</span>

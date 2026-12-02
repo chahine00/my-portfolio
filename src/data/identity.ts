@@ -18,19 +18,19 @@ import type { IconName } from '../components/iconNames.ts'
 // Writing rule for this page: plain words a visitor uses, no slogans ("transforming ideas",
 // "cutting-edge", "solutions"), and nothing presented as launched before it is.
 export const studioLead =
-  'Axihex is an independent software studio. We spot opportunities, build products around them, and bring them to screens worldwide. We also partner with clients to turn their ideas into meaningful software solutions that help them achieve their goals.'
+  'Axihex is an independent software studio. We build our own digital products, from practical tools to playful experiences. We also partner with clients to shape, build, and launch theirs.'
 
 // The three things you'll find from Axihex (cards under the Studio page's opening). Our own products first.
 export const offerings: { title: string; text: string; icon: IconName }[] = [
-  { title: 'Our own products', text: 'Apps, online tools, games and services we build, launch and keep improving.', icon: 'box' },
-  { title: 'Software for clients', text: 'Web, mobile, backend, AI and cloud, built with you from plan to launch.', icon: 'briefcase' },
-  { title: 'What we learn, shared', text: 'Notes, experiments and lessons from every build, on the blog.', icon: 'book' },
+  { title: 'Axihex Originals', text: 'Apps, tools, games, and digital services we create and own.', icon: 'box' },
+  { title: 'Client work', text: 'We help you decide what belongs in the first version and build it with you.', icon: 'briefcase' },
+  { title: 'Studio notes', text: 'Experiments, engineering lessons, and things we learn along the way, shared on the blog.', icon: 'book' },
 ]
 
-// The Axihex philosophy, at the end of the Studio page: the three lenses in one line (opportunity:
-// see them early; product thinking: think them through; engineering: build them to last).
+// The Axihex philosophy, at the end of the Studio page: useful tools and playful experiences are
+// both worth building.
 export const philosophy =
-  'Opportunities don’t wait for anyone. So we see them early, think them through, and build them to last.'
+  'A tool can earn its place in someone’s daily routine. A game can be worth playing just once. Both are worth building.'
 
 // The five pillars: the home page's honeycomb, in order around the hexagon (clockwise from the top),
 // with "Your idea" closing the cycle. Each one's panel shows its statement, text, examples and link.
@@ -51,19 +51,19 @@ export interface Pillar {
 export const pillars: Pillar[] = [
   {
     word: 'Explore',
-    statement: 'Discover ideas and new technological opportunities.',
+    statement: 'Find out what’s worth building.',
     // Where Axihex sees an opportunity, it tries it: not limited to one kind of product.
-    text: 'Where we see an opportunity, we move on it. Quick research and prototypes tell us if the demand is real and the timing is right, before we invest more.',
-    examples: ['Watching trends & demand', 'Prototyping to test ideas', 'Experimenting with AI'],
+    text: 'For our own ideas, we test what people would use, enjoy, or pay for, and why now is the right time. For client projects, we start with the goal, the audience, and what the software needs to do.',
+    examples: ['Testing what people want', 'Checking the timing', 'Starting from client goals'],
     icon: 'compass',
     // The Studio page: the philosophy, and how we decide what to build.
     link: { to: '/studio', label: 'How we find opportunities' },
   },
   {
     word: 'Build',
-    statement: 'Our own apps, tools, games and services, and software for clients.',
-    text: 'The heart of Axihex: turning an opportunity into working software. Two directions side by side: products we own and run, and software we build for clients.',
-    examples: ['Our own apps, tools & games', 'Client web & mobile apps', 'Backends, AI & cloud'],
+    statement: 'Axihex Originals and client work.',
+    text: 'We build products we own and develop software with clients. Either can be an e-commerce site, a SaaS platform, a mobile app, or an interactive experience. We choose the features and technology around what the product needs.',
+    examples: ['Axihex Originals', 'Client work', 'E-commerce, SaaS, mobile & interactive'],
     icon: 'layers',
     // What gets built: the home page's "What we build" (the layers of an app and the capabilities).
     // (The finished work is Showcase's link.)
@@ -72,10 +72,10 @@ export const pillars: Pillar[] = [
   {
     // Showcase shows the work (proof); Share gives the knowledge away. Different links make it clear.
     word: 'Showcase',
-    statement: 'Proof through real, shipped work.',
+    statement: 'Show what shipped and the part we played.',
     // About the work only: the founder's own experience lives on the Founder page (/background).
-    text: 'Trust comes from real work: shipped projects, client products and engineering milestones, each credited honestly.',
-    examples: ['Studio & client projects', 'Shipped products', 'Engineering milestones'],
+    text: 'Each project shows who it serves, what it does, and what we contributed. We credit Axihex Originals, independent client projects, and our founder’s work on other teams clearly.',
+    examples: ['Who it serves', 'What it does', 'What we contributed'],
     icon: 'spark',
     link: { to: '/#projects', label: 'See the work' },
   },
@@ -119,33 +119,33 @@ export const thinking: {
   lenses: [
     {
       title: 'Opportunity',
-      line: 'We watch for rising demand and move when the timing is right.',
+      line: 'Is there an audience, and is now the time?',
       icon: 'trend',
-      questions: ['Is there real demand?', 'Is the timing right?', 'Can it pay off?', 'How do we reach people?'],
+      questions: ['Is there real demand?', 'Why now?', 'Can it pay off?', 'How will we reach people?'],
     },
     {
       title: 'Product thinking',
-      line: 'Who it’s for, what they need, and what it’s worth.',
+      line: 'What to build, why, and for whom.',
       icon: 'target',
-      questions: ['Why should we build it?', 'Who will use it?', 'Which features are necessary?', 'What value does it provide?'],
+      questions: ['Why build it?', 'Who will use it?', 'What makes it worth using or paying for?', 'Which features matter most?'],
     },
     {
       title: 'Engineering',
-      line: 'Reliable, secure software, built fast and built to last.',
+      line: 'How to build software that works reliably and is easy to maintain.',
       icon: 'code',
-      questions: ['How should we build it?', 'Which technologies?', 'How should it scale?', 'How do we maintain it?'],
+      questions: ['How should we build it?', 'Which technologies fit?', 'What needs to scale?', 'How will we keep it secure and running well?'],
     },
   ],
   principle: 'Opportunity decides when. Product thinking decides what, why and for whom. Engineering decides how.',
   // For clients and founders: the same thinking, applied to their idea, before anything is built.
   clients:
-    'Before we build anything, we think it through with you: who it’s for, which features matter most at first, and a clear path from the first version to launch.',
+    'Together, we define who it’s for, choose what belongs in the first version, and plan the launch.',
 }
 
 // "With our name, or with its own." (Studio page): where Axihex products live.
 export const channels: { title: string; text: string; icon: IconName }[] = [
   { title: 'axihex.com', text: 'Small online tools and experiments you can use right away.', icon: 'globe' },
-  { title: 'Their own websites', text: 'Bigger apps and services, with their own name.', icon: 'external' },
+  { title: 'Product websites', text: 'Apps, services, and experiences with their own identity.', icon: 'external' },
   { title: 'App Store & Google Play', text: 'Mobile apps and games.', icon: 'smartphone' },
   { title: 'GitHub', text: 'Open-source code and resources.', icon: 'github' },
 ]
