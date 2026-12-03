@@ -201,7 +201,7 @@ function Navbar() {
           {/* draggable={false}: a press that moves a little (easy on a moving target) would
               otherwise start dragging the link, and the click would be lost. */}
           <Link to="/#home" className="navbar__brand" aria-label={`${profile.brand}, home`} draggable={false}>
-            <AxihexMark className="brand__mark" />
+            <AxihexMark className="brand__mark" signature />
             <span aria-hidden="true">
               {[...profile.brand].map((letter, i) => (
                 <span key={i} className="brand__letter" style={{ '--i': i } as CSSProperties}>

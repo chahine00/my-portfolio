@@ -14120,3 +14120,359 @@ html {
     translate: 0 -50%;
   }
 }
+
+/* ================================================================================================
+   The small details (src/components/details, Reconnect.tsx). Every moving one stops for visitors
+   who turn off animations.
+   ================================================================================================ */
+
+/* Living background (LivingNetwork.tsx): behind everything, above the soft glows. */
+.living-network {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  /* Only in the margins: clear behind the text column (928px, main in this file) and a little
+     past it, fading in toward the screen's edges. */
+  mask-image: linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(50% - 600px),
+    transparent calc(50% - 500px),
+    transparent calc(50% + 500px),
+    #000 calc(50% + 600px),
+    #000 100%
+  );
+}
+
+/* Seamless page changes (PageShift.tsx): the logo's hexagon, opening across the screen. */
+.page-shift {
+  position: fixed;
+  z-index: 40;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent-2);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  will-change: transform, opacity;
+}
+
+/* Scroll signature (AxihexMark.tsx, navbar): the cyan pieces fly in and join as you scroll. */
+.brand__mark {
+  overflow: visible;
+}
+
+.mark-sig > * {
+  opacity: 0;
+  stroke: var(--accent-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.brand__mark .mark-sig circle {
+  fill: var(--accent-2);
+  stroke: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mark-sig > * {
+      animation: mark-assemble linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    .mark-sig > :nth-child(1) { animation-range: 2% 22%; }
+    .mark-sig > :nth-child(2) { animation-range: 14% 34%; }
+    .mark-sig > :nth-child(3) { animation-range: 28% 48%; }
+    .mark-sig > :nth-child(4) { animation-range: 42% 62%; }
+    .mark-sig > :nth-child(5) { animation-range: 56% 76%; }
+    .mark-sig > :nth-child(6) { animation-range: 70% 90%; }
+
+    .mark-sig > circle {
+      animation-name: mark-dot;
+      animation-range: 90% 100%;
+    }
+  }
+}
+
+@keyframes mark-assemble {
+  from {
+    opacity: 0;
+    translate: var(--dx) var(--dy);
+    rotate: var(--r);
+  }
+  40% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0.9;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes mark-dot {
+  from {
+    opacity: 0;
+    scale: 2.4;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Blueprint reveal: cards come in as a dashed outline on an empty ground, then fill in and take
+   their content as they rise into view. Driven by the scroll itself (browsers that can't keep the
+   cards as they are). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main :is(.trait, .caps__item, .project-card) {
+      animation: blueprint-frame linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+
+    main :is(.trait, .caps__item, .project-card) > * {
+      animation: blueprint-ink linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 30%;
+    }
+  }
+}
+
+@keyframes blueprint-frame {
+  from {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    background-color: transparent;
+  }
+  55% {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background-color: transparent;
+  }
+}
+
+@keyframes blueprint-ink {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Energy transfer (Working with us): the light runs along the line as you scroll down to it, and
+   each step's hexagon charges as the light reaches it. On phones the light runs down the line on
+   the left. Browsers that can't drive it from the scroll keep the light looping on its own. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .workflow__steps {
+      view-timeline: --workflow block;
+    }
+
+    .workflow__steps::after {
+      animation: workflow-charge linear both;
+      animation-timeline: --workflow;
+      animation-range: cover 12% cover 52%;
+    }
+
+    .workflow__num {
+      animation: workflow-num linear both;
+      animation-timeline: --workflow;
+    }
+
+    .workflow__step:nth-child(1) .workflow__num { animation-range: cover 12% cover 17%; }
+    .workflow__step:nth-child(2) .workflow__num { animation-range: cover 30% cover 35%; }
+    .workflow__step:nth-child(3) .workflow__num { animation-range: cover 47% cover 52%; }
+
+    @media (max-width: 720px) {
+      .workflow__steps::after {
+        display: block;
+        top: 22px;
+        left: 20px;
+        width: 3px;
+        height: 22%;
+        background: linear-gradient(transparent, var(--accent-2), transparent);
+        animation-name: workflow-charge-down;
+      }
+    }
+  }
+}
+
+@keyframes workflow-charge {
+  from { translate: 0 0; opacity: 0; }
+  10% { opacity: 1; }
+  92% { opacity: 1; }
+  to { translate: 450% 0; opacity: 0.3; }
+}
+
+@keyframes workflow-charge-down {
+  from { translate: 0 0; opacity: 0; }
+  10% { opacity: 1; }
+  92% { opacity: 1; }
+  to { translate: 0 330%; opacity: 0.3; }
+}
+
+@keyframes workflow-num {
+  from { filter: saturate(0.15) brightness(0.65); }
+  to { filter: none; }
+}
+
+/* Secret developer mode (DevMode.tsx). */
+.dev-mode__canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dev-mode__hud {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 91;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--accent-2);
+  border-radius: 10px;
+  background: rgba(8, 12, 24, 0.92);
+  color: #cfe9f1;
+  font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+
+.dev-mode__hud strong {
+  color: var(--accent-2);
+}
+
+.dev-mode__hud button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Phones: above the tab bar. */
+@media (max-width: 900px) {
+  .dev-mode__hud {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The 404 puzzle (Reconnect.tsx). */
+.reconnect {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 8px 0 22px;
+}
+
+.reconnect__board {
+  width: min(240px, 70vw);
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+}
+
+.reconnect__ghost {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+
+.reconnect__piece {
+  cursor: grab;
+  outline: none;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.reconnect__piece.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+.reconnect__piece.is-placed {
+  cursor: default;
+}
+
+.reconnect__hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.reconnect__edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke 0.3s, filter 0.3s;
+}
+
+.reconnect__dot {
+  fill: var(--accent-2);
+}
+
+.reconnect__piece:not(.is-placed):hover .reconnect__edge,
+.reconnect__piece:focus-visible .reconnect__edge {
+  stroke: var(--accent-2);
+}
+
+.reconnect__piece:focus-visible .reconnect__dot,
+.reconnect__piece:focus-visible .reconnect__edge {
+  filter: drop-shadow(0 0 6px var(--accent-2));
+}
+
+.reconnect--done .reconnect__edge,
+.reconnect--done .reconnect__dot {
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-2) 70%, transparent));
+}
+
+.reconnect--done .reconnect__board {
+  animation: reconnect-done 1.2s ease-out;
+}
+
+@keyframes reconnect-done {
+  30% { scale: 1.06; }
+  to { scale: 1; }
+}
+
+.reconnect__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.reconnect__again {
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reconnect__piece {
+    transition: none;
+  }
+
+  .reconnect--done .reconnect__board {
+    animation: none;
+  }
+}

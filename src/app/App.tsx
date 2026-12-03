@@ -11,6 +11,14 @@ import Footer from '../components/Footer.tsx'
 import BackToTop from '../components/BackToTop.tsx'
 import ScrollProgress from '../components/ScrollProgress.tsx'
 import Spotlight from '../components/Spotlight.tsx'
+// The small details (src/components/details): a living network behind the page, icons that lean
+// toward the mouse, the logo's hexagon carried between pages, a tab icon that follows the home
+// page's sections, and a hidden developer mode (type "dev").
+import LivingNetwork from '../components/details/LivingNetwork.tsx'
+import Magnetic from '../components/details/Magnetic.tsx'
+import PageShift from '../components/details/PageShift.tsx'
+import DynamicFavicon from '../components/details/DynamicFavicon.tsx'
+import DevMode from '../components/details/DevMode.tsx'
 import HomePage from '../features/home/HomePage.tsx'
 // The home page loads with the app; every other page is its own small file, downloaded only when
 // it's opened (React.lazy), so the first visit to the home page downloads less.
@@ -88,6 +96,11 @@ function App() {
     // group several elements without adding an extra <div> to the page.
     <>
       <BackgroundGlow />
+      <LivingNetwork />
+      <Magnetic />
+      <PageShift />
+      <DynamicFavicon />
+      <DevMode />
       <ScrollProgress />
       <Spotlight />
       <Navbar />
