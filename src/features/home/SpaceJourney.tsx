@@ -1,8 +1,9 @@
 // The journey through space, behind the home page: the hero is deep space, and as you scroll the
 // background travels with you. Behind the five pillars a violet nebula comes in; at "What we
-// build" a planet rises at the bottom of the screen (you pass close to it); behind the work, two
-// fields of stars drift past at different speeds; at Contact it's calm again, with the engine's
-// glow at the end. Every part is driven by the browser from the scroll position itself (CSS
+// build" a planet rises at the bottom of the screen (you pass close to it); the stars are there
+// from the hero's end on (its sculpture flies apart into them, AxihexCanvas.tsx), and behind the
+// work their two fields drift past at different speeds; at Contact it's calm again, with the
+// engine's glow at the end. Every part is driven by the browser from the scroll position itself (CSS
 // scroll-driven animations, "Space journey" in global.css), so it costs nothing to the page's
 // script and stays smooth on phones. Where the browser can't do it, or animations are turned off,
 // it simply isn't there (the page looks as before).
@@ -11,12 +12,12 @@
 
 import { useEffect, useRef } from 'react'
 
-// Each part, and the section (id) it goes with.
+// Each part, and the section (id) it goes with. The stars go with none: they stay from the hero's
+// end to the page's. First, so the planet rises in front of them.
 const parts = [
-  { className: 'space__nebula', section: 'studio' },
+  { className: 'space__stars space__stars--far', section: '' },
+  { className: 'space__stars space__stars--near', section: '' },
   { className: 'space__planet', section: 'build' },
-  { className: 'space__stars space__stars--far', section: 'projects' },
-  { className: 'space__stars space__stars--near', section: 'projects' },
   { className: 'space__core', section: 'contact' },
 ]
 
@@ -36,7 +37,7 @@ function SpaceJourney() {
       },
       { rootMargin: '100% 0px' },
     )
-    for (const id of new Set(parts.map((part) => part.section))) {
+    for (const id of new Set(parts.map((part) => part.section).filter(Boolean))) {
       const section = document.getElementById(id)
       if (section) observer.observe(section)
     }

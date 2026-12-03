@@ -8,7 +8,7 @@ import { profile } from '../data/profile.ts'
 
 // The footer's links: "to" is a page or a home page section.
 const links = [
-  { to: '/studio', label: 'Studio' },
+  { to: '/studio', label: 'Inside Axihex' },
   { to: '/#projects', label: 'Selected work' },
   { to: '/blog', label: 'Blog' },
   { to: '/background', label: 'Founder & CV' },

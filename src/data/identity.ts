@@ -1,8 +1,11 @@
 // Axihex's identity, as the website shows it today (this file is the source, not any older document):
-// - the home page's Studio section: the five pillars (PillarHive.tsx) and the capabilities
-// - the Studio page (/studio, StudioPage.tsx): the opening, the three offerings, "How we think about
-//   our products" (three lenses), "What we build" (capabilities + where products live), the
-//   philosophy and the closing invitation
+// - the home page's "What we build": the capabilities
+// - the Studio page (/studio, StudioPage.tsx), from general to detailed: the opening and the three
+//   lines of work (offerings), the engine (what goes in, what comes out), the five pillars, then a
+//   section per pillar: "How we think" (Explore: three lenses), "What we build" (Build: the
+//   capabilities; Showcase: where products live), and the philosophy and the closing invitation
+//   (Grow). One name per idea across all of them: the three lines of work are always Axihex
+//   Originals, Client work and Studio notes
 // - the Contact form's topics
 // The home page's Studio paragraph and title live in src/data/studio.ts.
 // Plain data: the build also reads it (scripts/prerender.ts), so search engines see the same words.
@@ -20,6 +23,42 @@ import type { IconName } from '../components/iconNames.ts'
 export const studioLead =
   'Axihex is an independent software studio. We build our own digital products, from practical tools to playful experiences. We also partner with clients to shape, build, and launch theirs.'
 
+// The home hero's one line under the headline: what Axihex does, said once, for a visitor who
+// only gives it a few seconds (the shapes behind it carry no labels). One focus (apps), and both
+// sides of the studio without naming them: the apps we believe in (Axihex Originals) and the one
+// you believe in (client work).
+export const heroLine = 'We create apps we believe in, and help you build the one you believe in.'
+
+// The home page's proof strip, right under the hero: three short facts, each one true and
+// checkable on the site (the work's results, src/data/projects.ts). Credit them honestly: the
+// founder's work at other companies is said to be his, not the studio's.
+export const proof: string[] = [
+  'Apps live on Google Play, the App Store & the web',
+  'Built end to end: app, backend & cloud',
+  'Independent studio, Beirut',
+]
+
+// The home page's manifesto (Manifesto.tsx): why Axihex, in one statement. The difference from a
+// hired team: we make products of our own, so we build a client's like owners. "accent": the words
+// lit in the gradient. "We build", not "we ship": nothing presented as launched before it is.
+export const manifesto = {
+  lines: ['We build our own products.', 'So we build yours like owners, not contractors.'],
+  accent: ['like', 'owners,'],
+  // Under the statement: what building "like owners" means, in practice.
+  note: 'We care how it works in a year, not just how it looks on day one.',
+}
+
+// "Working with us" (home page, WorkingWithUs.tsx): what a client project looks like, in three
+// steps, in the Studio page's words ("For your idea"). No promises the studio can't keep.
+export const workSteps: { title: string; text: string }[] = [
+  { title: 'Shape the first version', text: 'We define who it’s for and choose what belongs in version one, before anything is built.' },
+  { title: 'Build it together', text: 'You see it working early and often, and every decision is made with you.' },
+  { title: 'Launch and grow', text: 'We plan the launch with you, ship it, and plan what comes next.' },
+]
+
+// Under the Contact section's intro: what happens after someone writes. Keep it true.
+export const contactNext = 'we read every message ourselves and reply by email. If it’s a fit, we start with a short call.'
+
 // The three things you'll find from Axihex (cards under the Studio page's opening). Our own products first.
 export const offerings: { title: string; text: string; icon: IconName }[] = [
   { title: 'Axihex Originals', text: 'Apps, tools, games, and digital services we create and own.', icon: 'box' },
@@ -32,13 +71,12 @@ export const offerings: { title: string; text: string; icon: IconName }[] = [
 export const philosophy =
   'A tool can earn its place in someone’s daily routine. A game can be worth playing just once. Both are worth building.'
 
-// The five pillars: the home page's honeycomb, in order around the hexagon (clockwise from the top),
-// with "Your idea" closing the cycle. Each one's panel shows its statement, text, examples and link.
-// "link": where that pillar lives on this site. Each pillar has its own place, so the five don't
-// blur together: Explore → the Studio page (how we find opportunities), Build → what we build (the
-// home page's capabilities, with our products just above once there are some), Showcase → the
-// work, Share → the blog, Grow → the Contact form, set to collaboration. "state" goes with the link: { topic } picks
-// the Contact form's topic for the visitor.
+// The five pillars: the Studio page's honeycomb, in order around the hexagon (clockwise from the
+// top), with "Your idea" closing the cycle. Each one's panel shows its statement (always starting
+// with a verb), text, examples and link. "link": where that pillar lives on this site, so the five
+// don't blur together: Explore → how we think and Build → what we build (both further down the
+// Studio page), Showcase → the work, Share → the blog, Grow → the Contact form, set to
+// collaboration. "state" goes with the link: { topic } picks the Contact form's topic.
 export interface Pillar {
   word: string
   statement: string
@@ -56,23 +94,23 @@ export const pillars: Pillar[] = [
     text: 'For our own ideas, we test what people would use, enjoy, or pay for, and why now is the right time. For client projects, we start with the goal, the audience, and what the software needs to do.',
     examples: ['Testing what people want', 'Checking the timing', 'Starting from client goals'],
     icon: 'compass',
-    // The Studio page: the philosophy, and how we decide what to build.
-    link: { to: '/studio', label: 'How we find opportunities' },
+    // "How we think", further down the Studio page: how we decide what to build.
+    link: { to: '/studio#approach', label: 'How we find opportunities' },
   },
   {
     word: 'Build',
-    statement: 'Axihex Originals and client work.',
+    statement: 'Make it real: ours and yours.',
     text: 'We build products we own and develop software with clients. Either can be an e-commerce site, a SaaS platform, a mobile app, or an interactive experience. We choose the features and technology around what the product needs.',
     examples: ['Axihex Originals', 'Client work', 'E-commerce, SaaS, mobile & interactive'],
     icon: 'layers',
-    // What gets built: the home page's "What we build" (the layers of an app and the capabilities).
-    // (The finished work is Showcase's link.)
-    link: { to: '/#build', label: 'See what we build' },
+    // What gets built: "What we build", further down the Studio page. (The finished work is
+    // Showcase's link.)
+    link: { to: '/studio#capabilities', label: 'See what we build' },
   },
   {
     // Showcase shows the work (proof); Share gives the knowledge away. Different links make it clear.
     word: 'Showcase',
-    statement: 'Show what shipped and the part we played.',
+    statement: 'Show what shipped, and our part in it.',
     // About the work only: the founder's own experience lives on the Founder page (/background).
     text: 'Each project shows who it serves, what it does, and what we contributed. We credit Axihex Originals, independent client projects, and our founder’s work on other teams clearly.',
     examples: ['Who it serves', 'What it does', 'What we contributed'],
@@ -81,7 +119,7 @@ export const pillars: Pillar[] = [
   },
   {
     word: 'Share',
-    statement: 'What we learn, given back: articles, tutorials, and free tools.',
+    statement: 'Give back what we learn.',
     text: 'What we learn while building is worth passing on: articles, case studies and lessons from real projects, never anything confidential.',
     examples: ['Technical articles', 'Engineering case studies', 'Open-source & free tools'],
     icon: 'share',
@@ -89,7 +127,7 @@ export const pillars: Pillar[] = [
   },
   {
     word: 'Grow',
-    statement: 'More products, partners and opportunities, earned through the work.',
+    statement: 'Earn the next opportunity.',
     text: 'Growth through real work and relationships, not by looking bigger than we are: new clients, partners, collaborators, and a team when the work calls for it.',
     examples: ['Client & partner relationships', 'Collaborating with makers', 'Reinvesting in new ideas'],
     icon: 'trend',
@@ -97,20 +135,26 @@ export const pillars: Pillar[] = [
   },
 ]
 
-// The five core engineering capabilities (home page's Studio section and the Studio page's "What we
-// build"): the focus. Products may vary; this doesn't.
+// What we build (home page, BuildSection.tsx): the one sentence under the title. No list of
+// product kinds: the focus is apps, and every layer of one (the drawing beside the capabilities:
+// interface, backend, infrastructure) is ours to build.
+export const buildLead = 'From the screen you tap to the cloud it runs on, we build every layer.'
+
+// The five core engineering capabilities (home page's "What we build" and the Studio page's): the
+// foundations every product stands on. Products may vary; this doesn't. Plain words, each line
+// saying what it gives the product.
 export const capabilities: { title: string; text: string; icon: IconName }[] = [
-  { title: 'Web', text: 'Web apps, dashboards & interactive platforms', icon: 'globe' },
-  { title: 'Mobile', text: 'Cross-platform apps for iOS & Android', icon: 'smartphone' },
-  { title: 'Backend', text: 'APIs, databases & system architecture', icon: 'server' },
-  { title: 'AI integration', text: 'LLM features, RAG & intelligent tools', icon: 'bulb' },
-  { title: 'Cloud', text: 'Deployment, hosting & reliability', icon: 'cloud' },
+  { title: 'Web', text: 'Web apps, SaaS, online stores & dashboards', icon: 'globe' },
+  { title: 'Mobile', text: 'iOS & Android apps, built once for both', icon: 'smartphone' },
+  { title: 'Backend', text: 'APIs, data & the logic behind every feature', icon: 'server' },
+  { title: 'AI integration', text: 'AI features that make the product smarter, not just newer', icon: 'ai' },
+  { title: 'Cloud', text: 'Hosting, deployment & keeping it fast and online', icon: 'cloud' },
 ]
 
 export const capabilitiesPrinciple = { title: 'Focused in engineering.', accent: 'Flexible in what we build.' }
 
-// "How we think about our products" (Studio page): three lenses, each a short line and the questions
-// it asks, then the principle and the note "For your idea:" (the same thinking for clients).
+// "How we think" (Studio page, the Explore pillar in detail): three lenses, each a short line and the
+// questions it asks, then the principle and the note "For your idea:" (the same thinking for clients).
 export const thinking: {
   lenses: { title: string; line: string; icon: IconName; questions: string[] }[]
   principle: string

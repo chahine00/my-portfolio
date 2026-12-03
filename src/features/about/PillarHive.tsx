@@ -9,8 +9,7 @@
 // Share → Grow → Your idea → Explore again), so the pillars read as a life cycle. With it, a line of
 // light runs around the center, in the gap between it and the cells, passing each one as it lights.
 // At rest the cells float in a slow wave. Visitors who turn off animations get it still.
-// The first time it comes on screen, the cells open out of the center one after another (the hero's
-// engine has just turned into five nodes around the hexagon, so it reads as one movement).
+// The first time it comes on screen, the cells open out of the center one after another.
 // Text: src/data/identity.ts. Looks: global.css, under "pillar hive".
 
 import { useEffect, useId, useRef, useState } from 'react'
@@ -18,8 +17,8 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import { pillars } from '../../data/identity.ts'
 import AxihexMark from '../../components/AxihexMark.tsx'
-import { OPEN_PILLAR_EVENT } from './pillarEvents.ts'
 import Icon from '../../components/Icon.tsx'
+import { OPEN_PILLAR_EVENT } from './pillarEvents.ts'
 
 // The honeycomb, in % of the hive's width (cqw), around its center. PITCH: from one cell's center to
 // its neighbor's (a cell's width plus the gap); ROW: the height between two rows of cells.
@@ -164,7 +163,7 @@ function PillarHive() {
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), [])
 
-  // A pillar node clicked in the hero's engine (AxihexEngine.tsx): show that pillar.
+  // A pillar node clicked in the engine above (AxihexEngine.tsx): show that pillar.
   useEffect(() => {
     const open = (event: Event) => {
       const index = (event as CustomEvent<number>).detail

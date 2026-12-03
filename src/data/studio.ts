@@ -1,6 +1,5 @@
-// The home page's pillars section (About.tsx), right under the hero: just the label and the title,
-// so the hero's engine leads straight into the honeycomb (what Axihex is, in words, opens the
-// Studio page: studioLead in src/data/identity.ts). Also read by the build
+// The Studio page's pillars section (About.tsx), right after the engine: just the label and the
+// title, so the engine's ring of pillars leads straight into the honeycomb. Also read by the build
 // (scripts/prerender.ts), which writes this text into the page's HTML for search engines, so both
 // always say the same thing.
 export const studio = {

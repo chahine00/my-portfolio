@@ -4,8 +4,12 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import HomeHero from './HomeHero.tsx'
 import SpaceJourney from './SpaceJourney.tsx'
+import StudioTeaser from './StudioTeaser.tsx'
+import ProofStrip from './ProofStrip.tsx'
+import Manifesto from './Manifesto.tsx'
+import NowBuilding from './NowBuilding.tsx'
+import WorkingWithUs from './WorkingWithUs.tsx'
 import Products from '../products/Products.tsx'
-import About from '../about/About.tsx'
 import BuildSection from '../studio/BuildSection.tsx'
 import Projects from '../projects/Projects.tsx'
 import Updates from '../updates/Updates.tsx'
@@ -21,7 +25,9 @@ const AvatarGuide = lazy(() => import('../../components/AvatarGuide.tsx'))
 // Sections that used to be on the home page, and where they are now. Old links (in the CV, on
 // LinkedIn, in bookmarks) to /#experience and the like are sent there instead of the page's top.
 const MOVED_SECTIONS: Record<string, string> = {
-  '#about': '/#studio',
+  '#about': '/studio',
+  // The five pillars moved to the Studio page.
+  '#studio': '/studio#pillars',
   // The Direction section left the home page (and the site): the Studio page has the rest.
   '#direction': '/studio',
   '#background': '/background',
@@ -104,22 +110,30 @@ function HomePage() {
 
   return (
     <>
-      {/* Hero (the Axihex engine) → the five pillars, the heart of Axihex: the engine turns into them
-          as the hero scrolls away → our products → what we build → work → blog → contact. Each
+      {/* Hero (the Axihex Canvas), whose structure separates to reveal the rest → proof → our products → what we build → why Axihex → now building → work → inside the studio → blog → working with us → contact. Each
           pillar leads to its place below (or to the Studio page / blog). The founder's background has
           its own page (/background), linked under the work; the full identity has its own page too
           (/studio, "Studio" in the navbar). */}
       {/* The background travels with the scroll: nebula, planet, stars, then calm (SpaceJourney.tsx). */}
       <SpaceJourney />
       <HomeHero />
-      <About />
+      {/* Three true facts, on the first scroll. */}
+      <ProofStrip />
       {/* Axihex's own products, the main highlight once there are some. Not shown at all until
           there's a published product (src/data/products.ts). */}
       <Products />
       <BuildSection />
+      {/* Why Axihex: the difference, in one statement ("we build our own products")… */}
+      <Manifesto />
+      {/* …and right after it, the proof: Axihex Originals still being built (none: not there). */}
+      <NowBuilding />
       <Projects />
-      {/* The blog sits just before Contact: the latest news, then a way to get in touch. */}
+      {/* What the Studio page holds, and the way there. */}
+      <StudioTeaser />
+      {/* The blog after the studio, whose "Studio notes" card leads into it. */}
       <Updates />
+      {/* What a client project looks like, ending in "Start a project", right before Contact. */}
+      <WorkingWithUs />
       <Contact />
       {/* The tiny robot peeks out at a few sections to say what they are (see AvatarGuide.tsx). The
           founder's avatar appears on the founder's page only. */}

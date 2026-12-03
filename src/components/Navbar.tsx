@@ -1,6 +1,7 @@
 // The navigation bar at the top of the page.
-// Six links: Home, Studio, Work, Founder, Blog, Contact. "Studio" opens Axihex's identity, purpose and
-// vision (/studio); "Home" goes to the top of the home page. On phones every link shows an icon with a
+// Six links: Home, Inside Axihex, Work, Founder, Blog, Contact. "Inside Axihex" opens Axihex's identity,
+// purpose and vision (/studio: a page to read, so not called "Studio", which sounded like a place with
+// tools to try); "Home" goes to the top of the home page. On phones every link shows an icon with a
 // small label (six tabs). On phones the menu is always at the bottom of the screen (the "tab bar",
 // see the end of this file), on every page, and the top bar stays at the top with only the Axihex
 // title and the theme button.
@@ -37,11 +38,10 @@ interface NavItem {
 }
 
 const links: NavItem[] = [
-  // Home stays lit over the hero and the home page's Studio section (the short version of /studio).
-  { to: '/#home', label: 'Home', icon: 'home', sections: ['home', 'studio'] },
+  { to: '/#home', label: 'Home', icon: 'home', sections: ['home'] },
   // The studio's own page, then the work, then the founder's own page (his professional portfolio,
   // /background), then the writing. Contact always last.
-  { to: '/studio', label: 'Studio', icon: 'code' },
+  { to: '/studio', label: 'Inside Axihex', icon: 'compass' },
   // Axihex's own products: only once there's one to show (src/data/products.ts).
   ...(hasProducts ? [{ to: '/#products', label: 'Products', match: '/products', icon: 'box' as const }] : []),
   { to: '/#projects', label: 'Work', match: '/projects', icon: 'folder' },
@@ -215,7 +215,13 @@ function Navbar() {
         <nav className="navbar__nav">
           {linkList()}
         </nav>
-        <ThemeToggle />
+        {/* The main action, within reach on every page (wide screens; phones have Contact in the tab bar). */}
+        <div className="navbar__end">
+          <Link to="/#contact" state={{ topic: 'project' }} className="navbar__cta">
+            Start a project
+          </Link>
+          <ThemeToggle />
+        </div>
       </header>
 
       {/* The tab bar: the same links at the bottom of the screen, on every page. Only shown on

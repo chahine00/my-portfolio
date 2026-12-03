@@ -88,7 +88,7 @@ function ProductPage() {
             </Link>
           )}
           <Link to="/studio" className="button button-outline">
-            About Axihex
+            Inside Axihex
           </Link>
         </div>
       </header>

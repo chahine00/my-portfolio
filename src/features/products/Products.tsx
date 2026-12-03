@@ -1,15 +1,16 @@
 // The home page's Products section, right under the hero: Axihex's own apps, tools and services,
-// the studio's main highlight. Not there at all while there's no product to show (see
-// src/data/products.ts: only "published" ones on the live site).
+// the studio's main highlight: the ones out (live or in beta). Not there at all while there's none
+// (see src/data/products.ts: only "published" ones on the live site). The ones still being built
+// are in "Now building" (NowBuilding.tsx).
 
 import ProductCard from './ProductCard.tsx'
-import { shownProducts } from './shownProducts.ts'
+import { launchedProducts } from './shownProducts.ts'
 import { useReveal } from '../../utils/useReveal.ts'
 
 function Products() {
   // The cards fade in one after another as you scroll to them, like the Work cards.
   const gridRef = useReveal<HTMLDivElement>('.work-card')
-  if (!shownProducts.length) return null
+  if (!launchedProducts.length) return null
 
   return (
     <section id="products" className="section work-section products-section" aria-labelledby="products-title">
@@ -23,9 +24,9 @@ function Products() {
         <p>Launched by Axihex and still growing. Try them, share them, and tell us what you think.</p>
       </header>
       <div className="work-grid" ref={gridRef}>
-        {shownProducts.map((product, index) => (
+        {launchedProducts.map((product, index) => (
           // A single product takes the full width.
-          <ProductCard key={product.slug} product={product} featured={index === 0 && shownProducts.length % 2 === 1} />
+          <ProductCard key={product.slug} product={product} featured={index === 0 && launchedProducts.length % 2 === 1} />
         ))}
       </div>
     </section>

@@ -1,15 +1,17 @@
 // The Studio page (/studio, "Studio" in the navbar): what Axihex is, told as a story, opportunity
-// first. The home page's Studio section is the short version and links here (the five pillars live
-// there, in the honeycomb, so they aren't repeated here).
+// first. The home page's and the navbar's "Inside Axihex" lead here.
 //   1. Right idea, right time. Built right.: what Axihex does, and the three things it makes
+//   1b. How Axihex works: the Axihex engine (what goes in, what comes out), which turns into the five
+//       pillars as you scroll (StudioEngine.tsx); then "Inside Axihex", the five pillars' honeycomb
+//       (About.tsx)
 //   2. How we think: three lenses (opportunity, product, engineering), each with its questions
 //   3. What we build: the five skills, and where the products live (with or without our name)
 //   4. Have an idea? The philosophy, the invitation, and what "independent" means
 // Text: src/data/identity.ts. Writing rule: plain words, no slogans, nothing presented as launched
 // before it is.
 
-import { useLayoutEffect } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useLayoutEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import SectionTitle from '../../components/SectionTitle.tsx'
 import GradientText from '../../components/GradientText.tsx'
 import AxihexMark from '../../components/AxihexMark.tsx'
@@ -18,6 +20,8 @@ import { channels, offerings, philosophy, studioLead, thinking } from '../../dat
 import { STUDIO_DESCRIPTION, STUDIO_TITLE } from '../../data/seo.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import Capabilities from './Capabilities.tsx'
+import StudioEngine from './StudioEngine.tsx'
+import About from '../about/About.tsx'
 import BackLink from '../../components/BackLink.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
@@ -32,6 +36,15 @@ function StudioPage() {
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [])
+
+  // A link to a part of this page (/studio#pillars, #approach…): go there, now or once it's clicked
+  // while already on the page ("key" changes on every click, even to the same address).
+  const { hash, key } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+    target?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash, key])
 
   return (
     <div className="page-enter studio-page">
@@ -61,9 +74,14 @@ function StudioPage() {
         </ul>
       </section>
 
+      {/* 1b. How Axihex works: in, through the studio, out; it turns into the five pillars, and
+          the honeycomb opens right after ("Inside Axihex"). */}
+      <StudioEngine />
+      <About />
+
       {/* 2. How we think: three lenses, side by side. */}
       <section id="approach" className="section">
-        <SectionTitle label="How we think about our products" title="When, what," accent="and how." />
+        <SectionTitle label="How we think · Explore" title="When, what," accent="and how." />
         {/* Our own products (the three lenses, named in the label above), then a client's idea (the note). */}
         <ul className="lenses">
           {thinking.lenses.map((lens) => (
@@ -90,7 +108,7 @@ function StudioPage() {
 
       {/* 3. What we build: the five skills, then where the products live. */}
       <section id="capabilities" className="section">
-        <SectionTitle label="What we build" title="Focused in engineering." accent="Flexible in what we build." />
+        <SectionTitle label="What we build · Build" title="Focused in engineering." accent="Flexible in what we build." />
         <Capabilities hideTitle />
         <div className="channels" id="brand">
           <div className="channels__text">

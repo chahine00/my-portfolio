@@ -1,161 +1,125 @@
-// The home page's hero, centered: what Axihex is and the headline, then the Axihex engine
-// (AxihexEngine.tsx: what goes in, the hexagon, what comes out) with its caption, the two ways in,
-// and a nudge down to the studio. As it scrolls away, the engine turns into the five pillars, which the
-// next section (About.tsx) takes over. Text: src/data/profile.ts.
+// The home page's hero: the Axihex Canvas. Not a summary of Axihex but a way into it: a full-screen
+// living structure (AxihexCanvas.tsx) with the headline over it, and the invitation to go further.
+// The hero is taller than the screen and its stage stays pinned while you scroll the first stretch:
+// the structure separates and the words fade, then the next section comes up. It builds itself again each time the navbar's Home link (or the back-to-top button)
+// brings you back. Looks: global.css, under "Axihex Canvas".
 
-import { useEffect, useRef, type CSSProperties, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { profile } from '../../data/profile.ts'
+import { heroLine } from '../../data/identity.ts'
 import GradientText from '../../components/GradientText.tsx'
-import AxihexEngine from './AxihexEngine.tsx'
+import AxihexCanvas from './AxihexCanvas.tsx'
 import { hasProducts } from '../products/shownProducts.ts'
+import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
 function HomeHero() {
   const heroRef = useRef<HTMLElement>(null)
-  const [feeding, setFeeding] = useState(false)
+  // How far the hero has scrolled away, 0 → 1: read by the canvas every frame, and set on the
+  // hero as --p for the words (global.css).
+  const progress = useRef(0)
 
-  // The turn runs over a stretch of scroll: from the hero's top, over all of its height (on phones,
-  // 60%: the screen is short, so the turn into the pillars happens while the hexagon is still on
-  // it). A long stretch, so the turn is slow enough to watch; the stage holds back more to match,
-  // and the hero keeps room under it (global.css, --hold-k and --span-gap).
-  // Where the browser can drive animations from the scroll (most today), it plays the whole turn
-  // itself between --hero-top and --hero-top + --span (global.css), and this only sets a class or
-  // two once the scroll rests. Elsewhere this also sets --p, the turn's progress
-  // from 0 to 1, at most once a frame. Visitors who turn off animations keep the engine as it is.
+  // Brought back to the top: a new key builds the structure again, out of nothing.
+  const [run, setRun] = useState(0)
   useEffect(() => {
-    const hero = heroRef.current
-    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const phone = window.matchMedia('(max-width: 720px)')
-    const scrollDriven = CSS.supports('animation-timeline: scroll()')
-    let frame = 0
-    let top = -1
-    let span = -1
-    let lastP = ''
-    let stage = ''
-    let moving = 0
-    const progress = () => Math.min(Math.max((window.scrollY - top) / Math.max(span, 1), 0), 1)
-    const update = () => {
-      frame = 0
-      if (scrollDriven) return
-      const next = progress().toFixed(3)
-      if (next !== lastP) hero.style.setProperty('--p', (lastP = next))
-    }
-    // Where the turn is, for what can be clicked and what holds still (nothing you see move). Only
-    // once the scroll rests: in the middle of it, a class restyles the hero and costs a frame.
-    const setStage = () => {
-      const p = progress()
-      // Turning: started. Turned: the inputs, outputs and lines have faded. Pillars: the pillar
-      // nodes are out, so they can be clicked (before that they're hidden in the hexagon).
-      const nextStage = `${p > 0.02}${p > 0.5}${p > 0.68}`
-      if (nextStage === stage) return
-      stage = nextStage
-      hero.classList.toggle('engine-hero--turning', p > 0.02)
-      hero.classList.toggle('engine-hero--turned', p > 0.5)
-      hero.classList.toggle('engine-hero--pillars', p > 0.68)
-    }
-    // Where the hero starts and how long the turn is, only when the layout changes (reading them
-    // while scrolling is slow). A pixel's difference is rounding: rewriting them for that would
-    // restart the browser's animations in the middle of a scroll.
-    const measure = () => {
-      // Not its place on screen: that's a few pixels off while the page's entrance slides it in.
-      let nextTop = 0
-      for (let box: HTMLElement | null = hero; box; box = box.offsetParent as HTMLElement | null) nextTop += box.offsetTop
-      const nextSpan = Math.round(hero.offsetHeight * (phone.matches ? 0.6 : 1))
-      if (Math.abs(nextTop - top) > 1) hero.style.setProperty('--hero-top', `${(top = nextTop)}px`)
-      if (Math.abs(nextSpan - span) > 1) hero.style.setProperty('--span', `${(span = nextSpan)}px`)
-      update()
-      setStage()
-    }
-    const stopped = () => {
-      moving = 0
-      hero.classList.remove('engine-hero--moving')
-      setStage()
-    }
-    // "Moving": while the page scrolls, and a moment after (the light on the lines holds still then).
-    const onScroll = () => {
-      if (moving) window.clearTimeout(moving)
-      else hero.classList.add('engine-hero--moving')
-      moving = window.setTimeout(stopped, 160)
-      if (!scrollDriven && !frame) frame = requestAnimationFrame(update)
-    }
-    measure()
-    const resized = new ResizeObserver(measure)
-    resized.observe(hero)
-    resized.observe(document.body)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', measure)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(moving)
-      resized.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', measure)
-    }
+    const replay = () => setRun((n) => n + 1)
+    window.addEventListener(BACK_AT_TOP_EVENT, replay)
+    return () => window.removeEventListener(BACK_AT_TOP_EVENT, replay)
   }, [])
 
-  // Off screen: the hero's animations pause (the CSS's "engine-hero--asleep"), so the glow, the
-  // pulse and the running light cost nothing while the rest of the page is read.
+  // The scroll's progress through the pinned stretch, at most once a frame.
   useEffect(() => {
     const hero = heroRef.current
     if (!hero) return
-    // Awake a little before it comes back on screen, so nothing starts in the middle of the turn.
-    const observer = new IntersectionObserver(([entry]) => hero.classList.toggle('engine-hero--asleep', !entry.isIntersecting), {
-      rootMargin: '300px 0px',
-    })
-    observer.observe(hero)
-    return () => observer.disconnect()
+    let frame = 0
+    let last = ''
+    // The space behind the page (SpaceJourney.tsx): its stars come in as the hero ends.
+    const space = document.querySelector<HTMLElement>('.space')
+    const update = () => {
+      frame = 0
+      const box = hero.getBoundingClientRect()
+      const pin = hero.firstElementChild as HTMLElement | null
+      const travel = Math.max(1, box.height - (pin?.offsetHeight ?? 0))
+      const p = Math.min(Math.max(-box.top / travel, 0), 1)
+      progress.current = p
+      const value = p.toFixed(3)
+      if (value !== last) {
+        hero.style.setProperty('--p', (last = value))
+        space?.style.setProperty('--hero-p', value)
+        // The star layers exist only from the hero's last stretch on (global.css): big layers a
+        // phone would otherwise keep drawn under the hero's animation.
+        space?.classList.toggle('space--sky', p > 0.75)
+      }
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   return (
     // id="home" lets the navbar link "/#home" scroll here.
-    <section id="home" ref={heroRef} className="engine-hero" style={{ '--p': 0 } as CSSProperties} aria-labelledby="home-title">
-      <div className="engine-hero__text">
-        <p className="eyebrow engine-hero__label">{profile.role}</p>
-        <h1 id="home-title">
-          {profile.headline} <GradientText text={profile.headlineAccent} />
-        </h1>
-      </div>
+    <section id="home" ref={heroRef} className="canvas-hero" aria-labelledby="home-title">
+      <div className="canvas-hero__stage">
+        <AxihexCanvas key={run} progress={progress} />
 
-      <div className="engine-hero__stage">
-        <AxihexEngine feeding={feeding} />
+        <div className="canvas-hero__text">
+          <p className="eyebrow canvas-hero__label">
+            {profile.brand}
+            <sup className="canvas-hero__reg">®</sup> <span className="canvas-hero__dash">—</span> Independent software studio
+          </p>
+          <h1 id="home-title">
+            The future
+            <br />
+            is not found.
+            <br />
+            <GradientText text="It’s built." />
+          </h1>
+          {/* What Axihex does: one half per line (our apps, then yours), "believe in" lit in both,
+              so the two sides of the studio mirror each other. */}
+          <p className="canvas-hero__line">
+            {heroLine.split(/(?<=,) /).map((half, i) => (
+              <span key={half} className="canvas-hero__half">
+                {half.split(/(believe in)/).map((part, j) =>
+                  part === 'believe in' ? (
+                    <em key={j} className="canvas-hero__believe">
+                      {part}
+                    </em>
+                  ) : (
+                    part
+                  ),
+                )}
+                {i === 0 && ' '}
+              </span>
+            ))}
+          </p>
 
-        {/* The two ways in, under the engine and its caption. Inside the stage, so they move with
-            the engine as it holds back while scrolling (never under it), and stay clear until the
-            pillars come out. */}
-        <div className="hero-actions engine-hero__actions">
-          {/* Once Axihex has products to show, they lead. Then the work, and building together. */}
-          {hasProducts ? (
-            <Link to="/#products" className="button">
-              See our products <span aria-hidden="true">→</span>
+          <div className="hero-actions canvas-hero__actions">
+            {/* Once Axihex has products to show, they lead. */}
+            {hasProducts && (
+              <Link to="/#products" className="button">
+                See our products <span aria-hidden="true">→</span>
+              </Link>
+            )}
+            {/* Into the world of Axihex: the Studio page (the engine, the five pillars, how we think). */}
+            <Link to="/studio" className={hasProducts ? 'button button-outline' : 'button'}>
+              Inside Axihex <span aria-hidden="true">↘</span>
             </Link>
-          ) : (
-            <Link to="/#projects" className="button">
-              Explore our work <span aria-hidden="true">→</span>
+            <Link to="/#contact" state={{ topic: 'project' }} className="canvas-hero__quiet">
+              Build with us <span aria-hidden="true">→</span>
             </Link>
-          )}
-          {/* Pointed at (or reached with the keyboard): your idea goes through the engine. */}
-          <Link
-            to="/#contact"
-            state={{ topic: 'project' }}
-            className="button button-outline"
-            onPointerEnter={(event) => event.pointerType === 'mouse' && setFeeding(true)}
-            onPointerLeave={() => setFeeding(false)}
-            onFocus={(event) => event.currentTarget.matches(':focus-visible') && setFeeding(true)}
-            onBlur={() => setFeeding(false)}
-          >
-            Build with us
-          </Link>
+          </div>
         </div>
-      </div>
 
-      <div className="engine-hero__after">
-        {/* Down to the five pillars, right below. */}
-        <Link to="/#studio" className="engine-hero__discover">
-          Discover the studio
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </Link>
+        {/* A quiet sign that there's more below: a line with a light running down it. */}
+        <span className="canvas-hero__scroll" aria-hidden="true" />
       </div>
     </section>
   )

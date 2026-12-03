@@ -10033,7 +10033,8 @@ a {
 }
 
 /* ================================================================================================
-   Home hero (HomeHero.tsx) and the Axihex engine (AxihexEngine.tsx)
+   The Axihex engine, on the Studio page (StudioEngine.tsx, AxihexEngine.tsx). Once the home hero;
+   the notes below still call its section "the hero".
    ------------------------------------------------------------------------------------------------
    Centered: the label and a modest headline, then the engine (the opening's centerpiece) with its
    caption, the two buttons, and "Discover the studio". The engine is sized to the screen's height,
@@ -10068,30 +10069,9 @@ a {
   scroll-margin-top: calc(var(--navbar-height, 64px) - 40px);
 }
 
-.engine-hero__text {
-  max-width: 72rem;
-  margin-inline: auto;
-  opacity: calc(1 - var(--p) * 2.5);
-}
-
-.engine-hero__label {
-  font-size: 0.72rem;
-}
-
 /* The headline steps back: the engine is what the page opens on. Still the page's h1. */
-.engine-hero h1 {
-  margin: 8px 0 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
 
 /* Never broken inside "what's next." */
-.engine-hero h1 .grad {
-  white-space: nowrap;
-}
 
 .engine-hero__stage {
   position: relative;
@@ -10100,59 +10080,21 @@ a {
   transform: translateY(calc(var(--p) * var(--span, 0px) * var(--hold-k)));
   /* In the second half of the turn it also steps back (to 65%), so the ring of pillars stays clear
      of the navbar above and of the pillars' title coming up below. */
-  scale: calc(1 - clamp(0, (var(--p) - 0.5) * 0.7, 0.35));
+  scale: calc(1 - clamp(0, (var(--p) - 0.5) * 2 * (1 - var(--stage-end-scale, 0.65)), 1 - var(--stage-end-scale, 0.65)));
   will-change: transform, scale;
-}
-
-.engine-hero__actions {
-  justify-content: center;
-  margin-top: clamp(0.9rem, 2vw, 1.4rem);
-  opacity: calc(1 - (var(--p) - 0.4) * 5);
 }
 
 /* "Discover the studio" goes first of all: the buttons slide down over its place as the stage
    holds back. */
-.engine-hero__after {
-  opacity: calc(1 - var(--p) * 7.5);
-}
-
-.engine-hero__discover {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-top: clamp(1.4rem, 3vw, 2.2rem);
-  color: var(--muted);
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: color 0.25s;
-}
-
-.engine-hero__discover:hover {
-  color: var(--text);
-}
-
-.engine-hero__discover svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: discover-bob 2.2s ease-in-out infinite;
-}
 
 /* "transform", not "translate" / "rotate" / "scale", in every animation that moves a whole <svg>
    (here and in the engine's below): Chrome only plays those off the page's main thread that way. */
-@keyframes discover-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(5px); }
-}
 
 /* Once faded, nothing can be clicked or selected (HomeHero.tsx sets the classes). Not "visibility:
    hidden": scrolling back up, the browser had to draw all of it again in the middle of the turn, a
    frame late. Faded to nothing, its layers are ready and cost nothing. */
-.engine-hero--pillars :is(.engine-hero__text, .engine-hero__after, .engine-hero__actions, .engine__readout),
-.engine-hero--turned :is(.engine__input, .engine__output) {
+.engine-hero--turned :is(.engine__input,
+.engine__output) {
   pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
@@ -10609,46 +10551,6 @@ a {
 /* --- The caption under the drawing. At rest it's the studio's line, big, its second half in the
    accent gradient; while a part is lit, the part's explanation takes its place (the same height,
    so nothing below moves). On desktop it may run wider than the drawing, to stay on one line. */
-.engine__readout {
-  display: grid;
-  place-items: center;
-  min-height: clamp(2.4rem, 3.6vw, 3.4rem);
-  margin: clamp(0.4rem, 1.2vw, 0.9rem) auto 0;
-  color: var(--muted);
-  font: 500 clamp(0.78rem, 1.1vw, 0.9rem) / 1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  opacity: calc(1 - var(--p) * 3.5);
-  animation: engine-appear 0.6s ease 2s backwards;
-}
-
-@media (min-width: 721px) {
-  .engine__readout {
-    width: min(90vw, 64rem);
-    margin-left: 50%;
-    translate: -50% 0;
-  }
-}
-
-.engine__readout > span {
-  display: inline-block;
-  animation: readout-in 0.35s ease;
-}
-
-.engine__tagline {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.75vw, 1.6rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-
-.engine__tagline strong {
-  font-weight: 700;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
 
 /* --- The engine's motion */
 @keyframes engine-power {
@@ -10693,10 +10595,6 @@ a {
 @keyframes engine-pulse {
   0% { opacity: 0.55; transform: scale(1); }
   70%, 100% { opacity: 0; transform: scale(2); }
-}
-
-@keyframes readout-in {
-  from { opacity: 0; translate: 0 4px; }
 }
 
 /* Off screen (scrolled past, HomeHero.tsx sets the class): every animation in the hero pauses, so
@@ -10755,44 +10653,13 @@ a {
     padding-top: 28px;
   }
 
-  .engine-hero h1 {
-    font-size: clamp(1.45rem, 6.4vw, 1.75rem);
-  }
-
   .engine-wrap {
     width: 112%;
     max-width: none;
     margin-left: -6%;
   }
 
-  .engine-hero__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .engine-hero__actions .button {
-    padding: 12px 8px;
-    border-radius: 10px;
-    font-size: clamp(0.82rem, 3.7vw, 0.95rem);
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  .engine__readout {
-    min-height: 3.4rem;
-    padding-inline: 8%;
-    font-size: 0.74rem;
-  }
-
-  .engine__tagline {
-    font-size: 1.02rem;
-  }
-
   /* One half per line. */
-  .engine__tagline strong {
-    display: block;
-  }
 
   .engine__node-hex {
     width: 9.6cqw;
@@ -10830,16 +10697,560 @@ a {
   }
 }
 
+/* --- The engine's core as a cut gem (AxihexEngine.tsx). Same place, size and role as before; a
+   more finished object: glass lit from the top left, six facets, a gradient rim with a fine bevel,
+   sockets where the lines plug in, rivets at the corners, a dark lens with the Axihex mark over
+   the name, a glint of light now and then, and a spark riding each orbit ring. */
+.engine {
+  --e-glass-1: color-mix(in srgb, var(--accent) 32%, var(--bg));
+  --e-glass-2: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  --e-rim-end: color-mix(in srgb, var(--accent) 70%, #d946ef);
+  --e-lens: color-mix(in srgb, var(--accent) 11%, var(--bg));
+  --e-lens-hi: color-mix(in srgb, var(--text) 50%, transparent);
+  --e-word-end: color-mix(in srgb, var(--accent) 40%, var(--text));
+  --e-shine: rgb(255 255 255 / 0.3);
+}
+
+.engine__hex--outer {
+  fill: url(#engine-glass);
+  stroke: url(#engine-rim);
+  stroke-width: 4;
+}
+
+.engine__facets polygon {
+  fill: #fff;
+}
+
+/* A fine inner bevel, just inside the rim. */
+.engine__bevel {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 16%, transparent);
+  stroke-width: 1.2;
+}
+
+/* The breathing ring between the rim and the lens: finer, dashed. */
+.engine__hex--mid {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+}
+
+/* The lens: dark glass with a light top edge. */
+.engine__lens {
+  fill: var(--e-lens);
+  stroke: url(#engine-lens-rim);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* The Axihex mark: the logo's hexagon with its dot, glowing softly. */
+.engine__mark {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+
+.engine__mark-dot {
+  fill: var(--accent-2);
+}
+
+/* The name: the wordmark, in a soft gradient. Two layers: under it, an outline in the lens's color
+   (so the glow and lines behind can't blur it); on top, a thin outline in the same gradient as the
+   letters, which thickens them past the font's boldest weight. */
+.engine__name {
+  font-family: var(--wordmark-font);
+  font-size: 34px;
+  font-weight: var(--wordmark-weight);
+  letter-spacing: var(--wordmark-tracking);
+}
+
+.engine__name--halo {
+  fill: var(--e-lens);
+  stroke: var(--e-lens);
+  stroke-width: 6px;
+}
+
+.engine__name--bold {
+  fill: url(#engine-word);
+  stroke: url(#engine-word);
+  stroke-width: 1.3px;
+  paint-order: normal;
+}
+
+/* The sockets where the lines plug in. */
+.engine__port circle:first-child {
+  fill: var(--e-lens);
+  stroke: var(--accent-2);
+  stroke-width: 2;
+}
+
+.engine__port-dot {
+  fill: var(--accent-2);
+  filter: drop-shadow(0 0 4px var(--accent-2));
+}
+
+.engine__rivet {
+  fill: color-mix(in srgb, var(--accent-2) 65%, #fff);
+  opacity: 0.85;
+}
+
+/* The lines brighten toward the core (gradients in AxihexEngine.tsx). A lit line stays cyan. */
+.engine__line--in {
+  stroke: url(#engine-line-in);
+}
+
+.engine__line--out {
+  stroke: url(#engine-line-out);
+}
+
+/* A spark riding each ring (it turns with its ring, on the ring's own layer). */
+.engine__ring .engine__spark {
+  fill: var(--accent-2);
+  stroke: none;
+  filter: drop-shadow(0 0 4px var(--accent-2));
+}
+
+.engine__ring .engine__spark--alt {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+/* The glint: a band of light sweeping across the gem every 7 seconds, clipped to its shape. Its own
+   layer: it slides, nothing is redrawn. */
+.engine__shine {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22.2cqw;
+  aspect-ratio: 0.866;
+  translate: -50% -50%;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.engine__shine::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, var(--e-shine) 50%, transparent 65%);
+  transform: translateX(-110%);
+  animation: engine-shine 7s ease-in-out 2.6s infinite;
+  will-change: transform;
+}
+
+@keyframes engine-shine {
+  0% { transform: translateX(-110%); }
+  16%, 100% { transform: translateX(110%); }
+}
+
+/* Paused off screen like the rest (pseudo-elements included). */
+.engine-hero--asleep *::before {
+  animation-play-state: paused !important;
+}
+
+/* Light mode: the glass lit the other way round (lighter where the light hits), a stronger glint. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .engine {
+    --e-glass-1: color-mix(in srgb, var(--accent) 6%, #fff);
+    --e-glass-2: color-mix(in srgb, var(--accent) 22%, #fff);
+    --e-lens: color-mix(in srgb, var(--accent) 7%, #fff);
+    --e-lens-hi: #fff;
+    --e-shine: rgb(255 255 255 / 0.75);
+  }
+}
+
+:root[data-theme='light'] .engine {
+  --e-glass-1: color-mix(in srgb, var(--accent) 6%, #fff);
+  --e-glass-2: color-mix(in srgb, var(--accent) 22%, #fff);
+  --e-lens: color-mix(in srgb, var(--accent) 7%, #fff);
+  --e-lens-hi: #fff;
+  --e-shine: rgb(255 255 255 / 0.75);
+}
+
+/* --- The turn, in step with the scroll. Set from a script (--p), every scroll step restyled the
+   whole hero on the page's main thread, one frame after the browser had already moved the page:
+   on Android it lagged, and the engine and its buttons wobbled. Where the browser can drive an
+   animation from the scroll position itself, every part of the turn is one here (only opacity and
+   movement, at the same points of the turn as the --p rules above), and HomeHero.tsx leaves --p at
+   0. Elsewhere the script's version above stays. */
+@supports (animation-timeline: scroll()) {
+  .engine-hero {
+    --t0: var(--hero-top, 64px);
+  }
+
+  .engine-hero__stage {
+    transform: none;
+    scale: none;
+    animation: engine-stage-hold linear both;
+    animation-timeline: scroll(root block);
+    /* Goes on past the turn's end (62.5% of it: the rest holds still), until the hero is off screen:
+       stopping right there, it was drawn again, a frame late, as you scrolled back up. */
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 1.6);
+  }
+
+  .engine__links {
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.45);
+  }
+
+  .engine__side--in {
+    animation: engine-side-in-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.5);
+  }
+
+  .engine__side--out {
+    animation: engine-side-out-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.5);
+  }
+
+  .engine__pulses {
+    opacity: 1;
+    animation: engine-turn-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--t0) + var(--span, 600px) * 0.4) calc(var(--t0) + var(--span, 600px) * 0.65);
+  }
+
+  /* On the parts around and inside the ones that have an entrance of their own: two animations of
+     one property on one element would bring both back to the page's main thread. */
+
+  .engine__lean {
+    animation: engine-core-grow linear both;
+    animation-timeline: scroll(root block);
+    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 1.6);
+  }
+
+  .engine__node {
+    animation: engine-node-out linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--t0) + var(--span, 600px) * (0.3 + 0.04 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.72 + 0.04 * var(--k)));
+  }
+
+  .engine__node-word {
+    animation: engine-turn-in linear both;
+    animation-timeline: scroll(root block);
+    animation-range: calc(var(--t0) + var(--span, 600px) * (0.552 + 0.04 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.72 + 0.04 * var(--k)));
+  }
+
+  /* Never paused with the rest of the hero's animations: it's the scroll itself. */
+.engine-hero--asleep
+    :is(
+      .engine-hero__stage,
+.engine__links,
+.engine__side,
+.engine__pulses,
+.engine__lean,
+.engine__node,
+.engine__node-word
+    ) {
+    animation-play-state: running !important;
+  }
+}
+
+/* The light running along the lines is redrawn on every frame (with its glow), the one part of the
+   engine the browser can't just slide, and the costliest thing on a phone. So it holds still while
+   the page is moving, and once faded; on touch screens, from the moment the turn starts (it's
+   fading out anyway). HomeHero.tsx sets the classes. */
+@media (hover: none) {
+  .engine-hero--turning .engine__flow {
+    animation-play-state: paused;
+  }
+}
+
+:is(.engine-hero--moving, .engine-hero--turned) .engine__flow {
+  animation-play-state: paused;
+}
+
+/* Faded all the way is 0.011, not 0 (too faint to see): at 0 the browser doesn't keep the part drawn,
+   and skipped a frame to draw it again each time one came back. */
+@keyframes engine-turn-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.011;
+  }
+}
+
+@keyframes engine-turn-in {
+  from {
+    opacity: 0.011;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Half of the whole slide (12cqw): they've faded by then. */
+@keyframes engine-side-in-out {
+  to {
+    opacity: 0.011;
+    translate: 6cqw 0;
+  }
+}
+
+@keyframes engine-side-out-out {
+  to {
+    opacity: 0.011;
+    translate: -6cqw 0;
+  }
+}
+
+@keyframes engine-core-grow {
+  from {
+    scale: 1;
+  }
+  62.5%,
+  to {
+    scale: 1.05;
+  }
+}
+
+@keyframes engine-node-out {
+  from {
+    opacity: 0.011;
+    transform: translate(calc(var(--to-cx) * 0.35), calc(var(--to-cy) * 0.35)) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes engine-stage-hold {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  31.25% {
+    transform: translateY(calc(var(--span, 0px) * var(--hold-k) * 0.5)) scale(1);
+  }
+  62.5%,
+  100% {
+    transform: translateY(calc(var(--span, 0px) * var(--hold-k))) scale(var(--stage-end-scale, 0.65));
+  }
+}
+
+/* --- The name in the hexagon: Unbounded (wide, rounded, made for display), only here, so the core
+   reads as the engine's nameplate. Under it, "STUDIO" engraved small between two fine rules. */
+.engine {
+  --engine-wordmark-font: 'Unbounded', var(--wordmark-font);
+}
+
+.engine__name {
+  font-family: var(--engine-wordmark-font);
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.engine__subline line {
+  stroke: color-mix(in srgb, var(--accent-2) 70%, transparent);
+  stroke-width: 1.2;
+}
+
+.engine__subline text {
+  fill: color-mix(in srgb, var(--text) 62%, transparent);
+  font: 600 10.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.32em;
+}
+
+@media (max-width: 720px) {
+  .engine__subline {
+    display: none;
+  }
+}
+
+/* --- Lit inputs and outputs in light mode: the cyan is a dark teal there, which reads as green on
+   white; a lit dot or tile turns indigo (the brand's color) instead, with its line to the hexagon.
+   Written twice, like the theme (computer is light and nothing picked; light picked with the toggle). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .engine__input.is-hot .engine__dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  :root:not([data-theme='dark']) :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
+    color: var(--accent);
+  }
+
+  :root:not([data-theme='dark']) .engine__output.is-hot .engine__tile {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, #fff);
+    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
+  }
+
+  :root:not([data-theme='dark']) .engine__link--hot .engine__line {
+    stroke: var(--accent);
+  }
+}
+
+:root[data-theme='light'] .engine__input.is-hot .engine__dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+:root[data-theme='light'] :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
+  color: var(--accent);
+}
+
+:root[data-theme='light'] .engine__output.is-hot .engine__tile {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
+}
+
+:root[data-theme='light'] .engine__link--hot .engine__line {
+  stroke: var(--accent);
+}
+
+/* --- "In →" and "Out →" over the two columns of the hero engine (AxihexEngine.tsx): small, muted,
+   in the mono style of "STUDIO" in the hexagon, so they say which way it flows without drawing the
+   eye. Both arrows point right: one flow, in on the left, out on the right. */
+.engine__side-label {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--muted);
+  font: 600 clamp(0.55rem, 1.25cqw, 0.8rem) / 1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: engine-pop 0.95s ease-out 0.3s backwards;
+}
+
+.engine__side-arrow {
+  color: var(--accent-2);
+  letter-spacing: 0;
+}
+
+/* --- One flow, and what the engine does with an input (AxihexEngine.tsx).
+   The light: all six lines run in step (no per-line delay), so the pulses on the inputs reach the
+   hexagon together just as the next ones leave it on the outputs: one light flowing through, left
+   to right.
+   Pointing at an input ("engine--feeding"): its light runs in, the hexagon flashes once as it
+   arrives, then the three outputs glow one after another: what goes in comes out as products.
+   Played once each time; the color is the cyan, indigo in light mode (where cyan reads as green). */
+.engine {
+  --e-hot: var(--accent-2);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .engine {
+    --e-hot: var(--accent);
+  }
+}
+
+:root[data-theme='light'] .engine {
+  --e-hot: var(--accent);
+}
+
+.engine__flow {
+  --d: 0s;
+}
+
+/* The flash: a glow over the hexagon (its link's own hexagon), fading in and out. */
+.engine__core-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--e-hot) 40%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.engine--feeding .engine__core-link::after {
+  animation: engine-feed-flash 0.7s ease-out 0.3s;
+}
+
+.engine--feeding .engine__output .engine__tile {
+  animation: engine-feed-glow 0.8s ease-out calc(0.6s + var(--row) * 0.12s);
+}
+
+@keyframes engine-feed-flash {
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes engine-feed-glow {
+  35% {
+    border-color: var(--e-hot);
+    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--e-hot) 18%, transparent), 0 0 2.2cqw color-mix(in srgb, var(--e-hot) 40%, transparent);
+  }
+}
+
+/* Tablets: the navbar is two rows tall there, so the engine holds back a little more. */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .engine-hero {
+    --hold-k: 0.92;
+  }
+}
+
+/* On the Studio page: the engine fits the page's column like the other sections (it was as wide
+   as the home page's hero), its title centered over the drawing. */
+.engine-hero.studio-engine {
+  --hero-width: 100%;
+  /* The ring of pillars steps back less than it did in the hero (where it had to clear the navbar):
+     here it's the point of the section, so it stays big enough to read. Phones: full size. */
+  --stage-end-scale: 0.85;
+  /* The room the turn needs under it, plus a clear gap between the finished ring of pillars and
+     "Inside Axihex" (about the same as between the page's other sections; less on a small screen). */
+  margin-bottom: calc(var(--span, 0px) * var(--span-gap) + clamp(36px, 8vw, 100px));
+  padding-block: 64px 0;
+  scroll-margin-top: calc(var(--navbar-height, 64px) - 40px);
+}
+
+.studio-engine .section-title {
+  justify-content: center;
+  text-align: center;
+}
+
+/* The outputs on the Studio page are shown, not links: no hand cursor. */
+.engine__output--still {
+  cursor: default;
+}
+
+/* "what comes out." stays together: on a narrow screen the title breaks after "What goes in,"
+   (never a lone last word). */
+.studio-engine .section-title__accent {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* Tablets: the engine holds back further there (--hold-k), so the ring ends lower. */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .engine-hero.studio-engine {
+    margin-bottom: calc(var(--span, 0px) * var(--span-gap) + 130px);
+  }
+}
+
+@media (max-width: 720px) {
+  .engine-hero.studio-engine {
+    --stage-end-scale: 1;
+    padding-top: 48px;
+    /* The ring stays full size here, so it needs a little more room under it. */
+    margin-bottom: calc(var(--span, 0px) * var(--span-gap) + 76px);
+  }
+}
+
+/* As wide as the page's other sections (not sized to the screen's height like a hero). Phones keep
+   their own fit (a little wider than the screen, global.css "Phones" above). */
+@media (min-width: 721px) {
+  .studio-engine .engine-wrap {
+    max-width: 100%;
+  }
+}
+
 /* ================================================================================================
    The five pillars (About.tsx): their own section right after the hero, big and centered. The
    honeycomb opens out of its center each time it comes on screen (.hive--opened, PillarHive.tsx).
    ================================================================================================ */
 .pillars-stage {
-  --hero-width: min(72rem, calc(100vw - 2 * clamp(16px, 4vw, 48px)));
   position: relative;
-  width: var(--hero-width);
-  margin-left: calc((100% - var(--hero-width)) / 2);
-  /* Room for the ring of pillars at the very end of the hero's turn on shorter laptop screens. */
   padding-top: clamp(32px, 6vw, 88px);
 }
 
@@ -10868,13 +11279,6 @@ a {
 
 .pillars-stage .hive {
   max-width: 620px;
-}
-
-.pillars-stage__more {
-  display: table;
-  margin: clamp(24px, 4vw, 40px) auto 0;
-  color: var(--accent);
-  font-weight: 600;
 }
 
 /* The cells' entrance (each time the hive comes on screen): from the center, small and hidden, out to their places one after
@@ -10919,6 +11323,15 @@ a {
    What we build (BuildSection.tsx): the anatomy of an app beside the capabilities, as a list. The
    two select each other: the rows in the chosen layer are lit.
    ================================================================================================ */
+/* The one sentence under the title. */
+.build__lead {
+  max-width: 46rem;
+  margin: calc(-1 * clamp(8px, 1.5vw, 16px)) 0 clamp(24px, 4vw, 40px);
+  color: var(--muted);
+  font-size: clamp(1rem, 1.6vw, 1.1rem);
+  line-height: 1.6;
+}
+
 .build__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -11116,28 +11529,6 @@ a {
   justify-content: center;
 }
 
-/* A project card the engine just led to (AxihexEngine.tsx): a short accent glow, so the eye finds it. */
-.work-card--found {
-  animation: card-found 2.2s ease;
-}
-
-@keyframes card-found {
-  0%, 60% {
-    box-shadow: 0 0 0 3px var(--accent), 0 0 32px color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-}
-
-/* Tablets: the navbar is two rows tall there, so the engine holds back a little more, and the
-   pillars section starts a little lower, to leave room for the ring at the end of the turn. */
-@media (min-width: 721px) and (max-width: 1024px) {
-  .engine-hero {
-    --hold-k: 0.92;
-  }
-
-  .pillars-stage {
-    padding-top: 110px;
-  }
-}
 
 /* What we build on phones: the capabilities as compact tiles (icon and name, two per row, the last
    one full width) right under the drawing, so the drawing and all five fit on one screen and a tap
@@ -11318,16 +11709,6 @@ a {
   }
 }
 
-/* --- Smooth scrolling between the hero and the pillars (no change to how anything looks).
-   The parts that fade or move while the hero scrolls away each get their own layer, so the browser
-   only fades or slides them instead of redrawing what's around them on every scroll step. */
-.engine-hero__text,
-.engine-hero__actions,
-.engine-hero__after,
-.engine__readout {
-  will-change: opacity;
-}
-
 /* The honeycomb's light running around the ring of cells: each cell's outline used to change its
    background color on every frame (a redraw of the cell each time). Now a cyan copy of the outline
    sits on it and only its opacity changes, which looks the same and needs no redraw. */
@@ -11460,372 +11841,6 @@ a {
    navbar. */
 .contact-panel {
   scroll-margin-top: calc(var(--navbar-height, 64px) + 12px);
-}
-
-/* --- The engine's core as a cut gem (AxihexEngine.tsx). Same place, size and role as before; a
-   more finished object: glass lit from the top left, six facets, a gradient rim with a fine bevel,
-   sockets where the lines plug in, rivets at the corners, a dark lens with the Axihex mark over
-   the name, a glint of light now and then, and a spark riding each orbit ring. */
-.engine {
-  --e-glass-1: color-mix(in srgb, var(--accent) 32%, var(--bg));
-  --e-glass-2: color-mix(in srgb, var(--accent) 7%, var(--bg));
-  --e-rim-end: color-mix(in srgb, var(--accent) 70%, #d946ef);
-  --e-lens: color-mix(in srgb, var(--accent) 11%, var(--bg));
-  --e-lens-hi: color-mix(in srgb, var(--text) 50%, transparent);
-  --e-word-end: color-mix(in srgb, var(--accent) 40%, var(--text));
-  --e-shine: rgb(255 255 255 / 0.3);
-}
-
-.engine__hex--outer {
-  fill: url(#engine-glass);
-  stroke: url(#engine-rim);
-  stroke-width: 4;
-}
-
-.engine__facets polygon {
-  fill: #fff;
-}
-
-/* A fine inner bevel, just inside the rim. */
-.engine__bevel {
-  fill: none;
-  stroke: color-mix(in srgb, var(--text) 16%, transparent);
-  stroke-width: 1.2;
-}
-
-/* The breathing ring between the rim and the lens: finer, dashed. */
-.engine__hex--mid {
-  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 7;
-}
-
-/* The lens: dark glass with a light top edge. */
-.engine__lens {
-  fill: var(--e-lens);
-  stroke: url(#engine-lens-rim);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
-/* The Axihex mark: the logo's hexagon with its dot, glowing softly. */
-.engine__mark {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.6;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 70%, transparent));
-}
-
-.engine__mark-dot {
-  fill: var(--accent-2);
-}
-
-/* The name: the wordmark, in a soft gradient. Two layers: under it, an outline in the lens's color
-   (so the glow and lines behind can't blur it); on top, a thin outline in the same gradient as the
-   letters, which thickens them past the font's boldest weight. */
-.engine__name {
-  font-family: var(--wordmark-font);
-  font-size: 34px;
-  font-weight: var(--wordmark-weight);
-  letter-spacing: var(--wordmark-tracking);
-}
-
-.engine__name--halo {
-  fill: var(--e-lens);
-  stroke: var(--e-lens);
-  stroke-width: 6px;
-}
-
-.engine__name--bold {
-  fill: url(#engine-word);
-  stroke: url(#engine-word);
-  stroke-width: 1.3px;
-  paint-order: normal;
-}
-
-/* The sockets where the lines plug in. */
-.engine__port circle:first-child {
-  fill: var(--e-lens);
-  stroke: var(--accent-2);
-  stroke-width: 2;
-}
-
-.engine__port-dot {
-  fill: var(--accent-2);
-  filter: drop-shadow(0 0 4px var(--accent-2));
-}
-
-.engine__rivet {
-  fill: color-mix(in srgb, var(--accent-2) 65%, #fff);
-  opacity: 0.85;
-}
-
-/* The lines brighten toward the core (gradients in AxihexEngine.tsx). A lit line stays cyan. */
-.engine__line--in {
-  stroke: url(#engine-line-in);
-}
-
-.engine__line--out {
-  stroke: url(#engine-line-out);
-}
-
-/* A spark riding each ring (it turns with its ring, on the ring's own layer). */
-.engine__ring .engine__spark {
-  fill: var(--accent-2);
-  stroke: none;
-  filter: drop-shadow(0 0 4px var(--accent-2));
-}
-
-.engine__ring .engine__spark--alt {
-  fill: var(--accent);
-  filter: drop-shadow(0 0 4px var(--accent));
-}
-
-/* The glint: a band of light sweeping across the gem every 7 seconds, clipped to its shape. Its own
-   layer: it slides, nothing is redrawn. */
-.engine__shine {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 22.2cqw;
-  aspect-ratio: 0.866;
-  translate: -50% -50%;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.engine__shine::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, var(--e-shine) 50%, transparent 65%);
-  transform: translateX(-110%);
-  animation: engine-shine 7s ease-in-out 2.6s infinite;
-  will-change: transform;
-}
-
-@keyframes engine-shine {
-  0% { transform: translateX(-110%); }
-  16%, 100% { transform: translateX(110%); }
-}
-
-/* Paused off screen like the rest (pseudo-elements included). */
-.engine-hero--asleep *::before {
-  animation-play-state: paused !important;
-}
-
-/* Light mode: the glass lit the other way round (lighter where the light hits), a stronger glint. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .engine {
-    --e-glass-1: color-mix(in srgb, var(--accent) 6%, #fff);
-    --e-glass-2: color-mix(in srgb, var(--accent) 22%, #fff);
-    --e-lens: color-mix(in srgb, var(--accent) 7%, #fff);
-    --e-lens-hi: #fff;
-    --e-shine: rgb(255 255 255 / 0.75);
-  }
-}
-
-:root[data-theme='light'] .engine {
-  --e-glass-1: color-mix(in srgb, var(--accent) 6%, #fff);
-  --e-glass-2: color-mix(in srgb, var(--accent) 22%, #fff);
-  --e-lens: color-mix(in srgb, var(--accent) 7%, #fff);
-  --e-lens-hi: #fff;
-  --e-shine: rgb(255 255 255 / 0.75);
-}
-
-/* --- The turn, in step with the scroll. Set from a script (--p), every scroll step restyled the
-   whole hero on the page's main thread, one frame after the browser had already moved the page:
-   on Android it lagged, and the engine and its buttons wobbled. Where the browser can drive an
-   animation from the scroll position itself, every part of the turn is one here (only opacity and
-   movement, at the same points of the turn as the --p rules above), and HomeHero.tsx leaves --p at
-   0. Elsewhere the script's version above stays. */
-@supports (animation-timeline: scroll()) {
-  .engine-hero {
-    --t0: var(--hero-top, 64px);
-  }
-
-  .engine-hero__stage {
-    transform: none;
-    scale: none;
-    animation: engine-stage-hold linear both;
-    animation-timeline: scroll(root block);
-    /* Goes on past the turn's end (62.5% of it: the rest holds still), until the hero is off screen:
-       stopping right there, it was drawn again, a frame late, as you scrolled back up. */
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 1.6);
-  }
-
-  .engine-hero__text {
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.4);
-  }
-
-  .engine-hero__after {
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.1333);
-  }
-
-  .engine__links {
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.45);
-  }
-
-  .engine__side--in {
-    animation: engine-side-in-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.5);
-  }
-
-  .engine__side--out {
-    animation: engine-side-out-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.5);
-  }
-
-  .engine-hero__actions {
-    opacity: 1;
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: calc(var(--t0) + var(--span, 600px) * 0.4) calc(var(--t0) + var(--span, 600px) * 0.6);
-  }
-
-  .engine__pulses {
-    opacity: 1;
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: calc(var(--t0) + var(--span, 600px) * 0.4) calc(var(--t0) + var(--span, 600px) * 0.65);
-  }
-
-  /* On the parts around and inside the ones that have an entrance of their own: two animations of
-     one property on one element would bring both back to the page's main thread. */
-  .engine__readout-turn {
-    animation: engine-turn-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 0.2857);
-  }
-
-  .engine__lean {
-    animation: engine-core-grow linear both;
-    animation-timeline: scroll(root block);
-    animation-range: var(--t0) calc(var(--t0) + var(--span, 600px) * 1.6);
-  }
-
-  .engine__node {
-    animation: engine-node-out linear both;
-    animation-timeline: scroll(root block);
-    animation-range: calc(var(--t0) + var(--span, 600px) * (0.3 + 0.04 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.72 + 0.04 * var(--k)));
-  }
-
-  .engine__node-word {
-    animation: engine-turn-in linear both;
-    animation-timeline: scroll(root block);
-    animation-range: calc(var(--t0) + var(--span, 600px) * (0.552 + 0.04 * var(--k))) calc(var(--t0) + var(--span, 600px) * (0.72 + 0.04 * var(--k)));
-  }
-
-  /* Never paused with the rest of the hero's animations: it's the scroll itself. */
-  .engine-hero--asleep
-    :is(
-      .engine-hero__stage,
-      .engine-hero__text,
-      .engine-hero__after,
-      .engine-hero__actions,
-      .engine__links,
-      .engine__side,
-      .engine__pulses,
-      .engine__readout-turn,
-      .engine__lean,
-      .engine__node,
-      .engine__node-word
-    ) {
-    animation-play-state: running !important;
-  }
-}
-
-/* The light running along the lines is redrawn on every frame (with its glow), the one part of the
-   engine the browser can't just slide, and the costliest thing on a phone. So it holds still while
-   the page is moving, and once faded; on touch screens, from the moment the turn starts (it's
-   fading out anyway). HomeHero.tsx sets the classes. */
-@media (hover: none) {
-  .engine-hero--turning .engine__flow {
-    animation-play-state: paused;
-  }
-}
-
-:is(.engine-hero--moving, .engine-hero--turned) .engine__flow {
-  animation-play-state: paused;
-}
-
-/* Faded all the way is 0.011, not 0 (too faint to see): at 0 the browser doesn't keep the part drawn,
-   and skipped a frame to draw it again each time one came back. */
-@keyframes engine-turn-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0.011;
-  }
-}
-
-@keyframes engine-turn-in {
-  from {
-    opacity: 0.011;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-/* Half of the whole slide (12cqw): they've faded by then. */
-@keyframes engine-side-in-out {
-  to {
-    opacity: 0.011;
-    translate: 6cqw 0;
-  }
-}
-
-@keyframes engine-side-out-out {
-  to {
-    opacity: 0.011;
-    translate: -6cqw 0;
-  }
-}
-
-@keyframes engine-core-grow {
-  from {
-    scale: 1;
-  }
-  62.5%,
-  to {
-    scale: 1.05;
-  }
-}
-
-@keyframes engine-node-out {
-  from {
-    opacity: 0.011;
-    transform: translate(calc(var(--to-cx) * 0.35), calc(var(--to-cy) * 0.35)) scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-}
-
-@keyframes engine-stage-hold {
-  0% {
-    transform: translateY(0) scale(1);
-  }
-  31.25% {
-    transform: translateY(calc(var(--span, 0px) * var(--hold-k) * 0.5)) scale(1);
-  }
-  62.5%,
-  100% {
-    transform: translateY(calc(var(--span, 0px) * var(--hold-k))) scale(0.65);
-  }
 }
 
 /* The plates, when a capability tile scrolls them into view on a phone (BuildSection.tsx): just
@@ -12219,7 +12234,9 @@ a {
      hero          deep space, as it is (nothing added);
      the pillars   a violet nebula comes in behind the honeycomb, and goes as you leave;
      What we build a planet rises at the bottom of the screen, then sets behind you;
-     Work          two fields of stars drift past, the near one faster (you feel the movement);
+     the stars     from the hero's end on: the Axihex Canvas's points fly out and become them
+                   (AxihexCanvas.tsx; their opacity follows the hero, --hero-p, set by HomeHero.tsx);
+                   behind the work, the two fields drift past, the near one faster;
      Contact       calm again, with the engine's glow low on the screen at the end.
    Each part follows its own section's place on the screen (a "view timeline" named on the section,
    shared page-wide by timeline-scope), driven by the browser from the scroll itself. Only opacity
@@ -12343,13 +12360,17 @@ a {
     }
   }
 
-  /* The work: stars, tiny dots repeated over the screen, in two fields. Taller than the screen, so
-     they can drift up past you; the near field moves twice as far (parallax). */
+  /* The stars: tiny dots repeated over the screen, in two fields. The hero's sculpture becomes
+     them: as it scrolls away, its points fly to these very stars (AxihexCanvas.tsx keeps a copy of
+     the pattern below: change both together), and the stars come in as the hero ends (--hero-p,
+     0 → 1, from HomeHero.tsx), staying for the rest of the page. Unmoved until the work: then
+     taller than the screen, they drift up past you; the near field twice as far (parallax). */
   .space__stars {
     left: 0;
     right: 0;
     top: 0;
     height: 200%;
+    opacity: max(0.011, clamp(0, (var(--hero-p, 1) - 0.85) / 0.15, 1));
     animation-timeline: --sj-work;
     animation-range: cover 0% cover 100%;
   }
@@ -12382,15 +12403,13 @@ a {
   }
 
   @keyframes sj-stars-far {
-    0% { opacity: 0.011; transform: translateY(0); }
-    25%, 75% { opacity: 1; }
-    100% { opacity: 0.011; transform: translateY(-12%); }
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-12%); }
   }
 
   @keyframes sj-stars-near {
-    0% { opacity: 0.011; transform: translateY(0); }
-    25%, 75% { opacity: 1; }
-    100% { opacity: 0.011; transform: translateY(-25%); }
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-25%); }
   }
 
   /* Contact: the engine's glow, low on the screen, coming up as the page ends. */
@@ -12459,154 +12478,6 @@ a {
   --sj-s2: 1.6px;
   --sj-s3: 2px;
   --sj-s4: 1.2px;
-}
-
-/* --- The name in the hexagon: Unbounded (wide, rounded, made for display), only here, so the core
-   reads as the engine's nameplate. Under it, "STUDIO" engraved small between two fine rules. */
-.engine {
-  --engine-wordmark-font: 'Unbounded', var(--wordmark-font);
-}
-
-.engine__name {
-  font-family: var(--engine-wordmark-font);
-  font-size: 29px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.engine__subline line {
-  stroke: color-mix(in srgb, var(--accent-2) 70%, transparent);
-  stroke-width: 1.2;
-}
-
-.engine__subline text {
-  fill: color-mix(in srgb, var(--text) 62%, transparent);
-  font: 600 10.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  letter-spacing: 0.32em;
-}
-
-@media (max-width: 720px) {
-  .engine__subline {
-    display: none;
-  }
-}
-
-/* --- Lit inputs and outputs in light mode: the cyan is a dark teal there, which reads as green on
-   white; a lit dot or tile turns indigo (the brand's color) instead, with its line to the hexagon.
-   Written twice, like the theme (computer is light and nothing picked; light picked with the toggle). */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .engine__input.is-hot .engine__dot {
-    background: var(--accent);
-    box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
-  }
-
-  :root:not([data-theme='dark']) :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
-    color: var(--accent);
-  }
-
-  :root:not([data-theme='dark']) .engine__output.is-hot .engine__tile {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, #fff);
-    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
-  }
-
-  :root:not([data-theme='dark']) .engine__link--hot .engine__line {
-    stroke: var(--accent);
-  }
-}
-
-:root[data-theme='light'] .engine__input.is-hot .engine__dot {
-  background: var(--accent);
-  box-shadow: 0 0 0 0.9cqw color-mix(in srgb, var(--accent) 18%, transparent);
-}
-
-:root[data-theme='light'] :is(.engine__input.is-hot .engine__input-word, .engine__output.is-hot .engine__output-word) {
-  color: var(--accent);
-}
-
-:root[data-theme='light'] .engine__output.is-hot .engine__tile {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, #fff);
-  box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--accent) 14%, transparent), var(--shadow-lift);
-}
-
-:root[data-theme='light'] .engine__link--hot .engine__line {
-  stroke: var(--accent);
-}
-
-/* --- "In →" and "Out →" over the two columns of the hero engine (AxihexEngine.tsx): small, muted,
-   in the mono style of "STUDIO" in the hexagon, so they say which way it flows without drawing the
-   eye. Both arrows point right: one flow, in on the left, out on the right. */
-.engine__side-label {
-  position: absolute;
-  translate: -50% -50%;
-  color: var(--muted);
-  font: 600 clamp(0.55rem, 1.25cqw, 0.8rem) / 1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  animation: engine-pop 0.95s ease-out 0.3s backwards;
-}
-
-.engine__side-arrow {
-  color: var(--accent-2);
-  letter-spacing: 0;
-}
-
-/* --- One flow, and what the engine does with an input (AxihexEngine.tsx).
-   The light: all six lines run in step (no per-line delay), so the pulses on the inputs reach the
-   hexagon together just as the next ones leave it on the outputs: one light flowing through, left
-   to right.
-   Pointing at an input ("engine--feeding"): its light runs in, the hexagon flashes once as it
-   arrives, then the three outputs glow one after another: what goes in comes out as products.
-   Played once each time; the color is the cyan, indigo in light mode (where cyan reads as green). */
-.engine {
-  --e-hot: var(--accent-2);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .engine {
-    --e-hot: var(--accent);
-  }
-}
-
-:root[data-theme='light'] .engine {
-  --e-hot: var(--accent);
-}
-
-.engine__flow {
-  --d: 0s;
-}
-
-/* The flash: a glow over the hexagon (its link's own hexagon), fading in and out. */
-.engine__core-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--e-hot) 40%, transparent), transparent);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.engine--feeding .engine__core-link::after {
-  animation: engine-feed-flash 0.7s ease-out 0.3s;
-}
-
-.engine--feeding .engine__output .engine__tile {
-  animation: engine-feed-glow 0.8s ease-out calc(0.6s + var(--row) * 0.12s);
-}
-
-@keyframes engine-feed-flash {
-  30% {
-    opacity: 1;
-  }
-}
-
-@keyframes engine-feed-glow {
-  35% {
-    border-color: var(--e-hot);
-    box-shadow: 0 0 0 0.5cqw color-mix(in srgb, var(--e-hot) 18%, transparent), 0 0 2.2cqw color-mix(in srgb, var(--e-hot) 40%, transparent);
-  }
 }
 
 /* ================================================================================================
@@ -13332,4 +13203,920 @@ html {
 .founder-email a {
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* ================================================================================================
+   Axihex Canvas: the home hero (HomeHero.tsx, AxihexCanvas.tsx). A full-screen living structure
+   with the headline over it. The hero is taller than the screen; its stage stays pinned under the
+   navbar while the first stretch is scrolled (the structure separates, the words fade: --p, 0 → 1,
+   set by HomeHero.tsx), then the pillars come up.
+   ================================================================================================ */
+.canvas-hero {
+  --stage-h: calc(100svh - var(--navbar-height, 64px));
+  position: relative;
+  /* Full width, out of main's side padding. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: calc(var(--stage-h) * 1.7);
+  /* The next section comes up over the last stretch, while the structure is still parting. */
+  margin-bottom: calc(var(--stage-h) * -0.6);
+  --p: 0;
+}
+
+.canvas-hero__stage {
+  position: sticky;
+  top: var(--navbar-height, 64px);
+  height: var(--stage-h);
+  min-height: 520px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.axihex-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  /* Edges melt into the page instead of ending in a line. */
+  /* As it scrolls away the soft edge opens up, so the points flying out to the stars stay seen. */
+  -webkit-mask-image: radial-gradient(130% 110% at 62% 50%, #000 calc(55% + var(--p) * 45%), transparent 100%);
+  mask-image: radial-gradient(130% 110% at 62% 50%, #000 calc(55% + var(--p) * 45%), transparent 100%);
+}
+
+/* The words: on the left of wide screens, lined up with the site's content; at the bottom on phones. */
+.canvas-hero__text {
+  position: absolute;
+  z-index: 1;
+  left: max(clamp(20px, 5vw, 64px), (100vw - 84rem) / 2);
+  top: 50%;
+  max-width: min(40rem, 52vw);
+  translate: 0 calc(-50% - var(--p) * 60px);
+  opacity: calc(1 - var(--p) * 2.2);
+  /* Clicks pass through to nothing once the words have gone. */
+  pointer-events: none;
+}
+
+.canvas-hero__text > * {
+  pointer-events: auto;
+  animation: canvas-hero-in 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.canvas-hero__text > h1 {
+  animation-delay: 0.45s;
+}
+
+.canvas-hero__text > .canvas-hero__line {
+  animation-delay: 0.7s;
+}
+
+.canvas-hero__text > .canvas-hero__actions {
+  animation-delay: 0.9s;
+}
+
+/* The line under the headline: what Axihex does, one half per line (our apps, then yours), with a
+   short gradient bar on its left, and "believe in" lit in both halves so they mirror each other. */
+.canvas-hero__line {
+  position: relative;
+  margin: clamp(18px, 2.8vh, 28px) 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.45vw, 1.18rem);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+}
+
+.canvas-hero__line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent-2));
+}
+
+.canvas-hero__half {
+  display: block;
+}
+
+.canvas-hero__believe {
+  color: var(--text);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Narrow phones: the halves may wrap; they still start on their own lines. */
+@media (max-width: 380px) {
+  .canvas-hero__line {
+    padding-left: 14px;
+  }
+}
+
+@keyframes canvas-hero-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(6px);
+  }
+}
+
+.canvas-hero__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.3em;
+}
+
+.canvas-hero__dash {
+  margin-inline: 0.4em;
+  opacity: 0.55;
+}
+
+/* The ® after the name: small, raised, without pushing the line down. */
+.canvas-hero__reg {
+  margin-left: 0.1em;
+  font-size: 0.7em;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+.canvas-hero h1 {
+  margin: 18px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 6.2vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.canvas-hero h1 .grad {
+  white-space: nowrap;
+}
+
+.canvas-hero__actions {
+  margin-top: clamp(24px, 4vh, 40px);
+  gap: 14px 22px;
+}
+
+/* "Build with us": a quiet text link next to the button. */
+.canvas-hero__quiet {
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+
+.canvas-hero__quiet:hover,
+.canvas-hero__quiet:focus-visible {
+  color: var(--text);
+}
+
+/* More below: a thin line at the bottom, with a light running down it. */
+.canvas-hero__scroll {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: 1px;
+  height: 46px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 35%, transparent);
+  opacity: calc(1 - var(--p) * 4);
+}
+
+.canvas-hero__scroll::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--accent-2), transparent);
+  animation: canvas-hero-scroll 2.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+
+@keyframes canvas-hero-scroll {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 899px) {
+  .canvas-hero__text {
+    top: auto;
+    bottom: clamp(56px, 9vh, 90px);
+    right: clamp(20px, 5vw, 64px);
+    max-width: none;
+    translate: 0 calc(var(--p) * -60px);
+  }
+
+  .axihex-canvas {
+    -webkit-mask-image: radial-gradient(120% 80% at 50% 30%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(120% 80% at 50% 30%, #000 50%, transparent 100%);
+  }
+
+  .canvas-hero h1 {
+    font-size: clamp(2.3rem, 10.5vw, 3.6rem);
+  }
+}
+
+/* Phones: the tab bar sits at the bottom of the screen, so the words stay clear of it. */
+@media (max-width: 720px) {
+  .canvas-hero__text {
+    bottom: calc(64px + 28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .canvas-hero__scroll {
+    display: none;
+  }
+}
+
+/* The section after the hero comes up over its pinned stage (which is positioned, so it would
+   otherwise be drawn on top). */
+.canvas-hero + * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-hero__text > *,
+  .canvas-hero__scroll::after {
+    animation: none;
+  }
+}
+
+/* ================================================================================================
+   The Studio page while scrolling: each part rises softly into place as it comes on screen, driven
+   by the scroll itself (nothing runs while it sits still). The opening has its own entrance
+   (.page-enter), and the engine and the honeycomb their own animations, so they're left out.
+   Where the browser can't drive animations from the scroll, or animations are turned off, the
+   parts simply stay where they are.
+   ================================================================================================ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .studio-page :is(#approach, #capabilities, #studio-contact) > *,
+    .studio-page .lenses > li,
+    .studio-page .caps__item,
+    .studio-page .channels > * {
+      animation: studio-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* The engine's and the pillars' titles rise too (their drawings have their own entrances). */
+    .studio-page :is(.studio-engine, .pillars-stage) > header {
+      animation: studio-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    @keyframes studio-rise {
+      from {
+        opacity: 0;
+        translate: 0 32px;
+      }
+    }
+  }
+}
+
+/* ================================================================================================
+   Inside the studio (StudioTeaser.tsx, home page): the three lines of work as cards, then the way
+   to the Studio page.
+   ================================================================================================ */
+.studio-teaser__offerings {
+  margin-top: 8px;
+}
+
+.studio-teaser__foot {
+  display: flex;
+  margin-top: 24px;
+}
+
+@media (max-width: 720px) {
+  .studio-teaser__offerings {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  /* Phones: compact rows, the icon beside the name and its line. */
+  .studio-teaser__offerings .trait {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    row-gap: 2px;
+    padding: 14px 16px;
+  }
+
+  .studio-teaser__offerings .trait__icon {
+    grid-row: span 2;
+    align-self: start;
+  }
+}
+
+/* ================================================================================================
+   The navbar's main action (Navbar.tsx): "Start a project", beside the theme button on wide
+   screens. Phones and tablets have Contact in the links instead.
+   ================================================================================================ */
+.navbar__end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.navbar__cta {
+  display: none;
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.navbar__cta:hover,
+.navbar__cta:focus-visible {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+@media (min-width: 1100px) {
+  .navbar__cta {
+    display: inline-block;
+  }
+}
+
+@media (max-width: 900px) {
+  .navbar__end {
+    grid-area: toggle;
+  }
+}
+
+/* ================================================================================================
+   The proof strip (ProofStrip.tsx): three facts in a quiet row right under the hero, a small hex
+   mark between them, hairlines above and below that fade at the ends.
+   ================================================================================================ */
+.proof-strip {
+  position: relative;
+  padding-block: clamp(18px, 3vw, 26px);
+}
+
+.proof-strip::before,
+.proof-strip::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border) 20%, var(--border) 80%, transparent);
+}
+
+.proof-strip::before {
+  top: 0;
+}
+
+.proof-strip::after {
+  bottom: 0;
+}
+
+.proof-strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof-strip__fact {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.proof-strip__mark {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-inline: 14px;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+/* Phones: one fact per line, centered, no marks between. */
+@media (max-width: 720px) {
+  .proof-strip__list {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .proof-strip__mark {
+    display: none;
+  }
+
+  .proof-strip__fact {
+    font-size: 0.85rem;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
+/* ================================================================================================
+   The manifesto (Manifesto.tsx): why Axihex, in very large type over the stars. Each word lights up
+   in turn as the section scrolls through the screen (a view timeline on the section). Without
+   that, or with animations off, the words are simply there.
+   ================================================================================================ */
+.manifesto {
+  padding-block: clamp(72px, 12vw, 150px);
+}
+
+.manifesto__statement {
+  max-width: 24ch;
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.2rem, 5.6vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.manifesto__line {
+  display: block;
+}
+
+.manifesto__line + .manifesto__line {
+  margin-top: 0.18em;
+  color: var(--muted);
+}
+
+.manifesto__word {
+  display: inline-block;
+  white-space: pre;
+}
+
+.manifesto__word--lit {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.manifesto__philosophy {
+  position: relative;
+  max-width: 34rem;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.4vw, 1.1rem);
+  line-height: 1.6;
+}
+
+.manifesto__more {
+  display: inline-block;
+  margin-top: 18px;
+  margin-left: 18px;
+}
+
+.manifesto__philosophy::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--accent), var(--accent-2));
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .manifesto {
+      view-timeline: --manifesto block;
+    }
+
+    .manifesto__word {
+      animation: manifesto-word linear both;
+      animation-timeline: --manifesto;
+      animation-range: cover calc(16% + var(--i) * 1.7%) cover calc(26% + var(--i) * 1.7%);
+    }
+
+    @keyframes manifesto-word {
+      from {
+        opacity: 0.14;
+        translate: 0 0.12em;
+      }
+    }
+  }
+}
+
+/* ================================================================================================
+   Now building (NowBuilding.tsx): Axihex Originals in the making, as blueprint cards: dashed
+   outlines on a faint grid, the status, and a slow light along a progress line.
+   ================================================================================================ */
+.building__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.building-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  padding: 20px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 16px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    color-mix(in srgb, var(--card) 60%, transparent);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.25s, translate 0.25s;
+}
+
+.building-card:hover,
+.building-card:focus-visible {
+  border-color: var(--accent);
+  translate: 0 -3px;
+}
+
+.building-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.building-card__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.building-card__status {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.building-card__name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.building-card__kind {
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.building-card__tagline {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.building-card__progress {
+  position: relative;
+  height: 2px;
+  margin-top: auto;
+  padding-top: 0;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  translate: 0 10px;
+}
+
+.building-card__progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+  animation: building-light 2.8s ease-in-out infinite;
+}
+
+@keyframes building-light {
+  from { translate: -100% 0; }
+  to { translate: 340% 0; }
+}
+
+.building__note {
+  margin: 22px 0 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-card__progress::after {
+    animation: none;
+  }
+}
+
+/* ================================================================================================
+   Working with us (WorkingWithUs.tsx): three steps in a row, joined by a line a light travels
+   along; a column with the line on the left on phones. Then the main action.
+   ================================================================================================ */
+.workflow__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line through the step numbers, and its light. */
+.workflow__steps::before,
+.workflow__steps::after {
+  content: '';
+  position: absolute;
+  top: 21px;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: var(--border);
+}
+
+.workflow__steps::after {
+  right: auto;
+  width: 18%;
+  height: 2px;
+  top: 20px;
+  background: linear-gradient(90deg, transparent, var(--accent-2), transparent);
+  animation: workflow-light 5s ease-in-out infinite;
+}
+
+@keyframes workflow-light {
+  from { translate: 0 0; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  to { translate: 450% 0; opacity: 0; }
+}
+
+.workflow__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflow__num {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 10px;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.workflow__step strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.workflow__step > span:last-child {
+  color: var(--muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.workflow__cta {
+  margin-top: clamp(28px, 4vw, 40px);
+}
+
+@media (max-width: 720px) {
+  .workflow__steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .workflow__steps::before {
+    top: 22px;
+    bottom: 22px;
+    left: 21px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .workflow__steps::after {
+    display: none;
+  }
+
+  .workflow__step {
+    padding-left: 62px;
+  }
+
+  .workflow__num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workflow__steps::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* What happens after you write (Contact.tsx). */
+.contact-intro:has(+ .contact-next) {
+  margin-bottom: 10px;
+}
+
+.contact-next {
+  max-width: 46rem;
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.contact-next strong {
+  color: var(--text);
+}
+
+/* ================================================================================================
+   Web and mobile refinements (home and About pages).
+   ================================================================================================ */
+
+/* Touch screens: the small text links get a finger-sized hit area (about 44px tall) without
+   moving anything: an invisible frame around them takes the tap. */
+@media (pointer: coarse) {
+  .forward-link,
+  .back-link,
+  .canvas-hero__quiet,
+  .founder-line,
+  .navbar__cta {
+    position: relative;
+  }
+
+  .forward-link::before,
+  .back-link::before,
+  .canvas-hero__quiet::before,
+  .founder-line::before {
+    content: '';
+    position: absolute;
+    inset: -10px -6px;
+  }
+}
+
+/* Tablets (721–860px): rows of three stay rows of three (what Axihex makes, on the home and
+   About pages), instead of two and a lone one under them. */
+@media (min-width: 721px) and (max-width: 860px) {
+  .trait-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* About, how we think: each lens one card, its name and line on the left, its questions on the
+     right, so the three take a third of the height. */
+  .studio-page .lens {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 28px;
+    align-items: start;
+  }
+
+  .studio-page .lens ul {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin: 0;
+    padding: 0 0 0 28px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+/* Up to 900px: the proof strip's facts one per line, so none is left alone on a second line
+   with a mark in front of it. */
+@media (max-width: 900px) {
+  .proof-strip__list {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .proof-strip__mark {
+    display: none;
+  }
+}
+
+/* Phones: the manifesto's big statement needs less air around it on a short screen. */
+@media (max-width: 720px) {
+  .manifesto {
+    padding-block: 56px 64px;
+  }
+}
+
+/* The space's stars (SpaceJourney.tsx): not there at all until the hero's last stretch
+   (HomeHero.tsx sets space--sky), so phones don't keep two screen-high layers under the hero's
+   animation. The canvas hands over to them only after that point. */
+.space:not(.space--sky) > .space__stars {
+  display: none;
+}
+
+/* Inside the studio (home): each card is a link. It lifts a little and its arrow slides in. */
+.studio-teaser__offerings > li {
+  display: flex;
+}
+
+.studio-teaser__card {
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.25s, translate 0.25s;
+}
+
+.studio-teaser__go {
+  display: inline-block;
+  margin-left: 4px;
+  color: var(--accent);
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity 0.25s, translate 0.25s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-teaser__card:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    translate: 0 -3px;
+  }
+
+  .studio-teaser__card:hover .studio-teaser__go {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.studio-teaser__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Touch screens: the arrow always shows, so the cards read as links. */
+@media (hover: none) {
+  .studio-teaser__go {
+    opacity: 0.8;
+    translate: 0 0;
+  }
+}
+
+/* Phones: "Inside the studio" reads as a list of rows: the arrow on each card's right edge,
+   centered, like any tappable row; and the title's accent kept in one piece ("three ways in."),
+   so no word is left alone on the last line. */
+@media (max-width: 720px) {
+  .studio-teaser .section-title__accent {
+    white-space: nowrap;
+  }
+
+  .studio-teaser__offerings .studio-teaser__card {
+    position: relative;
+    padding-right: 44px;
+  }
+
+  .studio-teaser__go {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    margin: 0;
+    font-size: 1.1rem;
+    translate: 0 -50%;
+  }
+}
+
+@media (max-width: 720px) and (hover: none) {
+  .studio-teaser__go {
+    translate: 0 -50%;
+  }
 }

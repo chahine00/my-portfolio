@@ -5,4 +5,11 @@
 import { products, publishedProducts } from '../../data/products.ts'
 
 export const shownProducts = import.meta.env.DEV ? products : publishedProducts
-export const hasProducts = shownProducts.length > 0
+
+// Out and usable (live or in beta): the home page's Products section, the hero's "See our
+// products" and the menu's link. The others, still being built, are the home page's "Now
+// building" (NowBuilding.tsx), honestly labeled.
+const isOut = (product: (typeof products)[number]) => product.status === 'live' || product.status === 'beta'
+export const launchedProducts = shownProducts.filter(isOut)
+export const labProducts = shownProducts.filter((product) => !isOut(product))
+export const hasProducts = launchedProducts.length > 0

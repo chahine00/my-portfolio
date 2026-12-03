@@ -1,26 +1,22 @@
-// The home hero's picture: the Axihex engine. What goes in on the left (ideas, needs, opportunities),
-// the Axihex hexagon in the middle, and what comes out on the right (products, solutions,
-// knowledge), joined by lines with light flowing along them.
+// The Axihex engine, on the Studio page (StudioEngine.tsx). What goes in on the left (ideas, needs, opportunities),
+// the Axihex hexagon in the middle, and what comes out on the right (originals, client work,
+// studio notes), joined by lines with light flowing along them.
 //
 // On arrival it powers up: the hexagon lights, the lines draw themselves in, then out, and the
-// tiles pop in, before the light starts running. After that the core sends out a slow pulse. It
-// powers up again each time the navbar's Home link (or the back-to-top button) brings you back.
+// tiles pop in, before the light starts running. After that the core sends out a slow pulse.
 //
 // Interactive:
-// - Point at (or focus) an input or an output: its line lights up and the light runs faster. An
-//   input also shows what the engine does with it: the hexagon flashes as the light reaches it,
-//   then the three outputs glow in turn. The caption under the drawing stays the studio's line.
-// - Each one leads somewhere: an output to its section (products, work, blog), an input to the
-//   Explore pillar. A click or tap goes straight there.
-// - Pointing at "Build with us" under it sends an idea through: in at Ideas, out as products.
+// Everything it leads to is on the Studio page itself:
+// - Point at (or focus) an input: its line lights up, the light runs faster, the hexagon flashes as
+//   the light reaches it, then the three outputs glow in turn. A click or tap goes to how we think
+//   (the lenses, below). The outputs only light up when pointed at: they lead nowhere.
 // - With a mouse, the hexagon and its rings lean a little toward the pointer.
-// - The hexagon is a way in: clicking it goes down to the five pillars.
+// - The hexagon is a way in: clicking it goes to the five pillars' honeycomb, right below.
 // - Once the pillar nodes are out (below), clicking one opens that pillar in the honeycomb.
 //
-// Scrolling down turns it into the five pillars: the hero (HomeHero.tsx) sets --p on the page as
-// it scrolls away (0 at the top, 1 once it's mostly gone). The inputs and outputs slide in and fade,
-// the hexagon grows a little, and five pillar nodes come out around it, ready for the pillars
-// section below (PillarHive.tsx), whose honeycomb then opens out of its own center.
+// Scrolling down turns it into the five pillars: its section (StudioEngine.tsx) sets --p as it
+// scrolls away (0 at the start, 1 once it's mostly gone). The inputs and outputs slide in and fade,
+// the hexagon grows a little, and five pillar nodes come out around it.
 // Drawn on a 1000 × 620 grid: the SVG uses it directly, the HTML labels use % of it (and cqw, so
 // everything scales together). Looks: global.css, under "Axihex engine".
 
@@ -70,7 +66,7 @@ const CORE_LEFT = CX - CORE_R * Math.cos(Math.PI / 6)
 const CORE_RIGHT = CX + CORE_R * Math.cos(Math.PI / 6)
 
 // The rows, shared by both sides: each input faces the output across from it (Ideas →
-// Products, Needs → Solutions, Opportunities → Knowledge): both words sit on top, the input's
+// Originals, Needs → Client work, Opportunities → Studio notes): both words sit on top, the input's
 // right over its dot, the output's right over its tile, on the same line. The lines are exact
 // mirror images: from each dot into the hexagon, and from the hexagon out to the point across from
 // the dot, inside the tile (that last stretch hidden behind it). The tile hangs TILE_DROP below
@@ -94,27 +90,14 @@ const inputs = [
   { label: 'Needs' },
   { label: 'Opportunities' },
 ]
-// Each output leads to its section on the home page ("section": its id; Selected work stands in
-// for the products section until there are products to show).
-const outputs: { label: string; icon: IconName; section: string }[] = [
-  { label: 'Products', icon: 'box', section: 'products' },
-  { label: 'Solutions', icon: 'code', section: 'projects' },
-  { label: 'Knowledge', icon: 'book', section: 'blog' },
+// What comes out: the three lines of work, named as on the cards at the top of the page
+// (offerings in src/data/identity.ts). Shown, not links: nothing here leaves the Studio page.
+const outputs: { label: string; icon: IconName }[] = [
+  { label: 'Originals', icon: 'box' },
+  { label: 'Client work', icon: 'briefcase' },
+  { label: 'Studio notes', icon: 'book' },
 ]
 
-// Where an input or output leads.
-function go(side: 'in' | 'out', row: number) {
-  if (side === 'in') {
-    openPillar(0) // Explore
-    document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' })
-    return
-  }
-  const section = document.getElementById(outputs[row].section) ?? document.getElementById('projects')
-  section?.scrollIntoView({ behavior: 'smooth' })
-}
-// The caption is the studio's line, in two parts (the second in the accent gradient): what the
-// engine does, from opportunity to market.
-const RESTING = ['We spot opportunities, engineer solutions,', 'and bring products to market.']
 
 const inPath = (row: number) => {
   const y = ROWS[row]
@@ -160,9 +143,7 @@ function Layer({ className, children }: { className?: string; children: ReactNod
 // What's lit: an input ('in', row) or an output ('out', row), the core, or nothing.
 type Hot = { side: 'in' | 'out'; row: number } | 'core' | null
 
-// feeding: "Build with us" is pointed at (HomeHero.tsx): the visitor's idea goes in. It looks like pointing
-// at "Ideas", but the caption stays, so the buttons under it never move.
-function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
+function AxihexEngine() {
   const [hot, setHot] = useState<Hot>(null)
   const engineRef = useRef<HTMLDivElement>(null)
 
@@ -179,7 +160,7 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
   }, [])
 
   const isHot = (side: 'in' | 'out', row: number) =>
-    hot === null ? feeding && side === 'in' && row === 0 : hot !== 'core' && hot.side === side && hot.row === row
+    hot !== null && hot !== 'core' && hot.side === side && hot.row === row
 
   // The lean toward the pointer: --mx / --my from -1 to 1 across the drawing (mouse only).
   function lean(event: PointerEvent<HTMLDivElement>) {
@@ -207,18 +188,28 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
     onBlur: () => setHot(null),
   })
 
-  // An input or output: lights up, and a click or tap goes straight to its place.
-  const part = (side: 'in' | 'out', row: number) => ({
-    ...lightUp({ side, row }),
-    onClick: () => go(side, row),
+  // An input: lights up, and a click or tap goes to how we think (below on this page).
+  const inputPart = (row: number) => ({
+    ...lightUp({ side: 'in', row }),
+    onClick: () => document.getElementById('approach')?.scrollIntoView({ behavior: 'smooth' }),
+  })
+
+  // An output: lights up when pointed at (mouse only), nothing more.
+  const outputPart = (row: number) => ({
+    onPointerEnter: (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') setHot({ side: 'out', row })
+    },
+    onPointerLeave: (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') setHot(null)
+    },
   })
 
   return (
     <div className="engine-wrap" key={run}>
       <div
         ref={engineRef}
-        className={`engine${hot || feeding ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}${
-          (hot ? hot !== 'core' && hot.side === 'in' : feeding) ? ' engine--feeding' : ''
+        className={`engine${hot ? ' engine--hot' : ''}${hot === 'core' ? ' engine--core' : ''}${
+          hot && hot !== 'core' && hot.side === 'in' ? ' engine--feeding' : ''
         }`}
         onPointerMove={lean}
         onPointerLeave={unlean}
@@ -365,7 +356,7 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
 
         {/* The hexagon, as a way in: down to the five pillars. */}
         <Link
-          to="/#studio"
+          to="/studio#pillars"
           className="engine__core-link"
           style={at(CX, CY)}
           aria-label="Look inside Axihex: the five pillars"
@@ -385,7 +376,7 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
               type="button"
               className={isHot('in', row) ? 'engine__input is-hot' : 'engine__input'}
               style={at(IN_X, ROWS[row], { '--row': row })}
-              {...part('in', row)}
+              {...inputPart(row)}
             >
               <span className="engine__dot" aria-hidden="true" />
               <span className="engine__input-word">{input.label}</span>
@@ -399,25 +390,24 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
           <span className="engine__side-label" style={at(OUT_X, SIDE_LABEL_Y)} aria-hidden="true">
             Out <span className="engine__side-arrow">→</span>
           </span>
-          {outputs.map((output, row) => (
-            <button
-              key={output.label}
-              type="button"
-              className={isHot('out', row) ? 'engine__output is-hot' : 'engine__output'}
+          {outputs.map((item, row) => (
+            <div
+              key={item.label}
+              className={isHot('out', row) ? 'engine__output engine__output--still is-hot' : 'engine__output engine__output--still'}
               style={at(OUT_X, ROWS[row] + TILE_DROP, { '--row': row })}
-              {...part('out', row)}
+              {...outputPart(row)}
             >
               <span className="engine__tile" aria-hidden="true">
-                <Icon name={output.icon} size={28} />
+                <Icon name={item.icon} size={28} />
               </span>
-              <span className="engine__output-word">{output.label}</span>
-            </button>
+              <span className="engine__output-word">{item.label}</span>
+            </div>
           ))}
         </div>
 
-        {/* The five pillars, coming out of the hexagon as the hero scrolls away. Clicking one (once
-            they're out) opens it in the honeycomb below. A pointer shortcut: the honeycomb's own
-            tabs are the accessible way to the pillars. */}
+        {/* The five pillars, coming out of the hexagon as the section scrolls away. Clicking one (once
+            they're out) opens it in the honeycomb right below. A pointer shortcut: the honeycomb's
+            own tabs are the accessible way to the pillars. */}
         {nodes.map(({ pillar, x, y }, k) => (
           <button
             key={pillar.word}
@@ -428,7 +418,7 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
             aria-hidden="true"
             onClick={() => {
               openPillar(k)
-              document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' })
+              document.getElementById('pillars')?.scrollIntoView({ behavior: 'smooth' })
             }}
           >
             <span className="engine__node-hex">
@@ -439,14 +429,6 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
         ))}
       </div>
 
-      {/* The studio's line. The box around it fades it out as the hero scrolls away (global.css). */}
-      <div className="engine__readout-turn">
-        <p className="engine__readout engine__readout--rest">
-          <span className="engine__tagline">
-            {RESTING[0]} <strong>{RESTING[1]}</strong>
-          </span>
-        </p>
-      </div>
     </div>
   )
 }

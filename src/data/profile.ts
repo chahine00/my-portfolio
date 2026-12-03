@@ -8,10 +8,10 @@ export const profile = {
   site: 'https://axihex.com',
   // The small label above the hero's headline: what Axihex is.
   role: 'Independent software studio',
-  // The hero's headline. The words in "headlineAccent" are shown in the accent gradient. What Axihex
-  // does, products first; the Axihex engine under it (ideas in, products out) is the "how".
-  headline: 'Creating',
-  headlineAccent: 'what’s next.',
+  // The home hero's headline, as search engines and link previews read it (HomeHero.tsx sets it on
+  // three lines). The words in "headlineAccent" are shown in the accent gradient.
+  headline: 'The future is not found.',
+  headlineAccent: 'It’s built.',
   // The founder line at the bottom of the hero.
   founderTitle: 'Software Engineer',
   location: 'Beirut, Lebanon',

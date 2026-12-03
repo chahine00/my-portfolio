@@ -1,0 +1,891 @@
+// The Axihex Canvas: the home hero's living sculpture. No labels, no diagram: a field of points and
+// fine lines, drawn in the accent colors, that keeps assembling itself into what the studio makes.
+// Its meaning: one independent studio, able to make many different products, its own or its
+// clients'.
+//
+// - On arrival: the sculpture emerges from empty space, each point growing out of the center.
+// - Over time: the points assemble, dissolve and reorganize into recognizable forms, one after
+//   another: the Axihex mark (the studio, first), a light bulb (an idea comes in), a smartphone,
+//   a browser, a game controller (what comes out), a honeycomb (one studio), then the mark again. Each one slowly turns while it holds, then scatters
+//   and flows into the next, each point on its own schedule.
+// - With the pointer: a subtle response. The sculpture turns a little toward it and comes a touch
+//   closer (more depth), and the points near it lean softly aside. A finger does the same.
+// - On scroll: it flies apart into the stars. Part of its points travel out to the very stars of
+//   the space behind the page (SpaceJourney.tsx), shrinking to their size and color, while the
+//   rest scatter into depth and fade; as the hero ends, the real stars come in under them and
+//   stay for the rest of the page, so the sculpture and the space read as one. Where there are no
+//   stars (light mode, older browsers) it simply separates and fades. "progress" (0 → 1) comes
+//   from the hero (HomeHero.tsx).
+//
+// One <canvas>, drawn with the 2D context: a few hundred points, the lines between neighbors
+// worked out once per form, so a frame stays cheap on phones. It only runs while on screen and the
+// tab is visible. Visitors who turn off animations get it still, fully built.
+
+import { useEffect, useRef, type MutableRefObject } from 'react'
+
+type Vec = Float32Array // x, y, z for each point, one after another
+
+// --- The forms. Each fills N points, roughly within a radius of 1 around the center (y points
+// down, as on screen; z toward the viewer). Together they say one thing: one independent studio,
+// making apps people come back to, its own and its clients'. Few on purpose: what we make, not
+// every technology we use. In order:
+//   the Axihex mark           the studio itself, first: everything starts from it
+//   a light bulb              an idea: what comes in
+//   a smartphone              mobile apps
+//   a browser window          web apps
+//   a game controller         playful experiences (our own, Axihex Originals)
+//   a honeycomb               one studio (then the mark again)
+// The recognizable ones are drawn as outlines (a front and a fainter back, for depth): their points
+// are spread evenly along the lines, so each point's nearest neighbors (the lines drawn between
+// points) follow the outline.
+
+const TAU = Math.PI * 2
+
+type V3 = [number, number, number]
+type Path = { pts: V3[]; closed: boolean }
+
+const line = (a: V3, b: V3): Path => ({ pts: [a, b], closed: false })
+
+// A rounded rectangle around (cx, cy), at depth z.
+function roundRect(cx: number, cy: number, w: number, h: number, r: number, z: number): Path {
+  const pts: V3[] = []
+  const corners: [number, number, number][] = [
+    [cx + w / 2 - r, cy - h / 2 + r, -Math.PI / 2],
+    [cx + w / 2 - r, cy + h / 2 - r, 0],
+    [cx - w / 2 + r, cy + h / 2 - r, Math.PI / 2],
+    [cx - w / 2 + r, cy - h / 2 + r, Math.PI],
+  ]
+  for (const [x, y, a0] of corners) {
+    for (let k = 0; k <= 6; k++) {
+      const a = a0 + (k / 6) * (Math.PI / 2)
+      pts.push([x + r * Math.cos(a), y + r * Math.sin(a), z])
+    }
+  }
+  return { pts, closed: true }
+}
+
+function circle(cx: number, cy: number, r: number, z: number, k = 28): Path {
+  return { pts: Array.from({ length: k }, (_, i) => [cx + r * Math.cos((i / k) * TAU), cy + r * Math.sin((i / k) * TAU), z] as V3), closed: true }
+}
+
+// Points spread evenly along some paths, by length.
+function along(paths: Path[], count: number): V3[] {
+  const segs: [V3, V3, number][] = []
+  for (const { pts, closed } of paths) {
+    const last = closed ? pts.length : pts.length - 1
+    for (let i = 0; i < last; i++) {
+      const a = pts[i]
+      const b = pts[(i + 1) % pts.length]
+      segs.push([a, b, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])])
+    }
+  }
+  const total = segs.reduce((sum, seg) => sum + seg[2], 0)
+  const out: V3[] = []
+  let k = 0
+  let walked = 0
+  for (let i = 0; i < count; i++) {
+    const d = ((i + 0.5) / count) * total
+    while (k < segs.length - 1 && walked + segs[k][2] < d) walked += segs[k++][2]
+    const [a, b, len] = segs[k]
+    const f = len ? (d - walked) / len : 0
+    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f])
+  }
+  return out
+}
+
+// Which part of its form each point belongs to (the phone's front outline, its back outline, its
+// icons…): lines only join points of the same part, so the front and the back never get stitched
+// together with stray spikes. Forms without parts (the honeycomb) aren’t listed.
+const partsOf = new WeakMap<Vec, Uint8Array>()
+// A part whose points are joined to nothing (the opening logo's lettering).
+const NO_LINES = 255
+
+// A form from parts: each gets its share of the points ([share, its paths]).
+function compose(n: number, parts: [number, Path[]][]): Vec {
+  const total = parts.reduce((sum, [share]) => sum + share, 0)
+  const out = new Float32Array(n * 3)
+  const part = new Uint8Array(n)
+  let i = 0
+  let before = 0
+  parts.forEach(([share, paths], index) => {
+    // From running totals, so the counts always add up to exactly n (rounding each share on its
+    // own could overshoot with many small parts, and crashed on phones).
+    const count = Math.round(((before + share) / total) * n) - Math.round((before / total) * n)
+    before += share
+    if (count <= 0) return
+    for (const v of along(paths, count)) {
+      part[i] = index
+      out.set(v, 3 * i++)
+    }
+  })
+  partsOf.set(out, part)
+  return out
+}
+
+// Mobile apps: a phone, upright, with its screen, a notch and a grid of app icons.
+function smartphone(n: number): Vec {
+  const W = 0.94
+  const H = 1.9
+  const z = 0.07
+  const icons: Path[] = []
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 3; col++) icons.push(roundRect((col - 1) * 0.25, -0.5 + row * 0.27, 0.15, 0.15, 0.04, z))
+  }
+  return compose(n, [
+    [0.26, [roundRect(0, 0, W, H, 0.17, z)]],
+    [0.12, [roundRect(0, 0, W, H, 0.17, -z)]],
+    [0.16, [roundRect(0, 0.02, W - 0.13, H - 0.28, 0.09, z)]],
+    [0.04, [roundRect(0, -H / 2 + 0.085, 0.24, 0.05, 0.025, z)]],
+    [0.03, [line([-0.16, H / 2 - 0.08, z], [0.16, H / 2 - 0.08, z])]],
+    [0.39, icons],
+  ])
+}
+
+// Web apps and platforms: a browser window, its address bar and a page laid out inside.
+function browser(n: number): Vec {
+  const W = 2.15
+  const H = 1.45
+  const z = 0.05
+  const top = -H / 2
+  return compose(n, [
+    [0.22, [roundRect(0, 0, W, H, 0.09, z)]],
+    [0.09, [roundRect(0, 0, W, H, 0.09, -z)]],
+    [0.06, [line([-W / 2, top + 0.2, z], [W / 2, top + 0.2, z])]],
+    [0.05, [0, 1, 2].map((k) => circle(-W / 2 + 0.13 + k * 0.1, top + 0.1, 0.03, z, 10))],
+    [0.08, [roundRect(0.15, top + 0.1, 1.15, 0.09, 0.045, z)]],
+    [0.13, [roundRect(-0.4, -0.16, 1.15, 0.46, 0.05, z)]],
+    [0.1, [-0.32, -0.2, -0.08].map((y) => line([0.35, y, z], [0.9, y, z]))],
+    [0.27, [-0.67, 0, 0.67].map((x) => roundRect(x, 0.36, 0.56, 0.42, 0.05, z))],
+  ])
+}
+
+// Games and interactive experiences: a game controller, its d-pad, buttons and thumbsticks.
+function controller(n: number): Vec {
+  const z = 0.09
+  // The outline, traced once around clockwise from the top left: the top edge, a shoulder, the
+  // right grip, the dip between the grips, the left grip, the other shoulder.
+  const arc = (cx: number, cy: number, r: number, from: number, to: number, steps = 10): [number, number][] =>
+    Array.from({ length: steps + 1 }, (_, k) => {
+      const a = ((from + ((to - from) * k) / steps) * Math.PI) / 180
+      return [cx + r * Math.cos(a), cy + r * Math.sin(a)]
+    })
+  const trace: [number, number][] = [
+    [-0.55, -0.36],
+    ...arc(0.55, -0.08, 0.28, -90, 0),
+    ...arc(0.68, 0.34, 0.3, -10, 160, 16),
+    [0.28, 0.24], [0.14, 0.2], [0, 0.19], [-0.14, 0.2], [-0.28, 0.24],
+    ...arc(-0.68, 0.34, 0.3, 20, 190, 16),
+    ...arc(-0.55, -0.08, 0.28, 180, 270),
+  ]
+  const outline = (depth: number): Path => ({ pts: trace.map(([x, y]) => [x, y, depth] as V3), closed: true })
+  const dpad = (cx: number, cy: number, a: number, b: number): Path => ({
+    pts: [
+      [cx - b, cy - a], [cx + b, cy - a], [cx + b, cy - b], [cx + a, cy - b], [cx + a, cy + b], [cx + b, cy + b],
+      [cx + b, cy + a], [cx - b, cy + a], [cx - b, cy + b], [cx - a, cy + b], [cx - a, cy - b], [cx - b, cy - b],
+    ].map(([x, y]) => [x, y, z] as V3),
+    closed: true,
+  })
+  return compose(n, [
+    [0.34, [outline(z)]],
+    [0.13, [outline(-z)]],
+    [0.11, [dpad(-0.52, -0.06, 0.15, 0.05)]],
+    [0.14, [[0, -0.13], [0.13, 0], [0, 0.13], [-0.13, 0]].map(([dx, dy]) => circle(0.52 + dx, -0.06 + dy, 0.05, z, 12))],
+    [0.16, [-0.26, 0.26].flatMap((x) => [circle(x, 0.08, 0.1, z, 20), circle(x, 0.08, 0.045, z, 10)])],
+    [0.04, [line([-0.12, -0.16, z], [-0.04, -0.16, z]), line([0.04, -0.16, z], [0.12, -0.16, z])]],
+    [0.08, [line([-0.74, -0.42, z], [-0.36, -0.42, z]), line([0.36, -0.42, z], [0.74, -0.42, z])]],
+  ])
+}
+
+// Part of a circle around (cx, cy), from one angle to another in degrees (y down: 90 is down,
+// 270 is up, so growing angles go clockwise on screen).
+function arcPts(cx: number, cy: number, r: number, from: number, to: number, z: number, steps = 14): V3[] {
+  return Array.from({ length: steps + 1 }, (_, k) => {
+    const a = ((from + ((to - from) * k) / steps) * Math.PI) / 180
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a), z] as V3
+  })
+}
+
+// A word as points: drawn once on a small hidden canvas in the site's display font, then a grid of
+// dots over its letters (dot-matrix lettering), spaced so they're about "count" dots: legible even
+// with few points, on phones too. Centered on 0, "width" wide (in form units).
+function wordDots(word: string, count: number, width: number, cy: number, z: number): V3[] {
+  if (count <= 0 || typeof document === 'undefined') return []
+  const size = 160
+  const board = document.createElement('canvas')
+  const g = board.getContext('2d', { willReadFrequently: true })
+  if (!g) return []
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'system-ui, sans-serif'
+  const font = `700 ${size}px ${family}`
+  g.font = font
+  const textW = Math.ceil(g.measureText(word).width)
+  board.width = textW + 20
+  board.height = Math.round(size * 1.3)
+  g.font = font
+  g.textBaseline = 'middle'
+  g.fillStyle = '#fff'
+  g.fillText(word, 10, board.height / 2)
+  const { data, width: W, height: H } = g.getImageData(0, 0, board.width, board.height)
+  const solid = (x: number, y: number) => data[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 128
+  let filled = 0
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 128) filled++
+  // The grid's step: about "count" of its dots fall on the letters.
+  let step = Math.max(2, Math.sqrt(filled / count))
+  let dots: [number, number][] = []
+  for (let tries = 0; tries < 6; tries++) {
+    dots = []
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) if (solid(x, y)) dots.push([x, y])
+    if (dots.length >= count) break
+    step *= 0.9
+  }
+  if (!dots.length) return []
+  const unit = width / textW
+  return Array.from({ length: count }, (_, k) => {
+    const [x, y] = dots[Math.floor(((k + 0.5) / count) * dots.length)]
+    return [(x - 10 - textW / 2) * unit, cy + (y - H / 2) * unit, z] as V3
+  })
+}
+
+// The opening and main form: the Axihex logo (AxihexMark.tsx and the name): the hexagon with its
+// dot (the outline twice, a front and a fainter back, for depth; the dot as a few rings so it
+// reads as filled), and the word "Axihex" under it.
+function mark(n: number): Vec {
+  const hex = (r: number, cy: number, z: number): Path => ({
+    pts: Array.from({ length: 6 }, (_, k) => {
+      const a = ((-90 + k * 60) * Math.PI) / 180
+      return [r * Math.cos(a), cy + r * Math.sin(a), z] as V3
+    }),
+    closed: true,
+  })
+  const cy = -0.38
+  const parts: [number, Path[]][] = [
+    [0.2, [hex(0.55, cy, 0.08)]],
+    [0.08, [hex(0.55, cy, -0.08)]],
+    [0.12, [circle(0, cy, 0.14, 0.04, 20), circle(0, cy, 0.09, 0.04, 14), circle(0, cy, 0.04, 0.04, 8)]],
+  ]
+  const shapes = Math.round(n * 0.42)
+  const out = compose(shapes, parts)
+  const word = wordDots('Axihex', n - shapes, 1.9, 0.62, 0.04)
+  const all = new Float32Array(n * 3)
+  const part = new Uint8Array(n)
+  all.set(out)
+  part.set(partsOf.get(out) ?? new Uint8Array(shapes))
+  // The word's dots draw no lines (NO_LINES): lettering, not a mesh.
+  word.forEach((v, k) => {
+    all.set(v, (shapes + k) * 3)
+    part[shapes + k] = NO_LINES
+  })
+  // No word (no canvas to draw it on): its points rest in the dot.
+  for (let k = shapes + word.length; k < n; k++) {
+    all.set([0, cy, 0], k * 3)
+    part[k] = NO_LINES
+  }
+  partsOf.set(all, part)
+  return all
+}
+
+// What comes in: an idea. A light bulb, its glass, the filament, the screw base and a few rays.
+function lightbulb(n: number): Vec {
+  const glass = (z: number): Path => ({
+    pts: [...arcPts(0, -0.2, 0.58, 125, 415, z, 40), [0.22, 0.46, z], [-0.22, 0.46, z]],
+    closed: true,
+  })
+  const z = 0.06
+  const filament: Path = {
+    pts: ([[-0.12, 0.44], [-0.12, 0.05], [-0.06, -0.06], [0, 0.05], [0.06, -0.06], [0.12, 0.05], [0.12, 0.44]] as [number, number][]).map(
+      ([x, y]) => [x, y, 0] as V3,
+    ),
+    closed: false,
+  }
+  const rays = [-150, -120, -90, -60, -30].map((deg) => {
+    const a = (deg * Math.PI) / 180
+    return line([Math.cos(a) * 0.72, -0.2 + Math.sin(a) * 0.72, z], [Math.cos(a) * 0.92, -0.2 + Math.sin(a) * 0.92, z])
+  })
+  return compose(n, [
+    [0.34, [glass(z)]],
+    [0.14, [glass(-z)]],
+    [0.13, [filament]],
+    [0.22, [roundRect(0, 0.55, 0.44, 0.07, 0.035, z), roundRect(0, 0.66, 0.4, 0.07, 0.035, z), roundRect(0, 0.77, 0.32, 0.07, 0.035, z)]],
+    [0.03, [line([-0.07, 0.86, z], [0.07, 0.86, z])]],
+    [0.14, rays],
+  ])
+}
+
+// The honeycomb's cells.
+const hexCorners = (r: number, turn = 0): [number, number][] =>
+  Array.from({ length: 6 }, (_, k) => {
+    const a = turn + (k * TAU) / 6 - Math.PI / 2
+    return [r * Math.cos(a), r * Math.sin(a)]
+  })
+
+// Many products, one studio: a honeycomb, laid flat and rippling, the corners of its cells
+// nearest the center first.
+function honeycomb(n: number): Vec {
+  const pts: [number, number][] = []
+  const s = 0.16
+  for (let q = -14; q <= 14; q++) {
+    for (let r = -14; r <= 14; r++) {
+      const cx = s * Math.sqrt(3) * (q + r / 2)
+      const cy = s * 1.5 * r
+      for (const [x, y] of hexCorners(s, Math.PI / 6)) pts.push([cx + x, cy + y])
+    }
+  }
+  // The same corner is shared by up to three cells: keep it once.
+  const seen = new Set<string>()
+  const unique = pts.filter(([x, y]) => {
+    const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  unique.sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2))
+  const out = new Float32Array(n * 3)
+  for (let i = 0; i < n; i++) {
+    const [x, y] = unique[i % unique.length]
+    const d = Math.hypot(x, y)
+    const z = Math.sin(d * 5) * 0.16
+    // Tilted back, so it reads as a landscape rather than a flat disc; sized to the same space as
+    // the other forms, clear of the headline.
+    out.set([x * 0.78, (y * 0.55 + z * 0.8) * 0.8, (y * 0.85 - z * 0.5) * 0.8], i * 3)
+  }
+  return out
+}
+
+const FORMS = [mark, lightbulb, smartphone, browser, controller, honeycomb]
+
+// While developing: ?form=3 starts on that form (0 = the Axihex mark), to look at one without waiting.
+const FIRST_FORM = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('form')) || 0 : 0
+
+// The lines of a form: each point joined to its two nearest neighbors (once per pair).
+function neighbors(pos: Vec, n: number): Uint16Array {
+  const pairs: number[] = []
+  const seen = new Set<number>()
+  const part = partsOf.get(pos)
+  for (let i = 0; i < n; i++) {
+    let best1 = -1
+    let best2 = -1
+    let d1 = Infinity
+    let d2 = Infinity
+    for (let j = 0; j < n; j++) {
+      if (j === i || (part && (part[i] !== part[j] || part[i] === NO_LINES))) continue
+      const dx = pos[i * 3] - pos[j * 3]
+      const dy = pos[i * 3 + 1] - pos[j * 3 + 1]
+      const dz = pos[i * 3 + 2] - pos[j * 3 + 2]
+      const d = dx * dx + dy * dy + dz * dz
+      if (d < 1e-6) continue
+      if (d < d1) {
+        d2 = d1
+        best2 = best1
+        d1 = d
+        best1 = j
+      } else if (d < d2) {
+        d2 = d
+        best2 = j
+      }
+    }
+    for (const j of [best1, best2]) {
+      if (j < 0) continue
+      const key = Math.min(i, j) * n + Math.max(i, j)
+      if (seen.has(key)) continue
+      seen.add(key)
+      pairs.push(i, j)
+    }
+  }
+  return Uint16Array.from(pairs)
+}
+
+// --- The stars it becomes: a copy of the space's star pattern (global.css, "space__stars"; change
+// both together). Each field is a tile repeated from the screen's top left: [x, y, radius, bright].
+const STAR_FIELDS: { tile: [number, number]; stars: [number, number, number, boolean][] }[] = [
+  {
+    tile: [260, 270],
+    stars: [[20, 30, 1, false], [90, 140, 1, false], [160, 60, 1, false], [210, 190, 1, false], [50, 220, 1, false], [130, 250, 1, false]],
+  },
+  {
+    tile: [420, 400],
+    stars: [[40, 80, 1.6, true], [230, 30, 1.2, false], [300, 260, 1.6, false], [120, 340, 1.2, true], [360, 150, 2, true]],
+  },
+]
+
+// The stars inside the canvas, which starts "top" pixels below the screen's top: x, y (in the
+// canvas), radius and brightness (1 = bright), each list as long as the stars.
+function starsIn(w: number, top: number, h: number) {
+  const list: number[] = []
+  for (const { tile, stars } of STAR_FIELDS) {
+    for (let ty = 0; ty < top + h; ty += tile[1]) {
+      for (let tx = 0; tx < w; tx += tile[0]) {
+        for (const [x, y, r, bright] of stars) {
+          const vx = tx + x
+          const vy = ty + y
+          if (vx < w && vy >= top && vy < top + h) list.push(vx, vy - top, r, bright ? 1 : 0)
+        }
+      }
+    }
+  }
+  return list
+}
+
+// --- Timing -------------------------------------------------------------------------------------
+
+const EMERGE_S = 2.6 // the first build, out of nothing
+const HOLD_S = 3.8 // how long a form stays, slowly turning
+const FIRST_HOLD_S = 1.8 // the opening form (the Axihex mark): a moment to read it, then on to the rest
+const MORPH_S = 3 // how long it takes to dissolve and reassemble as the next (each point's own share)
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+const easeOutBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
+
+// Where the structure sits: to the right of the headline on wide screens, above it on phones.
+// "room": on narrow screens, the height free above the words (they sit low there), so the
+// structure fits between the navbar and the label on any phone, whatever its height.
+function placement(w: number, h: number, room = h * 0.5) {
+  const wide = w >= 900
+  if (wide) return { cx: w * 0.66, cy: h * 0.5, scale: Math.min(w * 0.27, h * 0.36) }
+  return { cx: w * 0.5, cy: room / 2, scale: Math.min(w * 0.4, room * 0.42) }
+}
+
+interface Colors {
+  a: string
+  b: string
+  dark: boolean
+}
+
+function readColors(): Colors {
+  const style = getComputedStyle(document.documentElement)
+  const bg = style.getPropertyValue('--bg').trim()
+  // Dark backgrounds start with a low first hex digit (#0d1117); light ones are near white.
+  const dark = /^#[0-3]/i.test(bg)
+  return { a: style.getPropertyValue('--accent').trim() || '#6366f1', b: style.getPropertyValue('--accent-2').trim() || '#06b6d4', dark }
+}
+
+interface Props {
+  // How far the hero has scrolled away, 0 → 1 (HomeHero.tsx keeps it up to date).
+  progress: MutableRefObject<number>
+}
+
+function AxihexCanvas({ progress }: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (!canvas || !ctx) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // --- Size, and how many points that size deserves.
+    let w = 0
+    let h = 0
+    let dpr = 1
+    let n = 0
+    let room = 0 // the free height above the words, on narrow screens (see placement)
+    let forms: Vec[] = []
+    let lines: Uint16Array[] = []
+    let seeds = new Float32Array(0) // each point's own delay and drift, 0..1
+    let colors = readColors()
+    let gradient: CanvasGradient | null = null
+    let glow: HTMLCanvasElement | null = null
+    // The stars its points fly to, and each point's star (-1: none, it fades into depth instead).
+    // Only where the space shows its stars (dark mode, a browser that runs it).
+    let stars: number[] = []
+    let starOf = new Int32Array(0)
+    let starColors = ['', '']
+
+    // A soft round light, drawn once and stamped on the brightest points.
+    function makeGlow() {
+      const size = 64
+      const g = document.createElement('canvas')
+      g.width = g.height = size
+      const gctx = g.getContext('2d')
+      if (!gctx) return null
+      const rad = gctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+      rad.addColorStop(0, colors.b)
+      rad.addColorStop(0.25, colors.a)
+      rad.addColorStop(1, 'transparent')
+      gctx.fillStyle = rad
+      gctx.fillRect(0, 0, size, size)
+      return g
+    }
+
+    function build(count: number) {
+      n = count
+      forms = FORMS.map((form) => form(n))
+      lines = forms.map((pos) => neighbors(pos, n))
+      seeds = new Float32Array(n * 3)
+      for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random()
+    }
+
+    function resize() {
+      const box = canvas!.getBoundingClientRect()
+      w = Math.max(1, box.width)
+      h = Math.max(1, box.height)
+      const phone = w < 720
+      dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2)
+      canvas!.width = Math.round(w * dpr)
+      canvas!.height = Math.round(h * dpr)
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)
+      // The free height above the words (narrow screens): measured, as the words wrap differently
+      // on every phone.
+      // Its offset in the stage, which the canvas fills: unmoved by the scroll's own nudge.
+      const words = canvas!.parentElement?.querySelector<HTMLElement>('.canvas-hero__text')
+      room = words ? Math.max(h * 0.3, words.offsetTop - 12) : h * 0.5
+      const count = phone ? 260 : w < 1200 ? 400 : 520
+      if (count !== n) build(count)
+      // Across the structure itself, indigo at the top left to cyan.
+      const { cx: gx, cy: gy, scale: gr } = placement(w, h, room)
+      gradient = ctx!.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr)
+      gradient.addColorStop(0, colors.a)
+      gradient.addColorStop(1, colors.b)
+      findStars()
+    }
+
+    function findStars() {
+      // The space shows stars in dark mode where the browser runs it (its layers themselves are
+      // only laid out from the hero's end on, so they can't be measured yet).
+      const field = document.querySelector<HTMLElement>('.space__stars--far')
+      const space = document.querySelector<HTMLElement>('.space')
+      const shown = !!field && !!space && space.getClientRects().length > 0 && colors.dark
+      stars = []
+      starOf = new Int32Array(n).fill(-1)
+      if (!shown || still) return
+      const look = getComputedStyle(field)
+      starColors = [look.getPropertyValue('--sj-star').trim() || '#e2e8f0', look.getPropertyValue('--sj-star-bright').trim() || '#a5f3fc']
+      // While the hero is pinned, the canvas sits right under the navbar.
+      const top = parseFloat(getComputedStyle(canvas!.parentElement ?? canvas!).top) || 0
+      stars = starsIn(w, top, h)
+      // Each star gets a point, picked at random (by its own seed), so they fly out from all over.
+      const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => seeds[a * 3 + 2] - seeds[b * 3 + 2])
+      const count = Math.min(stars.length / 4, n)
+      for (let k = 0; k < count; k++) starOf[order[k]] = k
+    }
+
+    function recolor() {
+      // The theme also decides whether the space has stars (resize finds them again).
+      colors = readColors()
+      glow = makeGlow()
+      resize()
+      if (still) draw(performance.now())
+    }
+
+    // --- The pointer, smoothed, in the canvas's own pixels. "energy" rises as it moves.
+    const pointer = { x: -9999, y: -9999, sx: -9999, sy: -9999, vx: 0, vy: 0, energy: 0, inside: false }
+    const turn = { x: 0, y: 0 } // where the pointer would like the structure to face (-1..1)
+    const facing = { x: 0, y: 0 }
+
+    function onPointer(event: PointerEvent) {
+      const box = canvas!.getBoundingClientRect()
+      const x = event.clientX - box.left
+      const y = event.clientY - box.top
+      pointer.inside = x >= 0 && y >= 0 && x <= box.width && y <= box.height
+      if (!pointer.inside) return
+      if (pointer.x > -9000) {
+        pointer.vx = x - pointer.x
+        pointer.vy = y - pointer.y
+        pointer.energy = Math.min(1, pointer.energy + Math.hypot(pointer.vx, pointer.vy) / 120)
+      } else {
+        pointer.sx = x
+        pointer.sy = y
+      }
+      pointer.x = x
+      pointer.y = y
+      turn.x = (x / box.width) * 2 - 1
+      turn.y = (y / box.height) * 2 - 1
+    }
+    function onLeave() {
+      pointer.inside = false
+      turn.x = 0
+      turn.y = 0
+    }
+
+    // --- One frame.
+    const start = performance.now()
+    let spin = 0 // the extra turn as it separates on scroll
+    let near = 0 // how present the pointer is (0 → 1, smoothed): the sculpture comes a touch closer
+    let last = start
+    // Screen positions this frame, and each point's depth and brightness.
+    let sx = new Float32Array(0)
+    let sy = new Float32Array(0)
+    let sz = new Float32Array(0)
+    let alpha = new Float32Array(0)
+    let flight = new Float32Array(0) // how far each point has flown to its star, 0 → 1
+
+    function draw(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      const t = still ? 999 : (now - start) / 1000
+      const p = still ? 0 : clamp01(progress.current)
+      // The real stars come in over the hero's last stretch (global.css, same numbers), while the
+      // points that became them fade, so the two hand over without a flicker.
+      const handover = clamp01((p - 0.85) / 0.15)
+      if (sx.length !== n) {
+        sx = new Float32Array(n)
+        sy = new Float32Array(n)
+        sz = new Float32Array(n)
+        alpha = new Float32Array(n)
+        flight = new Float32Array(n)
+      }
+
+      // Which form, flowing into which. The first one builds out of nothing.
+      // The first form only shows briefly before moving on, so from the start it reads as many
+      // shapes, not one: counted as if its hold had already mostly passed.
+      const cycle = HOLD_S + MORPH_S
+      const since = Math.max(0, t - EMERGE_S) + (HOLD_S - FIRST_HOLD_S)
+      const step = Math.floor(since / cycle)
+      const k = step + FIRST_FORM
+      const inCycle = since - step * cycle
+      const from = k % FORMS.length
+      const to = (k + 1) % FORMS.length
+      const morphing = still ? 0 : clamp01((inCycle - HOLD_S) / MORPH_S)
+
+      // Turning: a slow sway from side to side (never edge-on, so the phone, the browser and the
+      // controller stay readable), a spin added as it separates, and a subtle lean toward the pointer.
+      spin += dt * p * 0.9
+      facing.x += (turn.x - facing.x) * Math.min(1, dt * 1.6)
+      facing.y += (turn.y - facing.y) * Math.min(1, dt * 1.6)
+      near += ((pointer.inside ? 1 : 0) - near) * Math.min(1, dt * 1.5)
+      const ry = Math.sin(t * 0.24) * 0.62 + spin + facing.x * 0.35
+      const rx = -0.16 + facing.y * 0.25 + Math.sin(t * 0.19) * 0.06
+      // Closer with the pointer: the camera moves in a little, so the depth reads stronger.
+      const camera = 2.8 - near * 0.4
+      const cosY = Math.cos(ry)
+      const sinY = Math.sin(ry)
+      const cosX = Math.cos(rx)
+      const sinX = Math.sin(rx)
+
+      const { cx, cy, scale } = placement(w, h, room)
+      const breathe = (1 + Math.sin(t * 0.6) * 0.02) * (1 + near * 0.05)
+
+      // The pointer, followed smoothly; its pull fades when it rests.
+      pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 9)
+      pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 9)
+      pointer.energy *= Math.pow(0.25, dt)
+      const reach = Math.min(w, h) * 0.22
+      const bend = pointer.inside ? 8 + pointer.energy * 22 : 0
+
+      const A = forms[from]
+      const B = forms[to]
+      for (let i = 0; i < n; i++) {
+        const j = i * 3
+        const delay = seeds[j]
+        // This point's own share of the flow into the next form, so the change ripples through.
+        const m = easeInOut(clamp01((morphing * 1.6 - delay * 0.6) / 1))
+        let x = A[j] + (B[j] - A[j]) * m
+        let y = A[j + 1] + (B[j + 1] - A[j + 1]) * m
+        let z = A[j + 2] + (B[j + 2] - A[j + 2]) * m
+        // Arriving: each point grows out of the center on its own schedule.
+        const e = still ? 1 : clamp01((t - delay * 1.1) / (EMERGE_S - 1.1))
+        const grow = e === 1 ? 1 : easeOutBack(e)
+        // In between forms, it dissolves: each point drifts off its place into a loose cloud, then
+        // settles into the next form.
+        const loose = Math.sin(m * Math.PI) * 0.55
+        x = x * grow * breathe + (seeds[j + 1] - 0.5) * loose
+        y = y * grow * breathe + (seeds[j + 2] - 0.5) * loose
+        z = z * grow * breathe + (delay - 0.5) * loose
+        const star = starOf[i]
+        // Separating: the two halves move apart and the points scatter in depth (those without a
+        // star; the others fly to theirs, below).
+        if (p > 0 && star < 0) {
+          const side = x >= 0 ? 1 : -1
+          const go = p ** 1.5
+          x += side * go * (1.6 + delay)
+          y += (seeds[j + 1] - 0.5) * go * 1.4
+          z += (seeds[j + 2] - 0.3) * go * 2.2
+        }
+        // Turn, then perspective.
+        const x1 = x * cosY - z * sinY
+        const z1 = x * sinY + z * cosY
+        const y1 = y * cosX - z1 * sinX
+        const z2 = y * sinX + z1 * cosX
+        const persp = camera / (camera + z2)
+        let px = cx + x1 * scale * persp
+        let py = cy + y1 * scale * persp
+        // The space bends around the pointer: points lean away from it and swirl as it moves.
+        if (bend) {
+          const dx = px - pointer.sx
+          const dy = py - pointer.sy
+          const d2 = dx * dx + dy * dy
+          const f = Math.exp(-d2 / (reach * reach))
+          if (f > 0.002) {
+            const d = Math.sqrt(d2) || 1
+            px += (dx / d) * bend * f - (dy / d) * f * pointer.energy * 12
+            py += (dy / d) * bend * f + (dx / d) * f * pointer.energy * 12
+          }
+        }
+        // Dimmer while dissolved, so the forms read as forms and the change as a change.
+        let a = Math.max(0, Math.min(1, (persp - 0.62) * 1.7)) * e * (1 - Math.sin(m * Math.PI) * 0.35)
+        // Flying out to its star: each point on its own schedule, all there before the handover.
+        const f = star >= 0 && p > 0 ? easeInOut(clamp01((p - delay * 0.15) / 0.7)) : 0
+        flight[i] = f
+        if (f > 0) {
+          px += (stars[star * 4] - px) * f
+          py += (stars[star * 4 + 1] - py) * f
+          a *= 1 - f
+        } else if (star < 0) {
+          a *= 1 - clamp01(p / 0.6)
+        }
+        sx[i] = px
+        sy[i] = py
+        sz[i] = persp
+        alpha[i] = a
+      }
+
+      ctx!.clearRect(0, 0, w, h)
+      ctx!.globalCompositeOperation = colors.dark ? 'lighter' : 'source-over'
+      ctx!.strokeStyle = gradient!
+      ctx!.fillStyle = gradient!
+
+      // The lines: the old form's fading out as the new one's come in. Grouped by how bright they
+      // are (a few paths instead of one per line), and dimmed as they stretch, so a line never
+      // shoots across the screen while points travel.
+      const unit = scale * 0.32
+      const strength = colors.dark ? 0.55 : 0.42
+      const drawLines = (pairs: Uint16Array, weight: number) => {
+        if (weight < 0.02) return
+        const buckets: number[][] = [[], [], [], []]
+        for (let q = 0; q < pairs.length; q += 2) {
+          const i = pairs[q]
+          const j = pairs[q + 1]
+          const dx = sx[i] - sx[j]
+          const dy = sy[i] - sy[j]
+          const len = Math.sqrt(dx * dx + dy * dy)
+          const a = Math.min(alpha[i], alpha[j]) * weight * clamp01(1.6 - len / unit)
+          if (a < 0.04) continue
+          buckets[Math.min(3, Math.floor(a * 4))].push(i, j)
+        }
+        buckets.forEach((list, level) => {
+          if (!list.length) return
+          ctx!.globalAlpha = ((level + 0.6) / 4) * strength
+          ctx!.beginPath()
+          for (let q = 0; q < list.length; q += 2) {
+            ctx!.moveTo(sx[list[q]], sy[list[q]])
+            ctx!.lineTo(sx[list[q + 1]], sy[list[q + 1]])
+          }
+          ctx!.stroke()
+        })
+      }
+      // The lines let go as it flies apart.
+      const held = 1 - clamp01(p / 0.45)
+      ctx!.lineWidth = 0.8
+      drawLines(lines[from], (1 - morphing) * held)
+      drawLines(lines[to], morphing * held)
+
+      // The points, bigger and brighter nearer the eye.
+      for (let level = 0; level < 4; level++) {
+        ctx!.globalAlpha = (level + 0.8) / 4.4
+        ctx!.beginPath()
+        for (let i = 0; i < n; i++) {
+          if (Math.min(3, Math.floor(alpha[i] * 4)) !== level || alpha[i] < 0.03) continue
+          const r = Math.min(2.4, 0.7 + (sz[i] - 0.7) * 3.2)
+          ctx!.moveTo(sx[i] + r, sy[i])
+          ctx!.arc(sx[i], sy[i], r, 0, TAU)
+        }
+        ctx!.fill()
+      }
+
+      // A few points shine, one after another: a light passing through the structure.
+      if (glow) {
+        for (let s = 0; s < 7; s++) {
+          const i = Math.floor((((t * 0.9 + s * 0.37) % 1) + s * 0.141) * n * 0.999) % n
+          const shine = Math.sin(((t * 0.9 + s * 0.37) % 1) * Math.PI)
+          const a = alpha[i] * shine
+          if (a < 0.05) continue
+          const size = 14 + sz[i] * 16
+          ctx!.globalAlpha = a * (colors.dark ? 0.9 : 0.55)
+          ctx!.drawImage(glow, sx[i] - size / 2, sy[i] - size / 2, size, size)
+        }
+      }
+      // The points that became stars: the stars' own size and color, coming in as they arrive and
+      // handing over to the real ones at the end.
+      if (p > 0 && stars.length) {
+        for (const bright of [0, 1]) {
+          ctx!.fillStyle = starColors[bright]
+          for (let level = 1; level <= 4; level++) {
+            ctx!.globalAlpha = ((level - 0.5) / 4) * (1 - handover)
+            ctx!.beginPath()
+            for (let i = 0; i < n; i++) {
+              const star = starOf[i]
+              if (star < 0 || flight[i] < 0.04 || stars[star * 4 + 3] !== bright || Math.min(4, Math.ceil(flight[i] * 4)) !== level) continue
+              const r = 2.2 + (stars[star * 4 + 2] - 2.2) * flight[i]
+              ctx!.moveTo(sx[i] + r, sy[i])
+              ctx!.arc(sx[i], sy[i], r, 0, TAU)
+            }
+            ctx!.fill()
+          }
+        }
+      }
+      ctx!.globalAlpha = 1
+      ctx!.globalCompositeOperation = 'source-over'
+    }
+
+    // --- Running only while it can be seen.
+    let frame = 0
+    let onScreen = true
+    const loop = (now: number) => {
+      frame = 0
+      draw(now)
+      schedule()
+    }
+    const schedule = () => {
+      if (!still && !frame && onScreen && !document.hidden) frame = requestAnimationFrame(loop)
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting
+      if (onScreen) {
+        last = performance.now()
+        schedule()
+      }
+    })
+    visibility.observe(canvas)
+    const onVisible = () => {
+      last = performance.now()
+      schedule()
+    }
+
+    // Colors follow the theme (the toggle, or the computer's own setting).
+    const themeWatch = new MutationObserver(recolor)
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+    scheme.addEventListener('change', recolor)
+
+    const resized = new ResizeObserver(() => {
+      resize()
+      if (still) draw(performance.now())
+    })
+    resized.observe(canvas)
+
+    glow = makeGlow()
+    resize()
+    // The word in the opening logo is drawn in the site's display font: once it has loaded, build
+    // the forms again (the first build may have used a fallback font).
+    let alive = true
+    document.fonts?.ready.then(() => {
+      if (!alive || !n) return
+      // Only the forms and their lines: the points keep their own timing, so nothing jumps.
+      forms = FORMS.map((form) => form(n))
+      lines = forms.map((pos) => neighbors(pos, n))
+      if (still) draw(performance.now())
+    })
+    if (still) draw(performance.now())
+    else schedule()
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    window.addEventListener('pointerdown', onPointer, { passive: true })
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      alive = false
+      cancelAnimationFrame(frame)
+      visibility.disconnect()
+      themeWatch.disconnect()
+      resized.disconnect()
+      scheme.removeEventListener('change', recolor)
+      window.removeEventListener('pointermove', onPointer)
+      window.removeEventListener('pointerdown', onPointer)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [progress])
+
+  return <canvas ref={canvasRef} className="axihex-canvas" aria-hidden="true" />
+}
+
+export default AxihexCanvas
