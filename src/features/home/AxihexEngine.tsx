@@ -1,19 +1,17 @@
-// The home hero's picture: the Axihex engine. What goes in on the left (ideas, demand, problems),
-// the Axihex hexagon in the middle, and what comes out on the right (web products, mobile apps,
-// AI tools), joined by lines with light flowing along them.
+// The home hero's picture: the Axihex engine. What goes in on the left (ideas, needs, opportunities),
+// the Axihex hexagon in the middle, and what comes out on the right (products, solutions,
+// knowledge), joined by lines with light flowing along them.
 //
 // On arrival it powers up: the hexagon lights, the lines draw themselves in, then out, and the
 // tiles pop in, before the light starts running. After that the core sends out a slow pulse. It
 // powers up again each time the navbar's Home link (or the back-to-top button) brings you back.
 //
 // Interactive:
-// - Point at (or focus) an input or an output: its line lights up, the light runs faster, and
-//   the caption under the drawing says what it means. An input also shows what the engine does
-//   with it: the hexagon flashes as the light reaches it, then the three outputs glow in turn (at rest, it's the studio's line: we spot
-//   opportunities, engineer solutions, and bring products to market).
-// - Each one leads somewhere: an output to a project of that kind (in Selected work), an
-//   input to the Explore pillar. With a mouse or the keyboard, a click goes there; on a touch
-//   screen, the first tap explains it and a second tap goes there.
+// - Point at (or focus) an input or an output: its line lights up and the light runs faster. An
+//   input also shows what the engine does with it: the hexagon flashes as the light reaches it,
+//   then the three outputs glow in turn. The caption under the drawing stays the studio's line.
+// - Each one leads somewhere: an output to its section (products, work, blog), an input to the
+//   Explore pillar. A click or tap goes straight there.
 // - Pointing at "Build with us" under it sends an idea through: in at Ideas, out as products.
 // - With a mouse, the hexagon and its rings lean a little toward the pointer.
 // - The hexagon is a way in: clicking it goes down to the five pillars.
@@ -26,7 +24,7 @@
 // Drawn on a 1000 × 620 grid: the SVG uses it directly, the HTML labels use % of it (and cqw, so
 // everything scales together). Looks: global.css, under "Axihex engine".
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/iconNames.ts'
@@ -71,8 +69,8 @@ const mark = Array.from({ length: 6 }, (_, k) => {
 const CORE_LEFT = CX - CORE_R * Math.cos(Math.PI / 6)
 const CORE_RIGHT = CX + CORE_R * Math.cos(Math.PI / 6)
 
-// The rows, shared by both sides: each input faces the output across from it (Ideas → Web
-// products, Demand → Mobile apps, Problems → AI tools): both words sit on top, the input's
+// The rows, shared by both sides: each input faces the output across from it (Ideas →
+// Products, Needs → Solutions, Opportunities → Knowledge): both words sit on top, the input's
 // right over its dot, the output's right over its tile, on the same line. The lines are exact
 // mirror images: from each dot into the hexagon, and from the hexagon out to the point across from
 // the dot, inside the tile (that last stretch hidden behind it). The tile hangs TILE_DROP below
@@ -90,25 +88,19 @@ const SIDE_LABEL_Y = 48
 const BEND_OUTER = 150
 const BEND_CORE = 110
 
-// What each one means (for the caption under the drawing) and where it leads: the inputs to the
-// Explore pillar, each output to a project of that kind in Selected work ("project": its slug in
-// src/data/projects.ts). The words follow the Studio page (src/data/identity.ts): the inputs are
-// its lenses (ideas tested with a prototype, demand and timing, who a problem hurts and what fixing
-// it is worth), the outputs its capabilities, for our own products and for clients. Plain words,
-// nothing claimed bigger than it is.
+// What goes in (each leads to the Explore pillar) and what comes out.
 const inputs = [
-  { label: 'Ideas', note: 'Ours, and the ones clients and founders bring us. Each is tested with a quick prototype first.' },
-  { label: 'Demand', note: 'What people already look for and can’t find yet. We move when the timing is right.' },
-  { label: 'Problems', note: 'The slow, the broken and the missing. We ask who it hurts and what fixing it is worth.' },
+  { label: 'Ideas' },
+  { label: 'Needs' },
+  { label: 'Opportunities' },
 ]
-const INPUT_GOES = 'see how we explore'
-const outputs: { label: string; icon: IconName; note: string; project: string }[] = [
-  { label: 'Web products', icon: 'globe', note: 'Web apps, platforms, dashboards and online tools, for us and for clients.', project: 'boxmind-academy' },
-  { label: 'Mobile apps', icon: 'smartphone', note: 'Cross-platform apps for iOS and Android, from the first version to the stores.', project: 'cinetwork' },
-  { label: 'AI tools', icon: 'ai', note: 'AI that does real work in a product: LLM features, smart search, assistants.', project: 'boxmind-ai-backend' },
+// Each output leads to its section on the home page ("section": its id; Selected work stands in
+// for the products section until there are products to show).
+const outputs: { label: string; icon: IconName; section: string }[] = [
+  { label: 'Products', icon: 'box', section: 'products' },
+  { label: 'Solutions', icon: 'code', section: 'projects' },
+  { label: 'Knowledge', icon: 'book', section: 'blog' },
 ]
-// Not "one we built": some of this work is the founder's, from a previous job (src/data/projects.ts).
-const OUTPUT_GOES = 'see related work'
 
 // Where an input or output leads.
 function go(side: 'in' | 'out', row: number) {
@@ -117,19 +109,12 @@ function go(side: 'in' | 'out', row: number) {
     document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth' })
     return
   }
-  const card = document.querySelector<HTMLElement>(`[data-project-slug="${outputs[row].project}"]`)
-  if (!card) return
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  // A short glow on the card, so the eye finds it.
-  card.classList.remove('work-card--found')
-  void card.offsetWidth
-  card.classList.add('work-card--found')
-  window.setTimeout(() => card.classList.remove('work-card--found'), 2400)
+  const section = document.getElementById(outputs[row].section) ?? document.getElementById('projects')
+  section?.scrollIntoView({ behavior: 'smooth' })
 }
-// At rest, the caption is the studio's line, in two parts (the second in the accent gradient):
-// what the engine does, from opportunity to market.
+// The caption is the studio's line, in two parts (the second in the accent gradient): what the
+// engine does, from opportunity to market.
 const RESTING = ['We spot opportunities, engineer solutions,', 'and bring products to market.']
-const CORE_NOTE = 'Inside: five pillars that turn one into the other. Click to look inside.'
 
 const inPath = (row: number) => {
   const y = ROWS[row]
@@ -179,13 +164,7 @@ type Hot = { side: 'in' | 'out'; row: number } | 'core' | null
 // at "Ideas", but the caption stays, so the buttons under it never move.
 function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
   const [hot, setHot] = useState<Hot>(null)
-  // How the last press came: by touch, the first tap only explains.
-  const [touch, setTouch] = useState(false)
   const engineRef = useRef<HTMLDivElement>(null)
-  // Whether the part being pressed was already lit when the press began, and whether it's a touch
-  // (refs: the click comes before the re-render the press asked for).
-  const wasHot = useRef(false)
-  const pressByTouch = useRef(false)
 
   // Brought back to the top (the navbar's Home link, the back-to-top button): power up again (a new
   // key rebuilds the drawing, which replays its entrance).
@@ -201,10 +180,6 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
 
   const isHot = (side: 'in' | 'out', row: number) =>
     hot === null ? feeding && side === 'in' && row === 0 : hot !== 'core' && hot.side === side && hot.row === row
-  const lit = hot && hot !== 'core' ? (hot.side === 'in' ? inputs : outputs)[hot.row] : null
-  const goes = hot && hot !== 'core' ? (hot.side === 'in' ? INPUT_GOES : OUTPUT_GOES) : ''
-  const readout =
-    hot === 'core' ? CORE_NOTE : lit ? `${lit.label}: ${lit.note} ${touch ? 'Tap again' : 'Click'} to ${goes} →` : null
 
   // The lean toward the pointer: --mx / --my from -1 to 1 across the drawing (mouse only).
   function lean(event: PointerEvent<HTMLDivElement>) {
@@ -232,23 +207,10 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
     onBlur: () => setHot(null),
   })
 
-  // An input or output: lights up, and leads to its place. A mouse click or the keyboard goes
-  // straight there; a tap goes there only if it was already lit (the first tap explains it).
+  // An input or output: lights up, and a click or tap goes straight to its place.
   const part = (side: 'in' | 'out', row: number) => ({
     ...lightUp({ side, row }),
-    onPointerDown: (event: PointerEvent) => {
-      pressByTouch.current = event.pointerType !== 'mouse'
-      setTouch(pressByTouch.current)
-      wasHot.current = isHot(side, row)
-    },
-    onClick: (event: MouseEvent) => {
-      const tapped = event.detail > 0 && pressByTouch.current
-      if (tapped && !wasHot.current) {
-        setHot({ side, row })
-        return
-      }
-      go(side, row)
-    },
+    onClick: () => go(side, row),
   })
 
   return (
@@ -423,7 +385,6 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
               type="button"
               className={isHot('in', row) ? 'engine__input is-hot' : 'engine__input'}
               style={at(IN_X, ROWS[row], { '--row': row })}
-              aria-describedby="engine-readout"
               {...part('in', row)}
             >
               <span className="engine__dot" aria-hidden="true" />
@@ -444,7 +405,6 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
               type="button"
               className={isHot('out', row) ? 'engine__output is-hot' : 'engine__output'}
               style={at(OUT_X, ROWS[row] + TILE_DROP, { '--row': row })}
-              aria-describedby="engine-readout"
               {...part('out', row)}
             >
               <span className="engine__tile" aria-hidden="true">
@@ -479,17 +439,12 @@ function AxihexEngine({ feeding = false }: { feeding?: boolean }) {
         ))}
       </div>
 
-      {/* What the lit part means (or the whole idea, at rest). */}
-      {/* The box around it fades it out as the hero scrolls away (global.css). */}
+      {/* The studio's line. The box around it fades it out as the hero scrolls away (global.css). */}
       <div className="engine__readout-turn">
-        <p id="engine-readout" className={readout ? 'engine__readout' : 'engine__readout engine__readout--rest'} aria-live="polite">
-          {readout ? (
-            <span key={readout}>{readout}</span>
-          ) : (
-            <span key="rest" className="engine__tagline">
-              {RESTING[0]} <strong>{RESTING[1]}</strong>
-            </span>
-          )}
+        <p className="engine__readout engine__readout--rest">
+          <span className="engine__tagline">
+            {RESTING[0]} <strong>{RESTING[1]}</strong>
+          </span>
         </p>
       </div>
     </div>
