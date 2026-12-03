@@ -143,6 +143,20 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
   // The saucer comes together once the drawing is on screen (not while it's scrolled away), and
   // again each time the visitor is brought back to the top (a new "assembly" key replays it).
   const drawingRef = useRef<HTMLDivElement>(null)
+
+  // Off screen, its endless animations (the ripple, the shadow, the light) stop: its parts are SVG,
+  // which the browser redraws on the main thread every frame, even where no one can see them. They
+  // start again a little before it scrolls back into view, so it never shows stopped.
+  useEffect(() => {
+    const drawing = drawingRef.current
+    if (!drawing) return
+    const observer = new IntersectionObserver(
+      ([entry]) => drawing.classList.toggle('layer-drawing--asleep', !entry.isIntersecting),
+      { rootMargin: '200px 0px' },
+    )
+    observer.observe(drawing)
+    return () => observer.disconnect()
+  }, [])
   const [assembling, setAssembling] = useState(false)
   const [assembly, setAssembly] = useState(0)
   useEffect(() => {

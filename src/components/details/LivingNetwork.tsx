@@ -136,8 +136,9 @@ function LivingNetwork() {
       }
     }
 
+    // Screens too narrow for it (phones, tablets) never run it at all: not even a check per frame.
     const start = () => {
-      if (!frame && !document.hidden) frame = requestAnimationFrame(draw)
+      if (!frame && !document.hidden && w >= WIDE) frame = requestAnimationFrame(draw)
     }
     const stop = () => {
       cancelAnimationFrame(frame)
@@ -148,14 +149,24 @@ function LivingNetwork() {
     readColor()
     resize()
     start()
+    // Turning a tablet or resizing a window across the width where it starts or stops.
+    const onResize = () => {
+      resize()
+      if (w >= WIDE) start()
+      else {
+        stop()
+        shown = 0
+        canvas.style.opacity = '0'
+      }
+    }
     const themeWatch = new MutationObserver(readColor)
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
-    window.addEventListener('resize', resize)
+    window.addEventListener('resize', onResize)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       stop()
       themeWatch.disconnect()
-      window.removeEventListener('resize', resize)
+      window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [reading])

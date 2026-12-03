@@ -445,6 +445,9 @@ const easeOutBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
 function placement(w: number, h: number, room = h * 0.5) {
   const wide = w >= 900
   if (wide) return { cx: w * 0.66, cy: h * 0.5, scale: Math.min(w * 0.27, h * 0.36) }
+  // Narrow screens: the sculpture fills the space above the words. Phones (under 721px) get it
+  // bigger, as their words are set smaller (global.css) to make the room.
+  if (w <= 720) return { cx: w * 0.5, cy: room / 2 + 4, scale: Math.min(w * 0.47, room * 0.46) }
   return { cx: w * 0.5, cy: room / 2, scale: Math.min(w * 0.4, room * 0.42) }
 }
 
@@ -510,9 +513,61 @@ function AxihexCanvas({ progress }: Props) {
       return g
     }
 
+    // Each form's true size on screen (in units of "scale"), measured once: how wide and tall it
+    // gets at any point of its sway, perspective included (the side turning toward you grows), and
+    // its middle, so it can be kept centered and inside the screen (see "fit" in draw).
+    let bounds: { minX: number; maxX: number; midY: number; halfW: number; halfH: number }[] = []
+    function measure() {
+      const cam = 2.4 // the closest the camera comes (pointer near)
+      const cX = Math.cos(-0.16)
+      const sX = Math.sin(-0.16)
+      bounds = forms.map((pos) => {
+        let minX = Infinity
+        let maxX = -Infinity
+        let minY = Infinity
+        let maxY = -Infinity
+        for (let i = 0; i < n; i++) {
+          const x = pos[i * 3]
+          const y = pos[i * 3 + 1]
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+        let halfW = 0
+        let halfH = 0
+        for (let a = -0.8; a <= 0.801; a += 0.1) {
+          const cA = Math.cos(a)
+          const sA = Math.sin(a)
+          let l = Infinity
+          let r = -Infinity
+          let t = Infinity
+          let b = -Infinity
+          for (let i = 0; i < n; i++) {
+            const x = pos[i * 3]
+            const y = pos[i * 3 + 1]
+            const z = pos[i * 3 + 2]
+            const x1 = x * cA - z * sA
+            const z1 = x * sA + z * cA
+            const y1 = y * cX - z1 * sX
+            const k = cam / (cam + y * sX + z1 * cX)
+            if (x1 * k < l) l = x1 * k
+            if (x1 * k > r) r = x1 * k
+            if (y1 * k < t) t = y1 * k
+            if (y1 * k > b) b = y1 * k
+          }
+          halfW = Math.max(halfW, (r - l) / 2)
+          halfH = Math.max(halfH, (b - t) / 2)
+        }
+        // A little room for its breathing and the pointer bringing it closer.
+        return { minX, maxX, midY: (minY + maxY) / 2, halfW: halfW * 1.08, halfH: halfH * 1.08 }
+      })
+    }
+
     function build(count: number) {
       n = count
       forms = FORMS.map((form) => form(n))
+      measure()
       lines = forms.map((pos) => neighbors(pos, n))
       seeds = new Float32Array(n * 3)
       for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random()
@@ -722,7 +777,28 @@ function AxihexCanvas({ progress }: Props) {
       const cosX = Math.cos(rx)
       const sinX = Math.sin(rx)
 
-      const { cx, cy, scale } = placement(w, h, room)
+      // Fit: each form at its place's size, but never bigger than fits (narrow screens: the width
+      // of the screen and the room above the words, with a margin), and centered on its own middle,
+      // which moves a little as it sways (the near side grows). Blended from one form to the next.
+      const base = placement(w, h, room)
+      const fitScale = (f: number) => {
+        const b = bounds[f]
+        if (!b || w >= 900) return base.scale
+        return Math.min(base.scale, (w / 2 - 16) / b.halfW, (room / 2 - 6) / b.halfH)
+      }
+      const proj = (x: number) => (x * cosY * camera) / (camera + x * sinY * cosX)
+      const middle = (f: number) => {
+        const b = bounds[f]
+        return b ? { x: (proj(b.minX) + proj(b.maxX)) / 2, y: b.midY } : { x: 0, y: 0 }
+      }
+      const blend = easeInOut(morphing)
+      const scale = fitScale(from) + (fitScale(to) - fitScale(from)) * blend
+      const mFrom = middle(from)
+      const mTo = middle(to)
+      // Fades as the sculpture flies apart, so the flight to the stars lands where it always did.
+      const centering = 1 - clamp01(p / 0.3)
+      const cx = base.cx - (mFrom.x + (mTo.x - mFrom.x) * blend) * scale * centering
+      const cy = base.cy - (mFrom.y + (mTo.y - mFrom.y) * blend) * scale * centering
       const breathe = (1 + Math.sin(t * 0.6) * 0.02) * (1 + near * 0.05)
 
       // The pointer, followed smoothly; its pull fades when it rests.
@@ -978,6 +1054,7 @@ function AxihexCanvas({ progress }: Props) {
       if (!alive || !n) return
       // Only the forms and their lines: the points keep their own timing, so nothing jumps.
       forms = FORMS.map((form) => form(n))
+      measure()
       lines = forms.map((pos) => neighbors(pos, n))
       if (still) draw(performance.now())
     })
