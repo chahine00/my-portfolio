@@ -2,7 +2,7 @@
 // Used on the home page's Blog section and on the Blog page. It only shows the controls:
 // the page that uses it keeps the search text and the category, and filters the posts.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categories, sortedUpdates } from '../../data/updates.ts'
 import Icon from '../../components/Icon.tsx'
 
@@ -18,6 +18,19 @@ const counts: Record<string, number> = { All: sortedUpdates.length }
 for (const post of sortedUpdates) counts[post.category] = (counts[post.category] ?? 0) + 1
 
 function BlogFilters({ query, category, onQueryChange, onCategoryChange }: BlogFiltersProps) {
+  // The box keeps its own text, shown at once, and passes it on to the address (the search). Tied
+  // straight to the address, fast typing lost letters: each letter changes the address, and the box
+  // was reset to the last one the address had taken before the next letter arrived. When the search
+  // changes from elsewhere (back button, a link with ?q=), the box follows it.
+  const [text, setText] = useState(query)
+  const sent = useRef(query)
+  useEffect(() => {
+    if (query !== sent.current) {
+      sent.current = query
+      setText(query)
+    }
+  }, [query])
+
   // Phones: the buttons are one row you swipe sideways (see .blog-categories in global.css). Keep the
   // chosen one in view, e.g. when the page opens on a category from the home page.
   // Only the row scrolls (scrollLeft), never the page.
@@ -41,8 +54,12 @@ function BlogFilters({ query, category, onQueryChange, onCategoryChange }: BlogF
           type="search"
           placeholder="Search posts…"
           aria-label="Search posts"
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value)
+            sent.current = event.target.value
+            onQueryChange(event.target.value)
+          }}
         />
       </label>
 

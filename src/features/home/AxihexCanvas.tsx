@@ -10,6 +10,10 @@
 //   and flows into the next, each point on its own schedule.
 // - With the pointer: a subtle response. The sculpture turns a little toward it and comes a touch
 //   closer (more depth), and the points near it lean softly aside. A finger does the same.
+// - Playable: drag across it (mouse or finger) and the points are swept along and spread over the
+//   screen; click or tap and they burst out from that spot. Each point then springs back into the
+//   form on its own, with a little sway. On phones a vertical swipe still scrolls the page
+//   (touch-action, global.css): taps and sideways swipes play.
 // - On scroll: it flies apart into the stars. Part of its points travel out to the very stars of
 //   the space behind the page (SpaceJourney.tsx), shrinking to their size and color, while the
 //   rest scatter into depth and fade; as the hero ends, the real stars come in under them and
@@ -596,6 +600,47 @@ function AxihexCanvas({ progress }: Props) {
       turn.y = 0
     }
 
+    // --- Playing: a press on the hero, then either a drag (sweeps the points along) or a tap
+    // (a burst). Drags add up between frames in "sweep"; a tap leaves a "burst" for the next frame.
+    const press = { down: false, id: -1, x0: 0, y0: 0, t0: 0, lastX: 0, lastY: 0, moved: false }
+    const sweep = { x: 0, y: 0, dx: 0, dy: 0 }
+    let burst: { x: number; y: number } | null = null
+    const hero = canvas.closest<HTMLElement>('.canvas-hero') ?? canvas.parentElement
+    const local = (event: PointerEvent) => {
+      const box = canvas!.getBoundingClientRect()
+      return { x: event.clientX - box.left, y: event.clientY - box.top, inside: event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom }
+    }
+    function onPress(event: PointerEvent) {
+      if (still || press.down || (event.pointerType === 'mouse' && event.button !== 0)) return
+      // Links, buttons and text keep their own clicks and selection.
+      if (event.target instanceof Element && event.target.closest('a, button, input, textarea, h1, p')) return
+      const at = local(event)
+      if (!at.inside) return
+      Object.assign(press, { down: true, id: event.pointerId, x0: at.x, y0: at.y, t0: performance.now(), lastX: at.x, lastY: at.y, moved: false })
+      hero?.classList.add('canvas-hero--playing')
+    }
+    function onDrag(event: PointerEvent) {
+      if (!press.down || event.pointerId !== press.id) return
+      const at = local(event)
+      if (Math.hypot(at.x - press.x0, at.y - press.y0) > 6) press.moved = true
+      sweep.dx += at.x - press.lastX
+      sweep.dy += at.y - press.lastY
+      sweep.x = at.x
+      sweep.y = at.y
+      press.lastX = at.x
+      press.lastY = at.y
+      schedule()
+    }
+    function onRelease(event: PointerEvent) {
+      if (!press.down || event.pointerId !== press.id) return
+      press.down = false
+      hero?.classList.remove('canvas-hero--playing')
+      if (event.type === 'pointerup' && !press.moved && performance.now() - press.t0 < 450) {
+        burst = { x: press.x0, y: press.y0 }
+        schedule()
+      }
+    }
+
     // --- One frame.
     const start = performance.now()
     let spin = 0 // the extra turn as it separates on scroll
@@ -607,6 +652,13 @@ function AxihexCanvas({ progress }: Props) {
     let sz = new Float32Array(0)
     let alpha = new Float32Array(0)
     let flight = new Float32Array(0) // how far each point has flown to its star, 0 → 1
+    // Where play has pushed each point, in screen pixels, and how fast it moves; a spring pulls it
+    // back to the form.
+    let ox = new Float32Array(0)
+    let oy = new Float32Array(0)
+    let ovx = new Float32Array(0)
+    let ovy = new Float32Array(0)
+    let playing = false // anything still pushed out
 
     function draw(now: number) {
       const dt = Math.min(0.05, (now - last) / 1000)
@@ -622,7 +674,26 @@ function AxihexCanvas({ progress }: Props) {
         sz = new Float32Array(n)
         alpha = new Float32Array(n)
         flight = new Float32Array(n)
+        ox = new Float32Array(n)
+        oy = new Float32Array(n)
+        ovx = new Float32Array(n)
+        ovy = new Float32Array(n)
       }
+
+      // Play: this frame's sweep and burst, then the springs. Weaker as the hero scrolls away, so
+      // the flight to the stars still lands exactly.
+      const hold = 1 - clamp01(p / 0.35)
+      const sweepX = sweep.dx
+      const sweepY = sweep.dy
+      sweep.dx = sweep.dy = 0
+      const swept = hold > 0 && (sweepX !== 0 || sweepY !== 0)
+      const blast = hold > 0 ? burst : null
+      burst = null
+      const sweepReach = Math.min(w, h) * 0.2
+      const blastReach = Math.min(w, h) * 0.38
+      // Pushes scale with the screen: on a phone the points spread out but stay in view.
+      const force = Math.min(1, Math.max(0.45, Math.min(w, h) / 760))
+      playing = swept || !!blast || playing
 
       // Which form, flowing into which. The first one builds out of nothing.
       // The first form only shows briefly before moving on, so from the start it reads as many
@@ -698,6 +769,40 @@ function AxihexCanvas({ progress }: Props) {
         const persp = camera / (camera + z2)
         let px = cx + x1 * scale * persp
         let py = cy + y1 * scale * persp
+        if (playing) {
+          // Pushed by a sweep: carried along the drag, and a little outward from the finger.
+          if (swept) {
+            const dx = px + ox[i] - sweep.x
+            const dy = py + oy[i] - sweep.y
+            const d2 = dx * dx + dy * dy
+            const f = Math.exp(-d2 / (sweepReach * sweepReach))
+            if (f > 0.01) {
+              const d = Math.sqrt(d2) || 1
+              ovx[i] += (sweepX * 9 + (dx / d) * 160 * force) * f * (0.6 + delay * 0.8)
+              ovy[i] += (sweepY * 9 + (dy / d) * 160 * force) * f * (0.6 + delay * 0.8)
+            }
+          }
+          // A burst: thrown out from the spot, the nearest the hardest, each a little its own way.
+          if (blast) {
+            const dx = px + ox[i] - blast.x
+            const dy = py + oy[i] - blast.y
+            const d2 = dx * dx + dy * dy
+            const f = Math.exp(-d2 / (blastReach * blastReach))
+            if (f > 0.01) {
+              const d = Math.sqrt(d2) || 1
+              const kick = 1100 * force * f * (0.55 + delay * 0.9)
+              ovx[i] += ((dx / d) + (seeds[j + 1] - 0.5) * 0.8) * kick
+              ovy[i] += ((dy / d) + (seeds[j + 2] - 0.5) * 0.8) * kick
+            }
+          }
+          // The spring home: soft, so the spread lingers a moment and sways back into place.
+          ovx[i] += (-5 * ox[i] - 2.6 * ovx[i]) * dt
+          ovy[i] += (-5 * oy[i] - 2.6 * ovy[i]) * dt
+          ox[i] += ovx[i] * dt
+          oy[i] += ovy[i] * dt
+          px += ox[i] * hold
+          py += oy[i] * hold
+        }
         // The space bends around the pointer: points lean away from it and swirl as it moves.
         if (bend) {
           const dx = px - pointer.sx
@@ -726,6 +831,18 @@ function AxihexCanvas({ progress }: Props) {
         sy[i] = py
         sz[i] = persp
         alpha[i] = a
+      }
+      // Settled: stop the play sums until the next push.
+      if (playing && !swept) {
+        let rest = true
+        for (let i = 0; i < n && rest; i++) if (Math.abs(ox[i]) > 0.3 || Math.abs(oy[i]) > 0.3 || Math.abs(ovx[i]) > 2 || Math.abs(ovy[i]) > 2) rest = false
+        if (rest) {
+          ox.fill(0)
+          oy.fill(0)
+          ovx.fill(0)
+          ovy.fill(0)
+          playing = false
+        }
       }
 
       ctx!.clearRect(0, 0, w, h)
@@ -868,6 +985,10 @@ function AxihexCanvas({ progress }: Props) {
     else schedule()
     window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('pointerdown', onPointer, { passive: true })
+    window.addEventListener('pointerdown', onPress, { passive: true })
+    window.addEventListener('pointermove', onDrag, { passive: true })
+    window.addEventListener('pointerup', onRelease, { passive: true })
+    window.addEventListener('pointercancel', onRelease, { passive: true })
     document.documentElement.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVisible)
 
@@ -880,6 +1001,11 @@ function AxihexCanvas({ progress }: Props) {
       scheme.removeEventListener('change', recolor)
       window.removeEventListener('pointermove', onPointer)
       window.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('pointerdown', onPress)
+      window.removeEventListener('pointermove', onDrag)
+      window.removeEventListener('pointerup', onRelease)
+      window.removeEventListener('pointercancel', onRelease)
+      hero?.classList.remove('canvas-hero--playing')
       document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisible)
     }

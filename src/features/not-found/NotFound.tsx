@@ -6,7 +6,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import RobotSprite from '../../components/RobotSprite.tsx'
-import Reconnect from './Reconnect.tsx'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 
 const LINES = [
@@ -38,7 +37,6 @@ function NotFound() {
       <p className="not-found__code">404</p>
       <h1>Page not found</h1>
       <p>This page doesn't exist, or it moved.</p>
-      <Reconnect />
       <Link to="/" className="button">
         Back to Home
       </Link>

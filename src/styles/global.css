@@ -14122,7 +14122,7 @@ html {
 }
 
 /* ================================================================================================
-   The small details (src/components/details, Reconnect.tsx). Every moving one stops for visitors
+   The small details (src/components/details). Every moving one stops for visitors
    who turn off animations.
    ================================================================================================ */
 
@@ -14155,10 +14155,19 @@ html {
   overflow: visible;
   pointer-events: none;
   fill: none;
-  stroke: var(--accent-2);
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-2) 45%, transparent));
   will-change: transform, opacity;
+}
+
+/* The theme's gradient, softened toward the page color so it never flashes. */
+.page-shift__from {
+  stop-color: color-mix(in srgb, var(--accent) 92%, var(--bg));
+}
+
+.page-shift__to {
+  stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--bg));
 }
 
 /* Scroll signature (AxihexMark.tsx, navbar): the cyan pieces fly in and join as you scroll. */
@@ -14371,108 +14380,25 @@ html {
   }
 }
 
-/* The 404 puzzle (Reconnect.tsx). */
-.reconnect {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  margin: 8px 0 22px;
+/* Playing with the hero's sculpture (AxihexCanvas.tsx). Phones: a vertical swipe still scrolls the
+   page and two fingers still zoom; taps and sideways swipes go to the points. While a drag is on,
+   nothing gets selected. The mouse pointer stays the usual arrow. */
+.canvas-hero__stage {
+  touch-action: pan-y pinch-zoom;
 }
 
-.reconnect__board {
-  width: min(240px, 70vw);
-  height: auto;
-  overflow: visible;
-  touch-action: none;
+.canvas-hero--playing,
+.canvas-hero--playing * {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.reconnect__ghost {
-  fill: none;
-  stroke: var(--border);
-  stroke-width: 2;
-  stroke-dasharray: 4 6;
-}
-
-.reconnect__piece {
-  cursor: grab;
-  outline: none;
-  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-
-.reconnect__piece.is-dragging {
-  cursor: grabbing;
-  transition: none;
-}
-
-.reconnect__piece.is-placed {
-  cursor: default;
-}
-
-.reconnect__hit {
-  fill: transparent;
-  stroke: transparent;
-  stroke-width: 30;
-  stroke-linecap: round;
-}
-
-.reconnect__edge {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 7;
-  stroke-linecap: round;
-  transition: stroke 0.3s, filter 0.3s;
-}
-
-.reconnect__dot {
-  fill: var(--accent-2);
-}
-
-.reconnect__piece:not(.is-placed):hover .reconnect__edge,
-.reconnect__piece:focus-visible .reconnect__edge {
-  stroke: var(--accent-2);
-}
-
-.reconnect__piece:focus-visible .reconnect__dot,
-.reconnect__piece:focus-visible .reconnect__edge {
-  filter: drop-shadow(0 0 6px var(--accent-2));
-}
-
-.reconnect--done .reconnect__edge,
-.reconnect--done .reconnect__dot {
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent-2) 70%, transparent));
-}
-
-.reconnect--done .reconnect__board {
-  animation: reconnect-done 1.2s ease-out;
-}
-
-@keyframes reconnect-done {
-  30% { scale: 1.06; }
-  to { scale: 1; }
-}
-
-.reconnect__hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.reconnect__again {
-  padding: 8px 12px;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reconnect__piece {
-    transition: none;
-  }
-
-  .reconnect--done .reconnect__board {
-    animation: none;
-  }
+/* The hero's big title: a tap or click on the screen never highlights it as if it were being
+   copied (phones select a word on a long press, desktops on a double click). Only the title; the
+   line under it stays selectable. */
+#home-title {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
