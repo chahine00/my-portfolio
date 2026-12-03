@@ -51,16 +51,23 @@ function HomeHero() {
         space?.classList.toggle('space--sky', p > 0.75)
       }
     }
+    // On scroll: right away, not on the next frame. The browser sends scroll events once a frame,
+    // just before it runs the frame's animations, so the canvas (which draws in that same frame)
+    // reads where the page is now; a frame later, the sculpture ran one frame behind the words.
     const onScroll = () => {
+      cancelAnimationFrame(frame)
+      update()
+    }
+    const onResize = () => {
       if (!frame) frame = requestAnimationFrame(update)
     }
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
     }
   }, [])
 

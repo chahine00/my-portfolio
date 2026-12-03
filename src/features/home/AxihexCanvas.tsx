@@ -786,7 +786,11 @@ function AxihexCanvas({ progress }: Props) {
         if (!b || w >= 900) return base.scale
         return Math.min(base.scale, (w / 2 - 16) / b.halfW, (room / 2 - 6) / b.halfH)
       }
-      const proj = (x: number) => (x * cosY * camera) / (camera + x * sinY * cosX)
+      // Its middle follows the sway, not the spin it gains as it flies apart: the centering then
+      // holds still through the whole flight instead of drifting.
+      const cosS = Math.cos(ry - spin)
+      const sinS = Math.sin(ry - spin)
+      const proj = (x: number) => (x * cosS * camera) / (camera + x * sinS * cosX)
       const middle = (f: number) => {
         const b = bounds[f]
         return b ? { x: (proj(b.minX) + proj(b.maxX)) / 2, y: b.midY } : { x: 0, y: 0 }
@@ -795,10 +799,10 @@ function AxihexCanvas({ progress }: Props) {
       const scale = fitScale(from) + (fitScale(to) - fitScale(from)) * blend
       const mFrom = middle(from)
       const mTo = middle(to)
-      // Fades as the sculpture flies apart, so the flight to the stars lands where it always did.
-      const centering = 1 - clamp01(p / 0.3)
-      const cx = base.cx - (mFrom.x + (mTo.x - mFrom.x) * blend) * scale * centering
-      const cy = base.cy - (mFrom.y + (mTo.y - mFrom.y) * blend) * scale * centering
+      // Kept as it flies apart (no slide as the scroll begins); the points still land on their
+      // stars, which they fly to wherever they start from.
+      const cx = base.cx - (mFrom.x + (mTo.x - mFrom.x) * blend) * scale
+      const cy = base.cy - (mFrom.y + (mTo.y - mFrom.y) * blend) * scale
       const breathe = (1 + Math.sin(t * 0.6) * 0.02) * (1 + near * 0.05)
 
       // The pointer, followed smoothly; its pull fades when it rests.

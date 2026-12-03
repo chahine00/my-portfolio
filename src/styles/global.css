@@ -9171,7 +9171,7 @@ a {
   }
 }
 
-.layer-drawing:not(.layer-drawing--assemble) :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam-place, .saucer-beam, .saucer-shadow) {
+.layer-drawing:not(.layer-drawing--assemble) :is(.plate-place, .rim-light-place, .rim-light, .saucer-beam-place, .saucer-beam, .saucer-shadow, .layer-beam) {
   animation-play-state: paused;
 }
 
@@ -9401,6 +9401,8 @@ a {
   .saucer-beam-place,
   .saucer-beam,
   .saucer-shadow,
+  .layer-breathe,
+  .layer-beam,
   .layer-figure figcaption::before {
     animation: none;
     transition: none;
@@ -12712,7 +12714,7 @@ a {
 .hive[data-away] :is(.hive__cell, .hive__orbit-light),
 .hive[data-away] .hive__cell::before,
 .hive[data-away] .hive__cell::after,
-.layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam-place, .saucer-beam),
+.layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam-place, .saucer-beam, .layer-breathe, .layer-beam),
 .layer-figure:has(> .layer-drawing[data-away]) figcaption::before,
 .back-to-top:not(.back-to-top--visible) svg {
   animation-play-state: paused !important;
@@ -14433,14 +14435,62 @@ html {
   }
 }
 
-/* Performance: the layered drawing in "What we build" (HeroMark.tsx) rests while off screen, its
-   caption's pulse with it. */
-.layer-drawing--asleep,
-.layer-drawing--asleep *,
-.layer-drawing--asleep *::before,
-.layer-drawing--asleep *::after,
-.layer-figure:has(.layer-drawing--asleep) *,
-.layer-figure:has(.layer-drawing--asleep) *::before,
-.layer-figure:has(.layer-drawing--asleep) *::after {
-  animation-play-state: paused !important;
+
+/* The anatomy of an app as a stack of layers (HeroMark.tsx): one picture, drawn in five
+   see-through layers of the same size, each laid exactly over the first. The endless movements run
+   on the layers themselves, which the graphics card moves without redrawing them: the shadow's
+   breath, the beam's pulse, each plate's float. "--u" is one unit of the drawing in pixels (set in
+   HeroMark.tsx), so each move is the same distance it was inside the drawing. */
+.layer-drawing > .layer-svg ~ .layer-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+.layer-drawing > .layer-svg {
+  pointer-events: none;
+}
+
+.layer-drawing .plate-hit {
+  pointer-events: auto;
+}
+
+/* A plate's float: as before, its lift scaled by the plate's height in the saucer (--sy). */
+.layer-drawing > .layer-svg.plate-float {
+  --lift: calc((7 + (2 - var(--i)) * 4) * var(--sy) * var(--u, 1) * 1px);
+  will-change: transform;
+}
+
+/* The shadow's breath, around the shadow's own middle (232 units under the saucer's top, 30 down). */
+.layer-drawing > .layer-breathe {
+  transform-origin: 50% calc(50% + 117px * var(--u, 1));
+  animation: layer-shadow-breathe 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.layer-drawing .layer-shadow {
+  animation: none;
+}
+
+/* The beam's pulse, once it has faded in (the group inside). */
+.layer-drawing > .layer-beam {
+  animation: saucer-beam-pulse 3.2s ease-in-out 4.2s infinite;
+  will-change: opacity;
+}
+
+.layer-drawing .saucer-beam {
+  animation: none;
+}
+
+/* The hero's words and its scroll sign slide and fade with every scroll step (--p, HomeHero.tsx):
+   kept on their own layer from the start, so the graphics card moves them instead of the page
+   repainting the words on each frame, and the first step of the scroll doesn't stop to make that
+   layer. They look exactly the same. */
+.canvas-hero__text {
+  will-change: translate, opacity;
+}
+
+.canvas-hero__scroll {
+  will-change: opacity;
 }
