@@ -1,6 +1,6 @@
 // The Axihex engine, on the Studio page (StudioEngine.tsx). What goes in on the left (ideas, needs, opportunities),
-// the Axihex hexagon in the middle, and what comes out on the right (originals, client work,
-// studio notes), joined by lines with light flowing along them.
+// the Axihex hexagon in the middle, and what comes out on the right (our products, client
+// software, published notes), joined by lines with light flowing along them.
 //
 // On arrival it powers up: the hexagon lights, the lines draw themselves in, then out, and the
 // tiles pop in, before the light starts running. After that the core sends out a slow pulse.
@@ -66,7 +66,7 @@ const CORE_LEFT = CX - CORE_R * Math.cos(Math.PI / 6)
 const CORE_RIGHT = CX + CORE_R * Math.cos(Math.PI / 6)
 
 // The rows, shared by both sides: each input faces the output across from it (Ideas →
-// Originals, Needs → Client work, Opportunities → Studio notes): both words sit on top, the input's
+// Our products, Needs → Client software, Opportunities → Published notes): both words sit on top, the input's
 // right over its dot, the output's right over its tile, on the same line. The lines are exact
 // mirror images: from each dot into the hexagon, and from the hexagon out to the point across from
 // the dot, inside the tile (that last stretch hidden behind it). The tile hangs TILE_DROP below
@@ -90,12 +90,14 @@ const inputs = [
   { label: 'Needs' },
   { label: 'Opportunities' },
 ]
-// What comes out: the three lines of work, named as on the cards at the top of the page
-// (offerings in src/data/identity.ts). Shown, not links: nothing here leaves the Studio page.
+// What comes out: the things the studio produces, one per line of work (the cards at the top of
+// the page name the categories: Axihex Originals, Client work, Studio notes). "Out" reads as
+// finished things, so these say what's made, not which part of Axihex makes it. Shown, not
+// links: nothing here leaves the Studio page.
 const outputs: { label: string; icon: IconName }[] = [
-  { label: 'Originals', icon: 'box' },
-  { label: 'Client work', icon: 'briefcase' },
-  { label: 'Studio notes', icon: 'book' },
+  { label: 'Our products', icon: 'box' },
+  { label: 'Client software', icon: 'briefcase' },
+  { label: 'Published notes', icon: 'book' },
 ]
 
 

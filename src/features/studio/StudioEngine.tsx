@@ -1,5 +1,5 @@
 // The Studio page's "How Axihex works": the Axihex engine (AxihexEngine.tsx). What goes in (ideas,
-// needs, opportunities), the studio in the middle, what comes out (originals, client work, studio notes).
+// needs, opportunities), the studio in the middle, what comes out (our products, client software, published notes).
 // As the section scrolls away, the engine turns into the five pillars around the hexagon, leading
 // into "How we think" right below.
 //

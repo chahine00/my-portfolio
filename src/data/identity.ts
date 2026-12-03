@@ -24,10 +24,11 @@ export const studioLead =
   'Axihex is an independent software studio. We build our own digital products, from practical tools to playful experiences. We also partner with clients to shape, build, and launch theirs.'
 
 // The home hero's one line under the headline: what Axihex does, said once, for a visitor who
-// only gives it a few seconds (the shapes behind it carry no labels). One focus (apps), and both
-// sides of the studio without naming them: the apps we believe in (Axihex Originals) and the one
-// you believe in (client work).
-export const heroLine = 'We create apps we believe in, and help you build the one you believe in.'
+// only gives it a few seconds (the shapes behind it carry no labels). "Digital products", not
+// "apps": beside a phone in the animation, "apps" read as mobile-only, while the studio also makes
+// SaaS, online stores, tools and playful experiences. Both sides of the studio without naming
+// them: the products we believe in (Axihex Originals) and the one you believe in (client work).
+export const heroLine = 'We create digital products we believe in and help you build the one you believe in.'
 
 // The home page's proof strip, right under the hero: three short facts, each one true and
 // checkable on the site (the work's results, src/data/projects.ts). Credit them honestly: the

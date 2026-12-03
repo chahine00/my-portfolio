@@ -85,7 +85,7 @@ function HomeHero() {
           {/* What Axihex does: one half per line (our apps, then yours), "believe in" lit in both,
               so the two sides of the studio mirror each other. */}
           <p className="canvas-hero__line">
-            {heroLine.split(/(?<=,) /).map((half, i) => (
+            {heroLine.split(/ (?=and help)/).map((half, i) => (
               <span key={half} className="canvas-hero__half">
                 {half.split(/(believe in)/).map((part, j) =>
                   part === 'believe in' ? (
