@@ -540,10 +540,10 @@ export function readingTime(text: string) {
   return Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 200))
 }
 
+// One formatter, made once: building it is the slow part (toLocaleDateString made a new one for
+// every date shown, which added up while the home page opened on phones).
+const dateFormat = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+
 export function formatDate(date: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+  return dateFormat.format(new Date(`${date}T00:00:00`))
 }

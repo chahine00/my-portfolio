@@ -89,11 +89,17 @@ function Navbar() {
   useEffect(() => {
     const header = headerRef.current
     if (!header) return
+    // Everything is read first, then written, and only when it changed: each write to the page's
+    // own variables restyles the whole page, and a read after a write made the browser do that
+    // in the middle of the page opening.
+    const root = document.documentElement.style
     function share() {
       const stays = getComputedStyle(header!).position === 'sticky'
-      document.documentElement.style.setProperty('--navbar-height', `${stays ? header!.offsetHeight : 0}px`)
+      const height = `${header!.offsetHeight}px`
+      const navbar = stays ? height : '0px'
+      if (root.getPropertyValue('--navbar-height') !== navbar) root.setProperty('--navbar-height', navbar)
       // Its full height either way: phones use it to make the home hero fill exactly the first screen.
-      document.documentElement.style.setProperty('--topbar-height', `${header!.offsetHeight}px`)
+      if (root.getPropertyValue('--topbar-height') !== height) root.setProperty('--topbar-height', height)
     }
     const observer = new ResizeObserver(share)
     observer.observe(header)

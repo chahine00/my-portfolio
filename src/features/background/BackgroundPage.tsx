@@ -23,6 +23,7 @@ import { founderGuideTips } from '../../data/guide.ts'
 import BackLink from '../../components/BackLink.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
+import { useAfterOpening } from '../../utils/useAfterOpening.ts'
 import Mindset from './Mindset.tsx'
 import Testimonials from './Testimonials.tsx'
 import Experience from '../experience/Experience.tsx'
@@ -78,6 +79,8 @@ function FounderContact() {
 
 function BackgroundPage() {
   useDocumentTitle(FOUNDER_TITLE, { description: BACKGROUND_DESCRIPTION })
+  // The avatar guide waits until the page has opened (its tips only come after a while anyway).
+  const guideReady = useAfterOpening()
   // The way back to the page you came from (the home page if there's none).
   const back = useBack('/background', '/')
 
@@ -104,9 +107,11 @@ function BackgroundPage() {
       <FounderContact />
       {/* Your avatar peeks out at each section, waving at one and standing at the next (see
           AvatarGuide.tsx). On phones it comes out up to 3 times, more than on the home page. */}
-      <Suspense fallback={null}>
-        <AvatarGuide tips={founderGuideTips} turns={['wave', 'stand']} phoneMax={3} />
-      </Suspense>
+      {guideReady && (
+        <Suspense fallback={null}>
+          <AvatarGuide tips={founderGuideTips} turns={['wave', 'stand']} phoneMax={3} />
+        </Suspense>
+      )}
       {/* Phones, in the middle of the page: the same way back, under the thumb when you scroll up. */}
       <ScrollUpBack label={back.label} onClick={() => back.go()} />
     </div>

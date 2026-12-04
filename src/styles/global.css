@@ -14494,3 +14494,47 @@ html {
 .canvas-hero__scroll {
   will-change: opacity;
 }
+
+/* ------------------------------------------------------------------------------------------------
+   Phones and touch screens: smoother scrolling and a lighter opening. The same look, with the few
+   effects a phone has to redraw on every frame swapped for ones that cost (almost) nothing.
+   ------------------------------------------------------------------------------------------------ */
+@media (max-width: 720px), (hover: none) {
+  /* The bars that stay on screen: a frosted blur is redone each frame for whatever moves under it
+     (the hero's sculpture redraws 60 times a second right under the top bar), which made phones drop
+     frames while scrolling. Nearly solid instead: the page color, a touch see-through. */
+  .navbar,
+  .tabbar,
+  .scroll-up-back {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .navbar {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+  }
+
+  .tabbar {
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+  }
+
+  .scroll-up-back {
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+  }
+
+  /* The glows behind the page: they still slide with the scroll, but no longer drift on their own
+     the whole time (three screen-sized layers being redrawn forever, for a movement too slow to see
+     on a small screen). */
+  .bg-glow__blob {
+    animation-play-state: paused, running;
+  }
+
+  /* The hero's words come in with a fade and a rise, without the blur: blurring big text is costly
+     and it played in the same second the page opens, while the sculpture builds itself. */
+  @keyframes canvas-hero-in {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+}

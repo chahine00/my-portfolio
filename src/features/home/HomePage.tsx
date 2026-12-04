@@ -18,6 +18,7 @@ import { BACK_AT_TOP_EVENT, clearHash } from '../../utils/goToTop.ts'
 import { forgetProjectLeft, projectJustLeft, scrollToProjectCard } from '../projects/projectReturn.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import { restoringTo } from '../../utils/pageHistory.ts'
+import { useAfterOpening } from '../../utils/useAfterOpening.ts'
 
 // The avatar guide (its tips appear after a while): its own small file, loaded after the page.
 const AvatarGuide = lazy(() => import('../../components/AvatarGuide.tsx'))
@@ -51,6 +52,8 @@ function HomePage() {
   const navigationType = useNavigationType()
   const navigate = useNavigate()
   useDocumentTitle() // the site's usual title
+  // The avatar guide waits until the page has opened (its tips only come after a while anyway).
+  const guideReady = useAfterOpening()
 
   // An old link to a section that moved: go to its new place (replacing the old address).
   const moved = MOVED_SECTIONS[hash]
@@ -137,9 +140,11 @@ function HomePage() {
       <Contact />
       {/* The tiny robot peeks out at a few sections to say what they are (see AvatarGuide.tsx). The
           founder's avatar appears on the founder's page only. */}
-      <Suspense fallback={null}>
-        <AvatarGuide turns={['robot']} />
-      </Suspense>
+      {guideReady && (
+        <Suspense fallback={null}>
+          <AvatarGuide turns={['robot']} />
+        </Suspense>
+      )}
     </>
   )
 }

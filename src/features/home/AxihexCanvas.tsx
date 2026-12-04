@@ -212,6 +212,10 @@ function arcPts(cx: number, cy: number, r: number, from: number, to: number, z: 
 // A word as points: drawn once on a small hidden canvas in the site's display font, then a grid of
 // dots over its letters (dot-matrix lettering), spaced so they're about "count" dots: legible even
 // with few points, on phones too. Centered on 0, "width" wide (in form units).
+// Whether the last word was drawn in the real display font (not a fallback while it loads): then
+// there's no need to draw it again once the fonts are ready.
+let wordInRealFont = false
+
 function wordDots(word: string, count: number, width: number, cy: number, z: number): V3[] {
   if (count <= 0 || typeof document === 'undefined') return []
   const size = 160
@@ -220,6 +224,7 @@ function wordDots(word: string, count: number, width: number, cy: number, z: num
   if (!g) return []
   const family = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'system-ui, sans-serif'
   const font = `700 ${size}px ${family}`
+  wordInRealFont = document.fonts?.check(font) ?? true
   g.font = font
   const textW = Math.ceil(g.measureText(word).width)
   board.width = textW + 20
@@ -697,10 +702,13 @@ function AxihexCanvas({ progress }: Props) {
     }
 
     // --- One frame.
-    const start = performance.now()
+    // The clock starts at the first frame drawn, not when the page's code runs: on a phone still busy
+    // opening the page, the first frames come late, and the structure's build out of nothing was then
+    // partly over before it was ever seen.
+    let start = -1
     let spin = 0 // the extra turn as it separates on scroll
     let near = 0 // how present the pointer is (0 → 1, smoothed): the sculpture comes a touch closer
-    let last = start
+    let last = 0
     // Screen positions this frame, and each point's depth and brightness.
     let sx = new Float32Array(0)
     let sy = new Float32Array(0)
@@ -716,6 +724,7 @@ function AxihexCanvas({ progress }: Props) {
     let playing = false // anything still pushed out
 
     function draw(now: number) {
+      if (start < 0) last = start = now
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const t = still ? 999 : (now - start) / 1000
@@ -1055,11 +1064,15 @@ function AxihexCanvas({ progress }: Props) {
     // the forms again (the first build may have used a fallback font).
     let alive = true
     document.fonts?.ready.then(() => {
-      if (!alive || !n) return
-      // Only the forms and their lines: the points keep their own timing, so nothing jumps.
-      forms = FORMS.map((form) => form(n))
+      // Already drawn in the real font (it usually arrives first, it's preloaded): nothing to redo.
+      if (!alive || !n || wordInRealFont) return
+      // Only the form that has the word (the opening logo) and its lines: the points keep their own
+      // timing, so nothing jumps. The other forms don't use the font, and rebuilding them all was
+      // a noticeable pause on phones while the page was opening.
+      const k = FORMS.indexOf(mark)
+      forms[k] = mark(n)
+      lines[k] = neighbors(forms[k], n)
       measure()
-      lines = forms.map((pos) => neighbors(pos, n))
       if (still) draw(performance.now())
     })
     if (still) draw(performance.now())
