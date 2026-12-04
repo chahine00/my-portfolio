@@ -11,7 +11,7 @@
 
 import { profile } from '../src/data/profile.ts'
 import { studio } from '../src/data/studio.ts'
-import { capabilities, capabilitiesPrinciple, buildLead, channels, heroLine, manifesto, proof, workSteps, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
+import { capabilities, capabilitiesPrinciple, buildLead, channels, heroLine, manifesto, proof, shippedTo, workSteps, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
 import { coreStack, mindset, testimonials } from '../src/data/founder.ts'
 import { projects, selectedProjects, type Project } from '../src/data/projects.ts'
 import { publishedProducts, statusLabel, type Product } from '../src/data/products.ts'
@@ -86,7 +86,7 @@ export function homeBody(posts: Update[]) {
           '</section>'
         : '') +
       `<p>${link('/studio', 'Inside Axihex')}</p>` +
-      list(proof.map((fact) => esc(fact))) +
+      list([`Shipped to: ${esc(shippedTo.map((place) => place.label).join(', '))}`, ...proof.map((fact) => esc(fact))]) +
       `<section id="build">${el('h2', `${capabilitiesPrinciple.title} ${capabilitiesPrinciple.accent}`)}` +
       el('p', buildLead) +
       list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`)) +

@@ -27,6 +27,8 @@ export type IconName =
   | 'more'
   // Small pictures: the hero's proof strip, the studio's principles, the founder's "Currently".
   | 'smartphone'
+  | 'apple' // the App Store
+  | 'play' // Google Play
   | 'globe'
   | 'cloud'
   | 'compass'

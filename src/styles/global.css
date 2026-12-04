@@ -13611,7 +13611,87 @@ html {
   margin-inline: 14px;
   color: var(--accent);
   opacity: 0.8;
+  /* Drawn like the logo: an accent outline with a cyan dot (without these it came out a solid
+     black hexagon). */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
 }
+
+.proof-strip__mark circle {
+  fill: var(--accent-2);
+  stroke: none;
+}
+
+/* "Shipped to" and its places: a small label in the accent color, then a pill per place, each with
+   its icon (the App Store, Google Play, the web). */
+.proof-strip__shipped {
+  gap: 12px;
+}
+
+.proof-strip__label {
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.proof-strip__places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proof-strip__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.proof-strip__place svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* Up to 900px the facts stack (below): "Shipped to" goes above its places, all centered. On phones
+   the pills get a touch smaller, so they sit on one row with room around them. */
+@media (max-width: 900px) {
+  .proof-strip__shipped {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .proof-strip__places {
+    gap: 5px;
+  }
+
+  .proof-strip__place {
+    gap: 4px;
+    padding: 4px 8px 4px 7px;
+    font-size: 0.76rem;
+  }
+
+  .proof-strip__place svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
 
 /* Phones: one fact per line, centered, no marks between. */
 @media (max-width: 720px) {

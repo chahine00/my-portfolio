@@ -30,14 +30,16 @@ export const studioLead =
 // them: the products we believe in (Axihex Originals) and the one you believe in (client work).
 export const heroLine = 'We create digital products we believe in and help you build the one you believe in.'
 
-// The home page's proof strip, right under the hero: three short facts, each one true and
-// checkable on the site (the work's results, src/data/projects.ts). Credit them honestly: the
-// founder's work at other companies is said to be his, not the studio's.
-export const proof: string[] = [
-  'Apps live on Google Play, the App Store & the web',
-  'Built end to end: app, backend & cloud',
-  'Independent studio, Beirut',
+// The home page's proof strip, right under the hero: where the work has actually shipped, as small
+// icons after "Shipped to", then where the studio is. Keep it true and checkable on the site (the
+// work's results, src/data/projects.ts): only places it's live (Cinetwork is on both stores and
+// the web).
+export const shippedTo: { icon: IconName; label: string }[] = [
+  { icon: 'apple', label: 'App Store' },
+  { icon: 'play', label: 'Google Play' },
+  { icon: 'globe', label: 'Web' },
 ]
+export const proof: string[] = ['Independent studio, Beirut']
 
 // The home page's manifesto (Manifesto.tsx): why Axihex, in one statement. The difference from a
 // hired team: we make products of our own, so we build a client's like owners. "accent": the words
