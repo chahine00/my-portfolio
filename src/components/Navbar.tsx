@@ -1,7 +1,9 @@
 // The navigation bar at the top of the page.
-// Six links: Home, Inside Axihex, Work, Founder, Blog, Contact. "Inside Axihex" opens Axihex's identity,
-// purpose and vision (/studio: a page to read, so not called "Studio", which sounded like a place with
-// tools to try); "Home" goes to the top of the home page. On phones every link shows an icon with a
+// Wide screens: Studio · Expertise · Work · Insights, then the main action, "Build with us" (the
+// brand goes home). Studio opens Axihex's identity, purpose and vision (/studio), with the founder;
+// Expertise and Work are home page sections; Insights is the blog (/blog). Home and Contact are links
+// too, shown only where they're needed: Home on phones, Contact until the "Build with us" button
+// shows (wide screens). On phones every link shows an icon with a
 // small label (six tabs). On phones the menu is always at the bottom of the screen (the "tab bar",
 // see the end of this file), on every page, and the top bar stays at the top with only the Axihex
 // title and the theme button.
@@ -35,19 +37,20 @@ interface NavItem {
   sections?: string[] // home page sections (their ids) that highlight this link while on screen
   dot?: boolean // show the pulsing "new" dot
   icon: IconName // shown on phones, above the label
+  phoneOnly?: boolean // only in the phone's tab bar (wide screens have the brand for it)
+  untilCta?: boolean // hidden once the navbar's "Build with us" button shows (wide screens)
 }
 
 const links: NavItem[] = [
-  { to: '/#home', label: 'Home', icon: 'home', sections: ['home'] },
-  // The studio's own page, then the work, then the founder's own page (his professional portfolio,
-  // /background), then the writing. Contact always last.
-  { to: '/studio', label: 'Inside Axihex', icon: 'compass' },
+  { to: '/#home', label: 'Home', icon: 'home', sections: ['home'], phoneOnly: true },
+  // The studio's own page (with the founder), what we do, the work, then the writing.
+  { to: '/studio', label: 'Studio', icon: 'compass' },
   // Axihex's own products: only once there's one to show (src/data/products.ts).
   ...(hasProducts ? [{ to: '/#products', label: 'Products', match: '/products', icon: 'box' as const }] : []),
+  { to: '/#expertise', label: 'Expertise', icon: 'layers' },
   { to: '/#projects', label: 'Work', match: '/projects', icon: 'folder' },
-  { to: '/background', label: 'Founder', icon: 'user' },
-  { to: '/blog', label: 'Blog', sections: ['blog'], dot: hasRecentUpdate, icon: 'pen' },
-  { to: '/#contact', label: 'Contact', icon: 'chat' },
+  { to: '/blog', label: 'Insights', dot: hasRecentUpdate, icon: 'pen' },
+  { to: '/#contact', label: 'Contact', icon: 'chat', untilCta: true },
 ]
 
 // Where a link takes you back to: the page you last saw in its section, at the spot you left it
@@ -136,7 +139,7 @@ function Navbar() {
         React needs a unique "key" on each item in a list so it can keep track of them.
       */}
       {links.map((link) => (
-        <li key={link.to}>
+        <li key={link.to} className={link.phoneOnly ? 'navbar__item--phone' : link.untilCta ? 'navbar__item--until-cta' : undefined}>
           <Link
             to={link.to}
             className={isActive(link) ? 'active' : undefined}
@@ -145,7 +148,7 @@ function Navbar() {
             // fromNav: see pageHistory.ts (leaving a project through the navbar keeps Work on it).
             state={link.to === '/#home' ? { replayWelcome: true, fromNav: true } : { fromNav: true }}
             onClick={(event) => {
-              // Home on the home page, or Studio / Founder / Blog on their own page: a smooth trip to the top.
+              // Home on the home page, or Studio / Insights on their own page: a smooth trip to the top.
               if ((link.to === '/#home' && onHome) || (!link.to.startsWith('/#') && pathname === link.to)) {
                 event.preventDefault()
                 goToTop()
@@ -224,7 +227,7 @@ function Navbar() {
         {/* The main action, within reach on every page (wide screens; phones have Contact in the tab bar). */}
         <div className="navbar__end">
           <Link to="/#contact" state={{ topic: 'project' }} className="navbar__cta">
-            Start a project
+            Build with us <span aria-hidden="true">↗</span>
           </Link>
           <ThemeToggle />
         </div>

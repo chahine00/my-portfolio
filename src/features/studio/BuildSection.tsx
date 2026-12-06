@@ -1,4 +1,5 @@
-// The home page's "What we build" (id="build"): one sentence, then the anatomy of an app
+// The home page's "Our expertise" (id="expertise"): what we do and how it helps, in one section.
+// One sentence, then the anatomy of an app
 // (HeroMark.tsx, the saucer that used to be in the hero: interface, backend, infrastructure, each
 // clickable) beside the five core engineering capabilities, as a list. The layers are how an app is
 // put together; the capabilities are what we build them with, so the two are tied: pointing at a
@@ -7,16 +8,17 @@
 // screen); a tap on a tile while the plates are out of view scrolls just enough to show them, so
 // the layer's spin can be seen. The capabilities of one layer (Web and Mobile: Interface; Backend
 // and AI integration: Backend) light up joined as one block, so they read as one layer, not two
-// separate buttons. Text: src/data/identity.ts.
+// separate buttons. The rows work as tabs: under them, the chosen capability says what it gives the
+// customer, and what it covers. Text: src/data/identity.ts ("expertise", "capabilities").
 
 import { useEffect, useRef, useState } from 'react'
 import SectionTitle from '../../components/SectionTitle.tsx'
-import { buildLead, capabilities, capabilitiesPrinciple } from '../../data/identity.ts'
+import { capabilities, expertise } from '../../data/identity.ts'
 import HeroMark from '../home/HeroMark.tsx'
 import Capabilities from './Capabilities.tsx'
 
 // Which layer each capability lives in (0 interface, 1 backend, 2 infrastructure), by its title.
-const LAYER_OF: Record<string, number> = { Web: 0, Mobile: 0, Backend: 1, 'AI integration': 1, Cloud: 2 }
+const LAYER_OF: Record<string, number> = { Web: 0, Mobile: 0, Backend: 1, AI: 1, Cloud: 2 }
 const layerOf = (index: number) => LAYER_OF[capabilities[index].title] ?? 0
 
 function BuildSection() {
@@ -61,10 +63,14 @@ function BuildSection() {
     if (box.top < navbar || box.bottom > window.innerHeight) plates.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
+  // The capability shown under the tabs: the one picked, or the first of the layer chosen in the drawing.
+  const shown = picked ?? Math.max(0, capabilities.findIndex((_, i) => layerOf(i) === layer))
+  const detail = capabilities[shown]
+
   return (
-    <section ref={sectionRef} id="build" className={hint ? 'section build build--hint' : 'section build'}>
-      <SectionTitle label="What we build" title={capabilitiesPrinciple.title} accent={capabilitiesPrinciple.accent} />
-      <p className="build__lead">{buildLead}</p>
+    <section ref={sectionRef} id="expertise" className={hint ? 'section build build--hint' : 'section build'}>
+      <SectionTitle label={expertise.label} title={expertise.title} accent={expertise.accent} />
+      <p className="build__lead">{expertise.lead}</p>
       <div className="build__layout">
         <div ref={drawingRef} className="build__drawing">
           <HeroMark
@@ -76,13 +82,26 @@ function BuildSection() {
             }}
           />
         </div>
-        <Capabilities
-          hideTitle
-          variant="list"
-          lit={(index) => layerOf(index) === layer}
-          picked={picked}
-          onPick={pick}
-        />
+        <div className="build__tabs">
+          <Capabilities
+            hideTitle
+            variant="list"
+            lit={(index) => layerOf(index) === layer}
+            picked={picked}
+            onPick={pick}
+          />
+          {/* What the chosen capability gives you. A new key on each change, so it fades in again. */}
+          <div key={detail.title} className="build__detail" aria-live="polite">
+            <p>
+              <strong>{detail.title}.</strong> {detail.benefit}
+            </p>
+            <ul className="build__tags" aria-label={`${detail.title} covers`}>
+              {detail.tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   )

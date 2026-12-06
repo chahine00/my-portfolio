@@ -89,38 +89,36 @@ function HomeHero() {
             <br />
             <GradientText text="It’s built." />
           </h1>
-          {/* What Axihex does: one half per line (our apps, then yours), "believe in" lit in both,
-              so the two sides of the studio mirror each other. */}
+          {/* What Axihex does, then whose products: "our own and yours", lit, on its own line on
+              wide screens, so the two sides of the studio read at a glance. */}
           <p className="canvas-hero__line">
-            {heroLine.split(/ (?=and help)/).map((half, i) => (
-              <span key={half} className="canvas-hero__half">
-                {half.split(/(believe in)/).map((part, j) =>
-                  part === 'believe in' ? (
-                    <em key={j} className="canvas-hero__believe">
-                      {part}
-                    </em>
-                  ) : (
-                    part
-                  ),
-                )}
-                {i === 0 && ' '}
-              </span>
-            ))}
+            {heroLine.split(' — ').map((half, i) =>
+              i === 0 ? (
+                <span key={half} className="canvas-hero__half">
+                  {half}{' '}
+                </span>
+              ) : (
+                <span key={half} className="canvas-hero__half">
+                  — <em className="canvas-hero__believe">{half.replace(/\.$/, '')}</em>.
+                </span>
+              ),
+            )}
           </p>
 
           <div className="hero-actions canvas-hero__actions">
-            {/* Once Axihex has products to show, they lead. */}
+            {/* The main path for a visitor with a project: the Contact form, set to a new project.
+                Once Axihex has products to show, they lead instead, and this one comes second. */}
             {hasProducts && (
               <Link to="/#products" className="button">
                 See our products <span aria-hidden="true">→</span>
               </Link>
             )}
-            {/* Into the world of Axihex: the Studio page (the engine, the five pillars, how we think). */}
-            <Link to="/studio" className={hasProducts ? 'button button-outline' : 'button'}>
-              Inside Axihex <span aria-hidden="true">↘</span>
+            <Link to="/#contact" state={{ topic: 'project' }} className={hasProducts ? 'button button-outline' : 'button'}>
+              Build with us <span aria-hidden="true">↗</span>
             </Link>
-            <Link to="/#contact" state={{ topic: 'project' }} className="canvas-hero__quiet">
-              Build with us <span aria-hidden="true">→</span>
+            {/* Into the world of Axihex: the Studio page (the engine, the five pillars, how we think). */}
+            <Link to="/studio" className={hasProducts ? 'canvas-hero__quiet' : 'button button-outline'}>
+              Inside Axihex <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </div>

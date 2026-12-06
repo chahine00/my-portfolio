@@ -57,18 +57,6 @@ const PHONE_FIRST_POST = (anchor: string): GuideSpot => ({ anchor, index: 0, ali
 // The hexagon is Axihex's brand symbol; the avatar is the founder, the robot a small assistant.
 export const guideTips: GuideTip[] = [
   {
-    // Over the second post of the short list, on its left (clear of "All posts" on the far right).
-    section: 'blog',
-    desktopOnly: true,
-    text: 'What I learn while building.',
-    robotText: 'Fresh from the studio: what we learn while building.',
-    anchor: '.notes-list li',
-    index: 1,
-    align: 'left',
-    bubble: 'right',
-    phone: PHONE_FIRST_POST('.notes-list li'),
-  },
-  {
     // Standing beside the contact form, in the empty space on its right.
     section: 'contact',
     text: 'Want to talk? Message me here.',

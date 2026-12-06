@@ -7054,25 +7054,28 @@ a {
    Site-wide polish: the footer, the scroll progress line, the card spotlight, page transitions.
    ------------------------------------------------------------------------------------------------ */
 
-/* The footer (Footer.tsx), quiet. Wide screens: one row (brand | links). Phones: the brand, then the
-   links under it. */
+/* The footer (Footer.tsx): the brand and its one line on the left, three short columns on the
+   right (Explore, Connect, Studio), the copyright under both. Phones: the brand, then the columns. */
 .footer {
-  padding: 20px clamp(16px, 4vw, 48px);
+  padding: clamp(28px, 5vw, 44px) clamp(16px, 4vw, 48px) 20px;
+  text-align: left;
 }
 
 .footer__inner {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px 32px;
+  gap: 28px 48px;
   max-width: 1040px;
   margin: 0 auto;
 }
 
 .footer__brand {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 19rem;
 }
 
 .footer__logo {
@@ -7101,115 +7104,77 @@ a {
   stroke: none;
 }
 
-/* The two short lines, next to the logo, behind a thin divider. */
 .footer__brand p {
   margin: 0;
-  padding-left: 12px;
-  border-left: 1px solid var(--border);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  text-align: left;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.5;
 }
 
-.footer__nav ul {
-  --footer-sep-space: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  /* No column gap: the "|" between links carries the same space on both of its sides. */
-  gap: 4px 0;
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 20px clamp(28px, 6vw, 64px);
+}
+
+.footer__col h2 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer__col ul {
+  display: grid;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.footer__nav li {
-  display: flex;
-  align-items: center;
-}
-
-/* A vertical bar between links (after each but the last, so a wrapped line never starts with a
-   lone bar). Decorative: screen readers skip it. */
-.footer__nav li:not(:last-child)::after {
-  content: '|';
-  content: '|' / '';
-  margin-inline: var(--footer-sep-space);
-  color: var(--text-body);
-  opacity: 0.45;
+  color: var(--muted);
   font-size: 0.86rem;
 }
 
-.footer__nav a {
-  display: inline-block;
-  padding: 4px 0;
+.footer__col li {
+  padding: 3px 0;
+}
+
+.footer__col a {
   color: var(--text-body);
-  font-size: 0.86rem;
   font-weight: 500;
   text-decoration: none;
   transition: color 0.2s;
 }
 
-.footer__nav a:hover {
+.footer__col a:hover {
   color: var(--accent);
 }
 
-/* Medium screens: the links get their own row under the brand and icons. */
-@media (max-width: 900px) {
-  .footer__inner {
-    flex-wrap: wrap;
-  }
-
-  .footer__nav {
-    order: 3;
-    flex-basis: 100%;
-  }
-
-  .footer__nav ul {
-    justify-content: flex-start;
-  }
+.footer__legal {
+  max-width: 1040px;
+  margin: clamp(24px, 4vw, 36px) auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 @media (max-width: 720px) {
-  .footer {
-    padding-block: 18px;
+  .footer__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
-  .footer__inner {
-    gap: 12px 16px;
+  .footer__col a {
+    display: inline-block;
+    padding: 4px 0;
   }
 
-  /* Phones: the links wrap onto a second line when they don't fit (never past the screen's edge). */
-  .footer__nav ul {
-    --footer-sep-space: 10px;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 2px 0;
-  }
-
-  .footer__nav a {
-    padding: 6px 0;
-    font-size: 0.86rem;
-    white-space: nowrap;
-  }
-
-  /* Room under the links at the very end of the page, so the round back-to-top button (fixed near
-     the bottom) never sits on top of them. */
+  /* Room under the copyright at the very end of the page, so the round back-to-top button (fixed
+     near the bottom) never sits on top of it. */
   .footer {
     padding-bottom: 88px;
-  }
-}
-
-/* Very narrow phones: the two lines go under the logo, so the icons still fit beside them. */
-@media (max-width: 380px) {
-  .footer__brand {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-  }
-
-  .footer__brand p {
-    padding-left: 0;
-    border-left: 0;
   }
 }
 
@@ -9643,86 +9608,6 @@ a {
 
 .founder-line:hover .founder-line__more {
   text-decoration: underline;
-}
-
-/* ------------------------------------------------------------------------------------------------
-   Home Blog section (Updates.tsx): small, a list of the latest posts without pictures.
-   ------------------------------------------------------------------------------------------------ */
-.blog-mini {
-  padding-block: 40px;
-}
-
-.blog-mini .section-title {
-  margin-bottom: 12px;
-}
-
-.blog-mini .section-title h2 {
-  font-size: clamp(1.4rem, 3vw, 1.85rem);
-}
-
-.notes-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--border);
-}
-
-.notes-list li {
-  border-bottom: 1px solid var(--border);
-}
-
-.notes-list a {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr auto 1.2rem;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.85rem 0;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.notes-list time,
-.notes-list__meta {
-  color: var(--muted);
-  font: 0.78rem/1.5 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  white-space: nowrap;
-}
-
-.notes-list__title {
-  font-weight: 600;
-  transition: color 0.15s;
-}
-
-.notes-list__arrow {
-  color: var(--accent);
-}
-
-.notes-list a:hover .notes-list__title {
-  color: var(--accent);
-}
-
-@media (max-width: 720px) {
-  .notes-list a {
-    grid-template-columns: 1fr 1.2rem;
-    gap: 0.2rem 0.6rem;
-  }
-
-  .notes-list time {
-    grid-row: 1;
-  }
-
-  .notes-list__title {
-    grid-column: 1;
-  }
-
-  .notes-list__meta {
-    display: none;
-  }
-
-  .notes-list__arrow {
-    grid-column: 2;
-    grid-row: 1 / 3;
-  }
 }
 
 /* The one line about who is behind the studio (About.tsx), quiet, at the end of the section. */
@@ -12255,7 +12140,7 @@ a {
   }
 
   #studio { view-timeline: --sj-studio block; }
-  #build { view-timeline: --sj-build block; }
+  #expertise { view-timeline: --sj-build block; }
   #projects { view-timeline: --sj-work block; }
   #contact { view-timeline: --sj-contact block; }
 
@@ -12680,33 +12565,6 @@ a {
   }
 }
 
-/* --- The footer on phones (Footer.tsx): the five links on one line, spread evenly, with no "|"
-   (one hung at the end of the line when they wrapped), and what it is over where it is, each on its
-   own line. On the very narrowest screens the links wrap, with nothing hanging. */
-@media (max-width: 480px) {
-  .footer__brand p > span {
-    display: block;
-  }
-
-  .footer__brand p > .footer__dot {
-    display: none;
-  }
-
-  .footer__nav ul {
-    justify-content: space-between;
-    gap: 0 10px;
-  }
-
-  .footer__nav li:not(:last-child)::after {
-    display: none;
-  }
-
-  .footer__nav a {
-    padding: 10px 0;
-    font-size: 0.8rem;
-    white-space: nowrap;
-  }
-}
 
 /* --- Nothing moves out of sight: the honeycomb's light and float (PillarHive.tsx), the saucer's float
    and lights (HeroMark.tsx) and the hidden back-to-top button's arrow pause, and go on from where
@@ -13481,40 +13339,6 @@ html {
 }
 
 /* ================================================================================================
-   Inside the studio (StudioTeaser.tsx, home page): the three lines of work as cards, then the way
-   to the Studio page.
-   ================================================================================================ */
-.studio-teaser__offerings {
-  margin-top: 8px;
-}
-
-.studio-teaser__foot {
-  display: flex;
-  margin-top: 24px;
-}
-
-@media (max-width: 720px) {
-  .studio-teaser__offerings {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-
-  /* Phones: compact rows, the icon beside the name and its line. */
-  .studio-teaser__offerings .trait {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 14px;
-    row-gap: 2px;
-    padding: 14px 16px;
-  }
-
-  .studio-teaser__offerings .trait__icon {
-    grid-row: span 2;
-    align-self: start;
-  }
-}
-
-/* ================================================================================================
    The navbar's main action (Navbar.tsx): "Start a project", beside the theme button on wide
    screens. Phones and tablets have Contact in the links instead.
    ================================================================================================ */
@@ -14128,81 +13952,6 @@ html {
   display: none;
 }
 
-/* Inside the studio (home): each card is a link. It lifts a little and its arrow slides in. */
-.studio-teaser__offerings > li {
-  display: flex;
-}
-
-.studio-teaser__card {
-  flex: 1;
-  color: inherit;
-  text-decoration: none;
-  transition: border-color 0.25s, translate 0.25s;
-}
-
-.studio-teaser__go {
-  display: inline-block;
-  margin-left: 4px;
-  color: var(--accent);
-  opacity: 0;
-  translate: -6px 0;
-  transition: opacity 0.25s, translate 0.25s;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .studio-teaser__card:hover {
-    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-    translate: 0 -3px;
-  }
-
-  .studio-teaser__card:hover .studio-teaser__go {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-.studio-teaser__card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-/* Touch screens: the arrow always shows, so the cards read as links. */
-@media (hover: none) {
-  .studio-teaser__go {
-    opacity: 0.8;
-    translate: 0 0;
-  }
-}
-
-/* Phones: "Inside the studio" reads as a list of rows: the arrow on each card's right edge,
-   centered, like any tappable row; and the title's accent kept in one piece ("three ways in."),
-   so no word is left alone on the last line. */
-@media (max-width: 720px) {
-  .studio-teaser .section-title__accent {
-    white-space: nowrap;
-  }
-
-  .studio-teaser__offerings .studio-teaser__card {
-    position: relative;
-    padding-right: 44px;
-  }
-
-  .studio-teaser__go {
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    margin: 0;
-    font-size: 1.1rem;
-    translate: 0 -50%;
-  }
-}
-
-@media (max-width: 720px) and (hover: none) {
-  .studio-teaser__go {
-    translate: 0 -50%;
-  }
-}
-
 /* ================================================================================================
    The small details (src/components/details). Every moving one stops for visitors
    who turn off animations.
@@ -14617,4 +14366,165 @@ html {
       translate: 0 18px;
     }
   }
+}
+
+/* ================================================================================================
+   The home page's new shape (Hero → Expertise → Work → The Axihex difference → The way we think →
+   Contact). The pieces each section gained.
+   ================================================================================================ */
+
+/* Navbar (Navbar.tsx): Home only in the phone's tab bar (wide screens have the brand); Contact only
+   until the "Build with us" button shows. */
+@media (min-width: 721px) {
+  .navbar__item--phone {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .navbar__nav .navbar__item--until-cta {
+    display: none;
+  }
+}
+
+/* Our expertise (BuildSection.tsx): the rows are tabs; under them, what the chosen one gives you
+   and what it covers. It fades in again on each change. */
+.build__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.build__detail {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 4%, var(--card));
+  animation: build-detail-in 0.35s ease both;
+}
+
+.build__detail p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.build__detail strong {
+  color: var(--text);
+}
+
+.build__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.build__tags li {
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 999px;
+  color: var(--text-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+@keyframes build-detail-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (max-width: 720px) {
+  .build__tabs {
+    gap: 10px;
+  }
+
+  .build__detail {
+    padding: 12px 14px;
+  }
+
+  .build__detail p {
+    font-size: 0.88rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .build__detail {
+    animation: none;
+  }
+}
+
+/* The Axihex difference (Manifesto.tsx): a short statement, so each word takes a longer stretch of
+   the scroll to light up; then three principles in a row, each after a small hexagon. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .manifesto__word {
+      animation-range: cover calc(16% + var(--i) * 6%) cover calc(30% + var(--i) * 6%);
+    }
+  }
+}
+
+.manifesto__principles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 22px 0 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+}
+
+.manifesto__principles li {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  font-weight: 600;
+}
+
+.manifesto__mark {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.manifesto__mark circle {
+  fill: var(--accent-2);
+  stroke: none;
+}
+
+@media (max-width: 720px) {
+  .manifesto__principles {
+    flex-direction: column;
+  }
+}
+
+/* The way we think (HowWeThink.tsx): each lens's question over its name, in the accent; the
+   closing line under the three, then the way into the Studio page. */
+.workflow__ask {
+  color: var(--accent);
+  font: 600 0.8rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.workflow__closing {
+  margin: clamp(28px, 4vw, 40px) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 600;
+}
+
+.workflow__closing + .workflow__cta {
+  margin-top: 18px;
 }

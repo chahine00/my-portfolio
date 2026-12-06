@@ -24,11 +24,10 @@ export const studioLead =
   'Axihex is an independent software studio. We build our own digital products, from practical tools to playful experiences. We also partner with clients to shape, build, and launch theirs.'
 
 // The home hero's one line under the headline: what Axihex does, said once, for a visitor who
-// only gives it a few seconds (the shapes behind it carry no labels). "Digital products", not
-// "apps": beside a phone in the animation, "apps" read as mobile-only, while the studio also makes
-// SaaS, online stores, tools and playful experiences. Both sides of the studio without naming
-// them: the products we believe in (Axihex Originals) and the one you believe in (client work).
-export const heroLine = 'We create digital products we believe in and help you build the one you believe in.'
+// only gives it a few seconds. "Digital products", not "apps": the studio also makes SaaS, online
+// stores, tools and playful experiences. Both sides of the studio in four words at the end: "our
+// own" (Axihex Originals) "and yours" (client work), lit in the hero (HomeHero.tsx splits at " — ").
+export const heroLine = 'We design, engineer and launch digital products — our own and yours.'
 
 // The home page's proof strip, right under the hero: where the work has actually shipped, as small
 // icons after "Shipped to", then where the studio is. Keep it true and checkable on the site (the
@@ -41,23 +40,17 @@ export const shippedTo: { icon: IconName; label: string }[] = [
 ]
 export const proof: string[] = ['Independent studio, Beirut']
 
-// The home page's manifesto (Manifesto.tsx): why Axihex, in one statement. The difference from a
-// hired team: we make products of our own, so we build a client's like owners. "accent": the words
-// lit in the gradient. "We build", not "we ship": nothing presented as launched before it is.
+// The home page's "Axihex difference" (Manifesto.tsx): the brand's strongest statement after the
+// hero, in very large type, lit word by word. "accent": the words lit in the gradient. Under it the
+// reason in one sentence, then three short principles. No long explanations, no generic values.
+// "We build", not "we ship": nothing presented as launched before it is.
 export const manifesto = {
-  lines: ['We build our own products.', 'So we build yours like owners, not contractors.'],
-  accent: ['like', 'owners,'],
-  // Under the statement: what building "like owners" means, in practice.
-  note: 'We care how it works in a year, not just how it looks on day one.',
+  label: 'The Axihex difference',
+  lines: ['Owners,', 'not contractors.'],
+  accent: ['Owners,'],
+  note: 'We build our own products. So we build yours like owners, not contractors.',
+  principles: ['Think beyond code.', 'Engineer for tomorrow.', 'Think beyond launch.'],
 }
-
-// "Working with us" (home page, WorkingWithUs.tsx): what a client project looks like, in three
-// steps, in the Studio page's words ("For your idea"). No promises the studio can't keep.
-export const workSteps: { title: string; text: string }[] = [
-  { title: 'Shape the first version', text: 'We define who it’s for and choose what belongs in version one, before anything is built.' },
-  { title: 'Build it together', text: 'You see it working early and often, and every decision is made with you.' },
-  { title: 'Launch and grow', text: 'We plan the launch with you, ship it, and plan what comes next.' },
-]
 
 // Under the Contact section's intro: what happens after someone writes. Keep it true.
 export const contactNext = 'we read every message ourselves and reply by email. If it’s a fit, we start with a short call.'
@@ -138,46 +131,108 @@ export const pillars: Pillar[] = [
   },
 ]
 
-// What we build (home page, BuildSection.tsx): the one sentence under the title. No list of
-// product kinds: the focus is apps, and every layer of one (the drawing beside the capabilities:
-// interface, backend, infrastructure) is ours to build.
-export const buildLead = 'From the screen you tap to the cloud it runs on, we build every layer.'
+// The home page's "Our expertise" (BuildSection.tsx): the title and the one sentence under it.
+// What we do and how it helps, in one place: each capability says what it gives the customer.
+export const expertise = {
+  label: 'Our expertise',
+  title: 'From possibility',
+  accent: 'to product.',
+  lead: 'Everything it takes to bring your software to life.',
+}
 
-// The five core engineering capabilities (home page's "What we build" and the Studio page's): the
-// foundations every product stands on. Products may vary; this doesn't. Plain words, each line
-// saying what it gives the product.
-export const capabilities: { title: string; text: string; icon: IconName }[] = [
-  { title: 'Web', text: 'Web apps, SaaS, online stores & dashboards', icon: 'globe' },
-  { title: 'Mobile', text: 'iOS & Android apps, built once for both', icon: 'smartphone' },
-  { title: 'Backend', text: 'APIs, data & the logic behind every feature', icon: 'server' },
-  { title: 'AI integration', text: 'AI features that make the product smarter, not just newer', icon: 'ai' },
-  { title: 'Cloud', text: 'Hosting, deployment & keeping it fast and online', icon: 'cloud' },
+// The five core engineering capabilities: the home page's expertise tabs (beside the app's layers)
+// and the Studio page's tiles. The foundations every product stands on. Products may vary; this
+// doesn't. "headline": what it gives the customer, in their words. "benefit": one sentence more,
+// shown when it's picked. "tags": what that covers. "text": the short technical line (Studio page).
+export const capabilities: {
+  title: string
+  headline: string
+  benefit: string
+  tags: string[]
+  text: string
+  icon: IconName
+}[] = [
+  {
+    title: 'Web',
+    headline: 'Bring your product to the web.',
+    benefit: 'From customer-facing platforms to complex business applications.',
+    tags: ['Web applications', 'SaaS', 'Digital platforms'],
+    text: 'Web apps, SaaS, online stores & dashboards',
+    icon: 'globe',
+  },
+  {
+    title: 'Mobile',
+    headline: 'Put your product in people’s hands.',
+    benefit: 'Intuitive mobile experiences built for everyday use.',
+    tags: ['iOS', 'Android', 'Cross-platform'],
+    text: 'iOS & Android apps, built once for both',
+    icon: 'smartphone',
+  },
+  {
+    title: 'Backend',
+    headline: 'Make complexity work seamlessly.',
+    benefit: 'Reliable systems that power your product behind the scenes.',
+    tags: ['APIs', 'Databases', 'Architecture'],
+    text: 'APIs, data & the logic behind every feature',
+    icon: 'server',
+  },
+  {
+    title: 'AI',
+    headline: 'Make your software more intelligent.',
+    benefit: 'Integrate intelligence where it creates meaningful value.',
+    tags: ['AI integration', 'Automation', 'Intelligent systems'],
+    text: 'AI features that make the product smarter, not just newer',
+    icon: 'ai',
+  },
+  {
+    title: 'Cloud',
+    headline: 'Build today. Be ready for tomorrow.',
+    benefit: 'Infrastructure designed to grow alongside your product.',
+    tags: ['Infrastructure', 'Deployment', 'Scalability'],
+    text: 'Hosting, deployment & keeping it fast and online',
+    icon: 'cloud',
+  },
 ]
 
 export const capabilitiesPrinciple = { title: 'Focused in engineering.', accent: 'Flexible in what we build.' }
 
 // "How we think" (Studio page, the Explore pillar in detail): three lenses, each a short line and the
 // questions it asks, then the principle and the note "For your idea:" (the same thinking for clients).
+// The home page's "The way we think" (HowWeThink.tsx) shows the same three lenses, shorter: the
+// question each one answers ("ask") and one line ("summary"), then "home.closing".
 export const thinking: {
-  lenses: { title: string; line: string; icon: IconName; questions: string[] }[]
+  lenses: { title: string; ask: string; summary: string; line: string; icon: IconName; questions: string[] }[]
   principle: string
   clients: string
+  home: { label: string; title: string; accent: string; closing: string }
 } = {
+  home: {
+    label: 'The way we think',
+    title: 'Good software starts',
+    accent: 'before the code.',
+    closing: 'The right idea. The right time. Built right.',
+  },
   lenses: [
     {
       title: 'Opportunity',
+      ask: 'When?',
+      summary: 'Understanding the opportunity and why it matters now.',
       line: 'Is there an audience, and is now the time?',
       icon: 'trend',
       questions: ['Is there real demand?', 'Why now?', 'Can it pay off?', 'How will we reach people?'],
     },
     {
       title: 'Product thinking',
+      ask: 'What?',
+      summary: 'Defining what is truly worth building.',
       line: 'What to build, why, and for whom.',
       icon: 'target',
       questions: ['Why build it?', 'Who will use it?', 'What makes it worth using or paying for?', 'Which features matter most?'],
     },
     {
       title: 'Engineering',
+      ask: 'How?',
+      summary: 'Engineering it with purpose and precision.',
       line: 'How to build software that works reliably and is easy to maintain.',
       icon: 'code',
       questions: ['How should we build it?', 'Which technologies fit?', 'What needs to scale?', 'How will we keep it secure and running well?'],

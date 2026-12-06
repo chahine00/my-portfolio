@@ -1,18 +1,18 @@
-// The manifesto, after "What we build": why Axihex, in one statement. Very large type over the
-// stars, lighting up word by word as you scroll through it (CSS scroll-driven animation, global.css
-// "Manifesto"; without it, or with animations off, the words are simply there). Under it, what
-// building like owners means, and a quiet way to the rest of who Axihex is (the About page,
-// /studio). Text: manifesto in src/data/identity.ts.
+// "The Axihex difference", after the work: why Axihex, in one statement, the brand's strongest after
+// the hero. Very large type over the stars, lighting up word by word as you scroll through it (CSS
+// scroll-driven animation, global.css "Manifesto"; without it, or with animations off, the words are
+// simply there). Under it, the reason in one sentence and three short principles: no long
+// explanations, the statement carries the section. Text: manifesto in src/data/identity.ts.
 
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router'
 import { manifesto } from '../../data/identity.ts'
+import AxihexMark from '../../components/AxihexMark.tsx'
 
 function Manifesto() {
   let index = 0
   return (
     <section id="why" className="section manifesto" aria-labelledby="why-title">
-      <p className="eyebrow">Why Axihex</p>
+      <p className="eyebrow">{manifesto.label}</p>
       <h2 id="why-title" className="manifesto__statement">
         {manifesto.lines.map((line) => (
           <span key={line} className="manifesto__line">
@@ -29,9 +29,14 @@ function Manifesto() {
         ))}
       </h2>
       <p className="manifesto__philosophy">{manifesto.note}</p>
-      <Link to="/studio" className="forward-link manifesto__more">
-        Identity, purpose &amp; vision <span aria-hidden="true">→</span>
-      </Link>
+      <ul className="manifesto__principles">
+        {manifesto.principles.map((principle) => (
+          <li key={principle}>
+            <AxihexMark className="manifesto__mark" />
+            {principle}
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

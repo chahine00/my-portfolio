@@ -60,11 +60,12 @@ function Projects() {
     <section ref={sectionRef} id="projects" className="section work-section" aria-labelledby="work-title">
       <header className="work-heading">
         <div>
-          <p className="eyebrow">Work</p>
+          <p className="eyebrow">Selected work</p>
           <h2 id="work-title">
-            Selected <GradientText text="work." />
+            Ideas made <GradientText text="real." />
           </h2>
         </div>
+        <p>Different challenges. Different products. The same commitment to building things right.</p>
       </header>
       <div className="work-grid" ref={gridRef}>
         {selectedProjects.map((project, index) => (

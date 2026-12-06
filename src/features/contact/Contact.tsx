@@ -29,7 +29,7 @@ const phones = SHOW_PHONE_NUMBERS ? contacts.filter(isPhone) : []
 const HEX = 'M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z'
 
 // The shortest time "Sending…" shows: long enough for the light to run once around the hexagon
-// beside "Send a message", even when the message goes out at once (otherwise it would just blink).
+// beside "Start a conversation", even when the message goes out at once (otherwise it would just blink).
 const MIN_SENDING_MS = 700
 
 // What's been typed but not sent yet, kept for this tab only (sessionStorage), so a reload or a look
@@ -212,12 +212,12 @@ function Contact() {
       {/* One row per contact, read from src/data/contact.ts. Clicking the row opens the contact
           (email, LinkedIn…); on a phone number it copies it. A number that's on WhatsApp also gets a small
           "WhatsApp" button: only that button opens the chat. Links starting with https open in a new tab. */}
-      <SectionTitle label="Contact" title="Let's" accent="talk." />
-      {/* Axihex builds and maintains its own apps first, and also welcomes projects and collaborations:
-          the intro names both, in that order, like the form's topic choices (src/data/identity.ts). */}
+      <SectionTitle label="Let’s build" title="What are you building" accent="next?" />
+      {/* An open invitation first (an idea, a product, something new), then the people using an Axihex
+          app, who write here too (the form's first topics, src/data/identity.ts). */}
       <p className="contact-intro">
-        Need help with something we built, or have feedback? Planning a project or a collaboration? Send us a message,
-        or reach out directly by email, phone or LinkedIn.
+        An idea, an existing product or something entirely new. Let’s make it real. Using one of our apps? Ask for help
+        or send feedback here too.
       </p>
       {/* What happens after you write (src/data/identity.ts). */}
       <p className="contact-next">
@@ -285,7 +285,7 @@ function Contact() {
               <path className="send-core__run" d={HEX} pathLength={60} />
               <circle className="send-core__dot" cx="12" cy="12" r="2.6" />
             </svg>
-            Send a message
+            Start a conversation
           </p>
 
           {/* After sending, a clear success box replaces the form. */}

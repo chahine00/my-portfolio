@@ -11,7 +11,7 @@
 
 import { profile } from '../src/data/profile.ts'
 import { studio } from '../src/data/studio.ts'
-import { capabilities, capabilitiesPrinciple, buildLead, channels, heroLine, manifesto, proof, shippedTo, workSteps, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
+import { capabilities, channels, expertise, heroLine, manifesto, proof, shippedTo, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
 import { coreStack, mindset, testimonials } from '../src/data/founder.ts'
 import { projects, selectedProjects, type Project } from '../src/data/projects.ts'
 import { publishedProducts, statusLabel, type Product } from '../src/data/products.ts'
@@ -40,13 +40,14 @@ const paragraphs = (text?: string) =>
 const nav = `<nav>${[
   link('/', profile.brand),
   link('/#home', 'Home'),
-  link('/studio', 'Inside Axihex'),
+  link('/studio', 'Studio'),
   // Axihex's own products: only once one is published (src/data/products.ts).
   ...(publishedProducts.length ? [link('/#products', 'Products')] : []),
+  link('/#expertise', 'Expertise'),
   link('/#projects', 'Work'),
+  link('/blog', 'Insights'),
   link('/background', 'Founder'),
-  link('/blog', 'Blog'),
-  link('/#contact', 'Contact'),
+  link('/#contact', 'Build with us'),
 ].join(' ')}</nav>`
 
 // The contact links (email, LinkedIn, GitHub), without phone numbers, like the Contact section.
@@ -73,38 +74,39 @@ const cv = link('/Ali_Chahine_CV.pdf', 'Download CV')
 
 // --- The pages ---
 
-export function homeBody(posts: Update[]) {
+export function homeBody() {
   const work = list(
     selectedProjects.map((p) => `${link(`/projects/${p.slug}`, p.title)}${p.context ? ` (${esc(p.context)})` : ''}${p.summary ? ` ${esc(p.summary)}` : ''}`),
   )
 
+  // The same order and words as the page (HomePage.tsx): hero, proof, products, expertise, work,
+  // the Axihex difference, the way we think, contact.
   return wrap(
-    `<header>${el('p', profile.role)}${el('h1', `${profile.headline} ${profile.headlineAccent}`)}${el('p', heroLine)}</header>` +
+    `<header>${el('p', profile.role)}${el('h1', `${profile.headline} ${profile.headlineAccent}`)}${el('p', heroLine)}` +
+      `<p>${link('/#contact', 'Build with us')} ${link('/studio', 'Inside Axihex')}</p></header>` +
+      list([`Shipped to: ${esc(shippedTo.map((place) => place.label).join(', '))}`, ...proof.map((fact) => esc(fact))]) +
       (publishedProducts.length
         ? `<section id="products">${el('h2', 'Products: made by Axihex')}` +
           list(publishedProducts.map((p) => `${link(`/products/${p.slug}`, p.name)} (${esc(statusLabel[p.status])}) ${esc(p.tagline)}`)) +
           '</section>'
         : '') +
-      `<p>${link('/studio', 'Inside Axihex')}</p>` +
-      list([`Shipped to: ${esc(shippedTo.map((place) => place.label).join(', '))}`, ...proof.map((fact) => esc(fact))]) +
-      `<section id="build">${el('h2', `${capabilitiesPrinciple.title} ${capabilitiesPrinciple.accent}`)}` +
-      el('p', buildLead) +
-      list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`)) +
+      `<section id="expertise">${el('p', expertise.label)}${el('h2', `${expertise.title} ${expertise.accent}`)}` +
+      el('p', expertise.lead) +
+      list(capabilities.map((c) => `<strong>${esc(c.title)}: ${esc(c.headline)}</strong> ${esc(c.benefit)} (${esc(c.tags.join(', '))})`)) +
       '</section>' +
-      `<section id="why">${el('p', 'Why Axihex')}${el('h2', manifesto.lines.join(' '))}${el('p', manifesto.note)}<p>${link('/studio', 'Identity, purpose & vision')}</p></section>` +
-      `<section id="projects">${el('h2', 'Selected work')}${work}` +
+      `<section id="projects">${el('p', 'Selected work')}${el('h2', 'Ideas made real.')}` +
+      el('p', 'Different challenges. Different products. The same commitment to building things right.') +
+      work +
       `<p>${esc(studio.founderNote)} ${link('/background', studio.founderLink)}</p></section>` +
-      `<section id="inside">${el('h2', 'Inside the studio: one studio, three ways in.')}` +
-      list(offerings.map((o) => `<strong>${esc(o.title)}</strong>: ${esc(o.text)}`)) +
-      `<p>${link('/studio', 'Learn how we work')}</p></section>` +
-      `<section id="blog">${el('h2', 'Blog: latest notes')}` +
-      list(posts.slice(0, 3).map((post) => `${link(`/blog/${post.slug}`, post.title)} ${esc(post.summary)}`)) +
-      `<p>${link('/blog', 'All posts')}</p></section>` +
-      `<section id="process">${el('h2', 'Working with us: from your idea to launch.')}` +
-      list(workSteps.map((s) => `<strong>${esc(s.title)}</strong>: ${esc(s.text)}`)) +
-      `<p>${link('/#contact', 'Start a project')}</p></section>` +
-      `<section id="contact">${el('h2', 'Let’s talk.')}` +
-      el('p', 'Spotted an opportunity, have a project in mind, or want to work together? Reach out by email, on LinkedIn, or with the form.') +
+      `<section id="why">${el('p', manifesto.label)}${el('h2', manifesto.lines.join(' '))}${el('p', manifesto.note)}` +
+      list(manifesto.principles.map(esc)) +
+      '</section>' +
+      `<section id="thinking">${el('p', thinking.home.label)}${el('h2', `${thinking.home.title} ${thinking.home.accent}`)}` +
+      list(thinking.lenses.map((l) => `<strong>${esc(l.ask)} ${esc(l.title)}</strong>: ${esc(l.summary)}`)) +
+      el('p', thinking.home.closing) +
+      `<p>${link('/studio', 'Inside Axihex')}</p></section>` +
+      `<section id="contact">${el('p', 'Let’s build')}${el('h2', 'What are you building next?')}` +
+      el('p', 'An idea, an existing product or something entirely new. Let’s make it real.') +
       el('p', `What happens next: ${contactNext}`) +
       `${contactLinks}</section>`,
   )
