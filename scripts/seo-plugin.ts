@@ -161,7 +161,7 @@ const home: Page = {
   imageAlt: `${profile.brand}, an independent software studio founded by ${profile.name}`,
   // The home page is about the brand; its founder is described alongside it.
   jsonLd: [{ '@type': 'WebPage', url: absoluteUrl('/'), about: { '@id': BRAND_ID } }, brand, person, website],
-  body: homeBody(),
+  body: homeBody(sortedPosts),
 }
 
 const blog: Page = {

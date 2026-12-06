@@ -1,6 +1,6 @@
 // The journey through space, behind the home page: the hero is deep space, and as you scroll the
-// background travels with you. Behind the five pillars a violet nebula comes in; at "Our
-// expertise" a planet rises at the bottom of the screen (you pass close to it); the stars are there
+// background travels with you. Behind the five pillars a violet nebula comes in; at "What we
+// build" a planet rises at the bottom of the screen (you pass close to it); the stars are there
 // from the hero's end on (its sculpture flies apart into them, AxihexCanvas.tsx), and behind the
 // work their two fields drift past at different speeds; at Contact it's calm again, with the
 // engine's glow at the end. Every part is driven by the browser from the scroll position itself (CSS
@@ -17,7 +17,7 @@ import { useEffect, useRef } from 'react'
 const parts = [
   { className: 'space__stars space__stars--far', section: '' },
   { className: 'space__stars space__stars--near', section: '' },
-  { className: 'space__planet', section: 'expertise' },
+  { className: 'space__planet', section: 'build' },
   { className: 'space__core', section: 'contact' },
 ]
 

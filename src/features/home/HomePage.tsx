@@ -4,13 +4,15 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 're
 import { useLocation, useNavigate, useNavigationType } from 'react-router'
 import HomeHero from './HomeHero.tsx'
 import SpaceJourney from './SpaceJourney.tsx'
+import StudioTeaser from './StudioTeaser.tsx'
 import ProofStrip from './ProofStrip.tsx'
 import Manifesto from './Manifesto.tsx'
 import NowBuilding from './NowBuilding.tsx'
-import HowWeThink from './HowWeThink.tsx'
+import WorkingWithUs from './WorkingWithUs.tsx'
 import Products from '../products/Products.tsx'
 import BuildSection from '../studio/BuildSection.tsx'
 import Projects from '../projects/Projects.tsx'
+import Updates from '../updates/Updates.tsx'
 import Contact from '../contact/Contact.tsx'
 import { BACK_AT_TOP_EVENT, clearHash } from '../../utils/goToTop.ts'
 import { forgetProjectLeft, projectJustLeft, scrollToProjectCard } from '../projects/projectReturn.ts'
@@ -34,13 +36,6 @@ const MOVED_SECTIONS: Record<string, string> = {
   '#experience': '/background#experience',
   '#skills': '/background#skills',
   '#education': '/background#education',
-  // The home page's new shape (Hero, Expertise, Work, the Axihex difference, the way we think,
-  // Contact): "What we build" became Our expertise, "Working with us" became The way we think, and
-  // the studio teaser and the blog's latest posts live on their own pages.
-  '#build': '/#expertise',
-  '#process': '/#thinking',
-  '#inside': '/studio',
-  '#blog': '/blog',
 }
 
 function HomePage() {
@@ -118,29 +113,30 @@ function HomePage() {
 
   return (
     <>
-      {/* Hero (the Axihex Canvas), whose structure separates to reveal the rest → proof → our
-          products → our expertise → now building → selected work → the Axihex difference → the way
-          we think → contact. Three messages carry it: what we believe (the hero), what we do (our
-          expertise), why we're different (the Axihex difference); everything else supports them.
-          The founder, the studio's story and the full process live on the Studio and founder pages;
-          the writing on the blog (Insights in the menu). */}
+      {/* Hero (the Axihex Canvas), whose structure separates to reveal the rest → proof → our products → what we build → why Axihex → now building → work → inside the studio → blog → working with us → contact. Each
+          pillar leads to its place below (or to the Studio page / blog). The founder's background has
+          its own page (/background), linked under the work; the full identity has its own page too
+          (/studio, "Studio" in the navbar). */}
       {/* The background travels with the scroll: nebula, planet, stars, then calm (SpaceJourney.tsx). */}
       <SpaceJourney />
       <HomeHero />
-      {/* Where the work has shipped, and where the studio is: on the first scroll. */}
+      {/* Three true facts, on the first scroll. */}
       <ProofStrip />
       {/* Axihex's own products, the main highlight once there are some. Not shown at all until
           there's a published product (src/data/products.ts). */}
       <Products />
-      {/* What we do and how it helps, in one section: the five capabilities beside the app's layers. */}
       <BuildSection />
-      {/* Axihex Originals still being built (none: not there), then the work. */}
+      {/* Why Axihex: the difference, in one statement ("we build our own products")… */}
+      <Manifesto />
+      {/* …and right after it, the proof: Axihex Originals still being built (none: not there). */}
       <NowBuilding />
       <Projects />
-      {/* Why Axihex: owners, not contractors. */}
-      <Manifesto />
-      {/* When? What? How? The philosophy and the way we work, leading to the Studio page. */}
-      <HowWeThink />
+      {/* What the Studio page holds, and the way there. */}
+      <StudioTeaser />
+      {/* The blog after the studio, whose "Studio notes" card leads into it. */}
+      <Updates />
+      {/* What a client project looks like, ending in "Start a project", right before Contact. */}
+      <WorkingWithUs />
       <Contact />
       {/* The tiny robot peeks out at a few sections to say what they are (see AvatarGuide.tsx). The
           founder's avatar appears on the founder's page only. */}

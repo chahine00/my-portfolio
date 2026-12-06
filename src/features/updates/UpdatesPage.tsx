@@ -149,7 +149,7 @@ function UpdatesPage() {
           the title on the left. The space on the right keeps the banner at its usual size. */}
       <header className="blog-hero">
         <div className="blog-hero__text">
-          <p className="eyebrow">Insights</p>
+          <p className="eyebrow">Blog</p>
           <h1>
             Notes, ideas <span className="blog-hero__amp">&</span> <span className="blog-hero__accent">
               <GradientText text="milestones" />

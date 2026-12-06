@@ -1,7 +1,6 @@
-// The five core engineering capabilities (Web, Mobile, Backend, AI, Cloud): what Axihex
+// The five core engineering capabilities (Web, Mobile, Backend, AI integration, Cloud): what Axihex
 // is focused on. The products it builds can vary; this focus doesn't. Shown in the home page's
-// "Our expertise" (BuildSection.tsx, as a list beside the app's layers, each row saying what it
-// gives the customer) and on the Studio page (as
+// "What we build" (BuildSection.tsx, as a list beside the app's layers) and on the Studio page (as
 // a row of tiles). Text: "capabilities" in src/data/identity.ts.
 
 import type React from 'react'
@@ -58,7 +57,7 @@ function Capabilities({ hideTitle = false, variant = 'grid', lit, onPick, picked
               <Icon name={capability.icon} size={20} />
             </span>
             <strong>{capability.title}</strong>
-            <span>{variant === 'list' ? capability.headline : capability.text}</span>
+            <span>{capability.text}</span>
             {variant === 'list' && (
               <span className="caps__num" aria-hidden="true">
                 0{i + 1}
