@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import GradientText from './GradientText.tsx'
 
 interface SectionTitleProps {
-  label: string // e.g. 'Projects'
+  label?: string // e.g. 'Projects' (left out when the section shows its own, like What we build's)
   title: string // the start of the title, e.g. "Things I've"
   accent?: string // the end, in the gradient, e.g. 'built'
   action?: ReactNode
@@ -17,7 +17,7 @@ function SectionTitle({ label, title, accent, action }: SectionTitleProps) {
   return (
     <header className="section-title">
       <div>
-        <p className="eyebrow">{label}</p>
+        {label && <p className="eyebrow">{label}</p>}
         <h2>
           {title}
           {accent && (

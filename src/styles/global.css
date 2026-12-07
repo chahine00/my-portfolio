@@ -7844,10 +7844,19 @@ a {
   font-size: 1.05rem;
 }
 
-.caps__item > span:last-child {
+.caps__item .caps__text {
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.45;
+}
+
+/* How it helps: the customer's side of each capability, above the engineering line. */
+.caps__benefit {
+  color: var(--text);
+  font-style: normal;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 /* Items that rise in as they scroll into view (useReveal adds .is-visible and --reveal-delay). */
@@ -8192,7 +8201,37 @@ a {
 }
 
 .offerings {
-  margin-top: 32px;
+  margin-top: 0;
+}
+
+.offerings-section {
+  padding-top: 8px;
+}
+
+/* How we think, inside the opening, right under its paragraph: one piece under the title. */
+.identity {
+  padding-bottom: 16px;
+}
+
+.approach {
+  margin-top: clamp(28px, 4vw, 40px);
+  scroll-margin-top: calc(var(--navbar-height, 64px) + 16px);
+}
+
+/* At the foot of each lens card: its part of "The right idea. The right time. Built right.",
+   pushed to the bottom so the three line up. */
+.lens__motto {
+  margin: auto 0 0;
+  padding-top: 18px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
 }
 
 /* The two questions, under the steps. */
@@ -8318,15 +8357,28 @@ a {
   background: var(--card);
 }
 
-.lens strong {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
+/* The lens's name, small, above its big word (When, What, How). */
+.lens__tag {
+  color: var(--muted);
+  font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+.lens strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Its one question, under the word, before the points. */
 .lens__line {
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.5;
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .lens ul {
@@ -8787,7 +8839,7 @@ a {
   }
 
   .caps__icon {
-    grid-row: span 2;
+    grid-row: span 3;
     width: 34px;
     height: 34px;
     margin: 0;
@@ -9313,8 +9365,9 @@ a {
 }
 
 .layer-switch {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* Each button as wide as its word plus room on both sides (Infrastructure is the longest), the
+     spare width shared out evenly. */
+  display: flex;
   gap: 3px;
   min-width: 0;
   margin: 0;
@@ -9334,7 +9387,7 @@ a {
 
 .layer-switch label {
   position: relative;
-  min-width: 0;
+  flex: 1 1 auto;
   cursor: pointer;
 }
 
@@ -9342,9 +9395,13 @@ a {
   display: grid;
   place-items: center;
   min-height: 38px;
+  padding: 0 12px;
   border-radius: 5px;
+  white-space: nowrap;
   color: var(--switch-text);
-  font-size: clamp(0.75rem, 1.05vw, 0.89rem);
+  /* Sized by the figure's width (it's the container), so the three words and their padding always
+     fit: "Infrastructure" never touches its button's edges. */
+  font-size: clamp(0.7rem, calc((100cqi - 110px) / 17), 0.92rem);
   font-weight: 600;
   transition: background-color 0.2s, color 0.2s;
 }
@@ -9379,14 +9436,6 @@ a {
 .layer-switch input:focus-visible + span {
   outline: 2px solid var(--fig-text);
   outline-offset: 1px;
-}
-
-.layer-caption {
-  min-height: 2.9em;
-  margin: 0.8rem 0 0;
-  color: var(--fig-caption);
-  font-size: 0.87rem;
-  line-height: 1.45;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -11322,9 +11371,52 @@ a {
 }
 
 /* ================================================================================================
-   What we build (BuildSection.tsx): the anatomy of an app beside the capabilities, as a list. The
-   two select each other: the rows in the chosen layer are lit.
+   What we build (BuildSection.tsx): the saucer beside a schematic of its three layers. A spine
+   runs down the left through a hexagon node per layer; under each, its capabilities as plain rows
+   (icon, name, the headline, what we build). All of it always readable; the layer in focus (scroll,
+   pointer, click or a plate) gets a soft panel and a lit node. On wide screens the saucer stays in
+   view beside the list.
    ================================================================================================ */
+/* The small title's pill (BuildSection.tsx): after the title and its sentence have scrolled up
+   under the navbar, "What we do · How we help" fades in just under it and stays while the section
+   is read. The pin takes no room (height 0) and sticks; the pill hangs from it. It's the section's
+   own child, so it leaves with the section. */
+.build__sentinel {
+  display: block;
+  height: 1px;
+  margin-top: -1px;
+}
+
+.build__pin {
+  position: sticky;
+  top: calc(var(--navbar-height, 64px) + 8px);
+  z-index: 6;
+  height: 0;
+  pointer-events: none;
+}
+
+.build__label {
+  position: absolute;
+  top: 0;
+  left: -12px;
+  width: max-content;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 45%);
+  opacity: 0;
+  translate: 0 -6px;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+
+.build__label--on {
+  opacity: 1;
+  translate: none;
+}
+
 /* The one sentence under the title. */
 .build__lead {
   max-width: 46rem;
@@ -11336,132 +11428,227 @@ a {
 
 .build__layout {
   display: grid;
+  /* Half and half: the saucer gets room to be big. */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 44px);
-  align-items: center;
+  gap: clamp(20px, 3.5vw, 48px);
+  align-items: start;
 }
 
-.caps--list .caps__list {
-  grid-template-columns: 1fr;
-  gap: 10px;
+.build__drawing {
+  min-width: 0;
+}
+
+/* Wide screens: the saucer stays beside the list while it's read, and it's drawn bigger (taller
+   drawing, so it fills its column's width). */
+@media (min-width: 861px) {
+  .build__drawing {
+    position: sticky;
+    /* Under the navbar and the stuck small title. */
+    top: calc(var(--navbar-height, 64px) + 56px);
+  }
+
+  .build__drawing .layer-drawing svg {
+    height: clamp(16rem, 25vw, 23rem);
+  }
+}
+
+/* The schematic. --node: the hexagon's size; the spine runs through the nodes' centers. */
+.mission {
+  --node: 34px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+}
+
+.mission::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--node) / 2 + 14px);
+  bottom: 28px;
+  left: calc(14px + var(--node) / 2 - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent) 55%, transparent),
+    color-mix(in srgb, var(--accent-2, var(--accent)) 35%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* A layer: its node and heading, then its capabilities. */
+.mission__group {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.35s,
+    background-color 0.35s,
+    box-shadow 0.35s;
+}
+
+.mission__group[data-active] {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+  box-shadow: 0 18px 50px -32px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* The heading: the node, the layer's name, and what it is. */
+.mission__head {
+  display: grid;
+  grid-template-columns: var(--node) minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  width: 100%;
+  margin: 0;
   padding: 0;
   border: 0;
-}
-
-/* A row: the icon, then the name over its line, and the number on the right. */
-.caps--list .caps__item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: 14px;
-  row-gap: 2px;
-  align-items: center;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  transition:
-    opacity 0.55s ease var(--reveal-delay, 0s),
-    translate 0.55s ease var(--reveal-delay, 0s),
-    border-color 0.3s,
-    background 0.3s;
 }
 
-.caps--list .caps__icon {
+.mission__head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.mission__node {
+  display: grid;
   grid-row: 1 / 3;
-  margin: 0;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  background: color-mix(in srgb, var(--accent) 18%, var(--card));
+  color: var(--accent);
+  font: 700 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  transition: background-color 0.35s, color 0.35s, scale 0.35s;
 }
 
-.caps--list .caps__item > span:nth-child(3) {
-  grid-column: 2;
+.mission__group[data-active] .mission__node {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2, var(--accent)));
+  color: #fff;
+  scale: 1.08;
+}
+
+.mission__name {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  line-height: 1.2;
+}
+
+.mission__role {
+  color: var(--muted);
+  font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The capabilities of the layer: plain rows, indented past the spine, a hairline between. */
+.mission__caps {
+  display: grid;
+  margin: 6px 0 0;
+  padding: 0 0 0 calc(var(--node) + 14px);
+  list-style: none;
+}
+
+/* One capability: the icon, then its name, how it helps you (the headline) and what we build. */
+.mission__cap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 1px;
+  align-items: start;
+  padding: 12px 0;
+}
+
+.mission__cap + .mission__cap {
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.mission__icon {
+  display: grid;
+  grid-row: 1 / 4;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.mission__title {
+  color: var(--accent);
+  font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mission__benefit {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  line-height: 1.3;
+}
+
+.mission__text {
   color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.45;
 }
 
-.caps--list .caps__num {
-  grid-column: 3;
-  grid-row: 1 / 3;
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
-  font: 600 0.8rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+/* The saucer's caption: a console readout, "LAYER 01 / 03 · INTERFACE ONLINE", with a live dot. */
+/* Always one line, even "LAYER 03 / 03 · INFRASTRUCTURE ONLINE" in a narrow drawing: the type
+   shrinks with the drawing's width (the figure is the container). */
+.layer-figure {
+  container-type: inline-size;
 }
 
-.caps--list .caps__item[data-lit] .caps__num {
-  color: var(--accent);
+.layer-caption {
+  min-height: 0;
+  margin: 0.8rem 0 0;
+  color: var(--fig-caption);
+  font: 600 clamp(0.55rem, calc(100cqi / 27), 0.7rem) ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .caps--list .caps__item:hover .caps__num {
-    color: var(--accent);
+.layer-caption strong {
+  color: var(--fig-text);
+}
+
+.layer-caption__dot {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: 0.05em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: readout-pulse 2s ease-in-out infinite;
+}
+
+@keyframes readout-pulse {
+  50% {
+    opacity: 0.4;
   }
 }
 
-.caps--list .caps__item[data-lit] {
-  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
-  background: color-mix(in srgb, var(--accent) 7%, var(--card));
-}
-
-.caps--list .caps__item:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* One layer, one block: the lit capabilities of the same layer (Web + Mobile, Backend + AI
-   integration) join into a single block, with a faint line between them and one accent bar down
-   the left, so they read as one layer, not as two separate buttons. */
-.caps--list .caps__item {
-  position: relative;
-  overflow: hidden;
-  transition:
-    opacity 0.55s ease var(--reveal-delay, 0s),
-    translate 0.55s ease var(--reveal-delay, 0s),
-    scale 0.15s ease,
-    margin 0.3s ease,
-    border-radius 0.3s ease,
-    border-color 0.3s,
-    background 0.3s,
-    box-shadow 0.3s;
-}
-
-.caps--list .caps__item[data-lit] {
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
-.caps--list .caps__item[data-lit]:has(+ .caps__item[data-lit]) {
-  border-bottom-color: transparent;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.caps--list .caps__item[data-lit] + .caps__item[data-lit] {
-  margin-top: -11px;
-  border-top-color: color-mix(in srgb, var(--accent) 22%, var(--border));
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-/* A row the visitor picked is the one selected; its layer partner stays joined to it but quiet (a
-   faint tint, no accent bar, no lit number) and changes instantly, so it never flashes as if it
-   had been pressed too. */
-.caps--list .caps__list:has([data-picked]) .caps__item[data-lit]:not([data-picked]) {
-  background: color-mix(in srgb, var(--accent) 3%, var(--card));
-  box-shadow: none;
-  transition:
-    opacity 0.55s ease var(--reveal-delay, 0s),
-    translate 0.55s ease var(--reveal-delay, 0s);
-}
-
-.caps--list .caps__list:has([data-picked]) .caps__item[data-lit]:not([data-picked]) .caps__num {
-  color: color-mix(in srgb, var(--muted) 70%, transparent);
-}
-
 /* Clickable, and it feels it: a small press under the finger or mouse. */
-.caps--list .caps__item,
 .layer-switch label {
   -webkit-tap-highlight-color: transparent;
-}
-
-.caps--list .caps__item:active {
-  scale: 0.98;
 }
 
 .layer-switch label span {
@@ -11475,9 +11662,27 @@ a {
 }
 
 /* The "you can click these" hint (BuildSection.tsx, build--hint): as the section comes into view
-   while scrolling down, a light sweeps once across each row, one after another, then across each
-   layer button. */
-.build--hint .caps--list .caps__item::after,
+   while scrolling down, a light sweeps once across each layer group, one after another, then
+   across each layer button. */
+.build--hint .mission__group::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 25%,
+    color-mix(in srgb, var(--accent) 14%, transparent) 50%,
+    transparent 75%
+  );
+  translate: -100% 0;
+  pointer-events: none;
+  animation: tap-sheen 1s ease-out both;
+  animation-delay: var(--sheen-delay, 1s);
+}
+
+.build--hint .mission__group:nth-child(2)::after { --sheen-delay: 1.15s; }
+.build--hint .mission__group:nth-child(3)::after { --sheen-delay: 1.3s; }
+
 .build--hint .layer-switch label span::after {
   content: '';
   position: absolute;
@@ -11494,13 +11699,9 @@ a {
   animation-delay: var(--sheen-delay, 1s);
 }
 
-.build--hint .caps--list .caps__item:nth-child(2)::after { --sheen-delay: 1.12s; }
-.build--hint .caps--list .caps__item:nth-child(3)::after { --sheen-delay: 1.24s; }
-.build--hint .caps--list .caps__item:nth-child(4)::after { --sheen-delay: 1.36s; }
-.build--hint .caps--list .caps__item:nth-child(5)::after { --sheen-delay: 1.48s; }
-.build--hint .layer-switch label:nth-of-type(1) span::after { --sheen-delay: 1.7s; }
-.build--hint .layer-switch label:nth-of-type(2) span::after { --sheen-delay: 1.82s; }
-.build--hint .layer-switch label:nth-of-type(3) span::after { --sheen-delay: 1.94s; }
+.build--hint .layer-switch label:nth-of-type(1) span::after { --sheen-delay: 1.5s; }
+.build--hint .layer-switch label:nth-of-type(2) span::after { --sheen-delay: 1.62s; }
+.build--hint .layer-switch label:nth-of-type(3) span::after { --sheen-delay: 1.74s; }
 
 @keyframes tap-sheen {
   to {
@@ -11508,100 +11709,123 @@ a {
   }
 }
 
+/* Narrower screens: the saucer on top, and under it one box that stays put; the switch (or a plate)
+   swaps the layer shown inside it, fading in. The box fits the layer shown (no empty space under
+   Infrastructure's single line). */
+@media (max-width: 860px) {
+  .build__layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .mission {
+    gap: 0;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--accent) 6%, var(--card));
+    box-shadow: 0 18px 50px -32px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  .mission::before {
+    display: none;
+  }
+
+  .mission__group,
+  .mission__group[data-active] {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .mission__group:not([data-active]) {
+    display: none;
+  }
+
+  .mission__group[data-active] {
+    animation: mission-swap 0.35s ease-out both;
+  }
+
+  .mission__head {
+    cursor: default;
+  }
+}
+
+/* Phones: a smaller node and icon, tighter panels, so the lines keep their width. */
+@media (max-width: 520px) {
+  .mission {
+    --node: 30px;
+  }
+
+  .mission__group {
+    padding: 12px 12px 8px 10px;
+  }
+
+  .mission::before {
+    left: calc(10px + var(--node) / 2 - 1px);
+  }
+
+  .mission__head {
+    column-gap: 12px;
+  }
+
+  .mission__caps {
+    padding-left: calc(var(--node) + 12px);
+  }
+
+  .mission__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .mission__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .mission__benefit {
+    font-size: 1rem;
+  }
+
+  .mission__text {
+    font-size: 0.85rem;
+  }
+}
+
+@keyframes mission-swap {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .build--hint .caps--list .caps__item::after,
+  .mission__group[data-active] {
+    animation: none;
+  }
+
+  .build--hint .mission__group::after,
   .build--hint .layer-switch label span::after {
     display: none;
   }
 
-  .caps--list .caps__item:active,
-  .layer-switch label:active span {
+  .layer-caption__dot {
+    animation: none;
+  }
+
+  .mission__group[data-active] .mission__node {
     scale: none;
   }
-}
 
-@media (max-width: 860px) {
-  .build__layout {
-    grid-template-columns: 1fr;
+  .layer-switch label:active span {
+    scale: none;
   }
 }
 
 /* The founder line, under Selected work. */
 .work-founder {
   justify-content: center;
-}
-
-
-/* What we build on phones: the capabilities as compact tiles (icon and name, two per row, the last
-   one full width) right under the drawing, so the drawing and all five fit on one screen and a tap
-   shows its layer spinning just above. The drawing's own caption says what the layer is. */
-.build__drawing {
-  min-width: 0;
-  scroll-margin-top: calc(var(--navbar-height, 64px) + 12px);
-}
-
-@media (max-width: 720px) {
-  .build__layout {
-    gap: 12px;
-  }
-
-  .caps--list .caps__list {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .caps--list .caps__item {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto;
-    column-gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-  }
-
-  .caps--list .caps__item:last-child {
-    grid-column: 1 / -1;
-  }
-
-  /* Phones: the two capabilities of a layer share a row, so they join side by side instead. */
-  .caps--list .caps__item[data-lit] {
-    box-shadow: none;
-  }
-
-  .caps--list .caps__item[data-lit]:has(+ .caps__item[data-lit]) {
-    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
-    border-right-color: transparent;
-    border-radius: 12px 0 0 12px;
-  }
-
-  .caps--list .caps__item[data-lit] + .caps__item[data-lit] {
-    margin-top: 0;
-    margin-left: -9px;
-    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
-    border-left-color: color-mix(in srgb, var(--accent) 22%, var(--border));
-    border-radius: 0 12px 12px 0;
-  }
-
-  .caps--list .caps__icon {
-    grid-row: auto;
-    width: 30px;
-    height: 30px;
-  }
-
-  .caps--list .caps__icon svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .caps--list .caps__item strong {
-    font-size: 0.92rem;
-    line-height: 1.2;
-  }
-
-  .caps--list .caps__item > span:nth-child(3),
-  .caps--list .caps__num {
-    display: none;
-  }
 }
 
 /* The pillar's info block (PillarHive.tsx), more compact, so the honeycomb stays the thing to use:
@@ -12006,8 +12230,13 @@ a {
     display: none;
   }
 
+  /* The icon on the line; the name, the word and its question beside it. */
+  .studio-page .lens > :not(.trait__icon, ul) {
+    grid-column: 2;
+  }
+
   .studio-page .lens .trait__icon {
-    grid-row: span 2;
+    grid-row: span 3;
     width: 40px;
     height: 40px;
     margin: 0;
@@ -12483,40 +12712,11 @@ a {
 }
 
 /* ================================================================================================
-   The anatomy of an app on phones (HeroMark.tsx, in What we build). Under it, the capability tiles
-   already pick the layers (a tile spins its layer), so the layer switch would be a second row of
-   buttons for the same thing: on phones it steps aside (still there for screen readers and the
-   keyboard), and the caption starts with the layer's name instead. With that room, the saucer is
-   bigger, and it floats in space as on wide screens: the grid fades out toward the box's edges
+   The anatomy of an app on phones (HeroMark.tsx, in What we build). The layer switch under it
+   stays: it's the tabs for the layer card below. The saucer floats in space as on wide screens: the grid fades out toward the box's edges
    (no hard rectangle) and a soft glow sits behind the saucer.
    ================================================================================================ */
-.layer-caption__name {
-  display: none;
-}
-
 @media (max-width: 720px) {
-  .layer-switch {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .layer-caption__name {
-    display: inline;
-    margin-right: 0.4em;
-    color: var(--fig-dot);
-    font-weight: 700;
-  }
-
-  .layer-caption__name::after {
-    content: ' ·';
-    color: var(--fig-caption);
-    font-weight: 400;
-  }
-
   .layer-drawing {
     margin-block: 0.2rem 0.4rem;
     background: none;
@@ -13276,8 +13476,8 @@ html {
   animation-delay: 0.9s;
 }
 
-/* The line under the headline: what Axihex does, one half per line (our apps, then yours), with a
-   short gradient bar on its left, and "believe in" lit in both halves so they mirror each other. */
+/* The line under the headline: what Axihex does, with a
+   short gradient bar on its left, and "our own and yours" lit. */
 .canvas-hero__line {
   position: relative;
   margin: clamp(18px, 2.8vh, 28px) 0 0;
@@ -13299,17 +13499,13 @@ html {
   background: linear-gradient(to bottom, var(--accent), var(--accent-2));
 }
 
-.canvas-hero__half {
-  display: block;
-}
-
 .canvas-hero__believe {
   color: var(--text);
   font-style: normal;
   font-weight: 600;
 }
 
-/* Narrow phones: the halves may wrap; they still start on their own lines. */
+/* Narrow phones: a slimmer indent. */
 @media (max-width: 380px) {
   .canvas-hero__line {
     padding-left: 14px;
@@ -13712,7 +13908,7 @@ html {
 }
 
 /* ================================================================================================
-   The manifesto (Manifesto.tsx): why Axihex, in very large type over the stars. Each word lights up
+   The manifesto (Manifesto.tsx): the Axihex difference, in very large type over the stars. Each word lights up
    in turn as the section scrolls through the screen (a view timeline on the section). Without
    that, or with animations off, the words are simply there.
    ================================================================================================ */
@@ -13725,18 +13921,9 @@ html {
   margin: 14px 0 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(2.2rem, 5.6vw, 4.6rem);
-  line-height: 1.04;
+  font-size: clamp(2.6rem, 7vw, 5.6rem);
+  line-height: 1.02;
   letter-spacing: -0.04em;
-}
-
-.manifesto__line {
-  display: block;
-}
-
-.manifesto__line + .manifesto__line {
-  margin-top: 0.18em;
-  color: var(--muted);
 }
 
 .manifesto__word {
@@ -13756,15 +13943,46 @@ html {
   max-width: 34rem;
   margin: clamp(28px, 4vw, 44px) 0 0;
   padding-left: 18px;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.4vw, 1.1rem);
-  line-height: 1.6;
+  color: var(--text);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.55;
+}
+
+/* The three principles: small pills in a row (wrapping on narrow screens), each with a hexagon
+   bullet, the studio's mark. */
+.manifesto__principles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: clamp(20px, 3vw, 28px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manifesto__principles li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--card));
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.manifesto__principles li::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 11px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
 }
 
 .manifesto__more {
   display: inline-block;
-  margin-top: 18px;
-  margin-left: 18px;
+  margin-top: 22px;
 }
 
 .manifesto__philosophy::before {
@@ -14086,14 +14304,14 @@ html {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-auto-flow: column;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     column-gap: 28px;
     align-items: start;
   }
 
   .studio-page .lens ul {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 5;
     margin: 0;
     padding: 0 0 0 28px;
     border-top: 0;

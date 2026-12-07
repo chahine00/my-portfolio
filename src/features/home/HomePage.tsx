@@ -113,7 +113,7 @@ function HomePage() {
 
   return (
     <>
-      {/* Hero (the Axihex Canvas), whose structure separates to reveal the rest → proof → our products → what we build → why Axihex → now building → work → inside the studio → blog → working with us → contact. Each
+      {/* Hero (the Axihex Canvas), whose structure separates to reveal the rest → proof → our products → what we build → now building → work → the Axihex difference → inside the studio → blog → working with us → contact. Each
           pillar leads to its place below (or to the Studio page / blog). The founder's background has
           its own page (/background), linked under the work; the full identity has its own page too
           (/studio, "Studio" in the navbar). */}
@@ -126,11 +126,11 @@ function HomePage() {
           there's a published product (src/data/products.ts). */}
       <Products />
       <BuildSection />
-      {/* Why Axihex: the difference, in one statement ("we build our own products")… */}
-      <Manifesto />
-      {/* …and right after it, the proof: Axihex Originals still being built (none: not there). */}
+      {/* Axihex Originals still being built (none: not there). */}
       <NowBuilding />
       <Projects />
+      {/* The Axihex difference, in one statement ("Owners, not contractors."), after the work. */}
+      <Manifesto />
       {/* What the Studio page holds, and the way there. */}
       <StudioTeaser />
       {/* The blog after the studio, whose "Studio notes" card leads into it. */}

@@ -6,7 +6,7 @@
 //   the bottom sinks. Not on touch screens, where a tap would move the plates under the finger.
 // - Click a plate (or its button below) to select it: it lifts, spins once around its own axis (top
 //   and sides together, like a real hexagonal plate, overshooting a little and springing back), and
-//   the caption explains that layer.
+//   the caption, a console readout, says which layer is on.
 // - On arrival the hexagons fly in from all over the drawing, scattered and tumbling, and come
 //   together as a flying saucer, widest at the base: Infrastructure is its wide rim (the
 //   foundation), Backend sits on it, Interface is the small dome on top, and the small scattered
@@ -18,16 +18,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
-// "description": the caption under the drawing, in the words of the capabilities each layer lights
-// beside it (BuildSection.tsx, src/data/identity.ts): Interface → Web and Mobile, Backend →
-// Backend and AI integration, Infrastructure → Cloud.
 // "y": where the plate sits in the saucer; "sx"/"sy": its size there (Infrastructure the biggest,
 // then Backend, then Interface: the dome, small and a little taller). "from": where it starts,
 // scattered: an offset, a tilt and a size.
 const layers = [
   {
     name: 'Interface',
-    description: 'The web and mobile screens people see and use, built to feel quick and clear.',
     y: 100,
     sx: 0.46,
     sy: 0.62,
@@ -35,7 +31,6 @@ const layers = [
   },
   {
     name: 'Backend',
-    description: 'What runs behind every tap: APIs, data, business rules and AI features.',
     y: 124,
     sx: 0.72,
     sy: 0.8,
@@ -43,13 +38,19 @@ const layers = [
   },
   {
     name: 'Infrastructure',
-    description: 'The cloud it runs on: hosting, deployment and reliability, so it stays up.',
     y: 146,
     sx: 1,
     sy: 1,
     from: { x: -120, y: 90, turn: 46, scale: 0.8 },
   },
 ]
+
+// The part of the drawing shown: the saucer's 390 × 290 drawing, cropped evenly on every side
+// (same center, so the shadow's breath keeps its origin) so the saucer fills more of its box. The
+// pieces flying in start outside it, which is fine: the drawing doesn't clip.
+const VIEW_W = 312
+const VIEW_H = 232
+const VIEW_BOX = `${(390 - VIEW_W) / 2} ${(290 - VIEW_H) / 2} ${VIEW_W} ${VIEW_H}`
 
 // A plate: a regular hexagon of radius R lying flat, seen at an angle (its depth squashed by SQUASH,
 // so the drawing is 44 units from the center to the front edge), and THICK units thick.
@@ -152,7 +153,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
     const svg = drawing?.querySelector('svg')
     if (!drawing || !svg) return
     const measure = () => {
-      const unit = Math.min(svg.clientWidth / 390, svg.clientHeight / 290)
+      const unit = Math.min(svg.clientWidth / VIEW_W, svg.clientHeight / VIEW_H)
       if (unit > 0) drawing.style.setProperty('--u', unit.toFixed(4))
     }
     measure()
@@ -232,7 +233,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
 
   return (
     <figure className="layer-figure">
-      <figcaption>The anatomy of an app</figcaption>
+      <figcaption>The anatomy of a product</figcaption>
       <div ref={drawingRef} className={assembling ? 'layer-drawing layer-drawing--assemble' : 'layer-drawing'}>
         {/* Pointer shortcut only: the radio buttons below are the accessible way to choose a layer.
             A stack of see-through layers, one drawing: the shadow, the beam, then each plate (bottom
@@ -240,7 +241,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
             breath, the beam's pulse, a plate's float) runs on the layer itself, so the graphics
             card slides a picture it has already drawn instead of the page redrawing the whole
             saucer, glows and all, on every frame. It looks exactly the same. */}
-        <svg className="layer-svg layer-breathe" viewBox="0 0 390 290" focusable="false" aria-hidden="true">
+        <svg className="layer-svg layer-breathe" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
           <defs>
             {/* style, not the stopColor attribute: CSS variables only work in style. Used by the
                 other layers too (ids are shared across the page). */}
@@ -267,7 +268,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
           </g>
         </svg>
         {/* The beam: the layer breathes, the group inside fades it in. */}
-        <svg className="layer-svg layer-beam" viewBox="0 0 390 290" focusable="false" aria-hidden="true">
+        <svg className="layer-svg layer-beam" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
           <g key={assembly} transform="translate(195 30)">
             <g className="saucer-beam-place">
               <path className="saucer-beam" d="M-40 200 L40 200 L100 234 L-100 234 Z" fill="url(#saucer-beam)" />
@@ -294,7 +295,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
               key={layers[i].name}
               className="layer-svg plate-float"
               style={{ '--i': i, '--sy': layers[i].sy } as CSSProperties}
-              viewBox="0 0 390 290"
+              viewBox={VIEW_BOX}
               focusable="false"
               aria-hidden="true"
             >
@@ -362,11 +363,11 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
           </label>
         ))}
       </fieldset>
+      {/* A console readout: which layer is on. What it is and what it gives are told beside the
+          saucer (BuildSection.tsx), so it isn't said twice. */}
       <p className="layer-caption" aria-live="polite">
-        {/* The layer's name, shown on phones only: there the switch above steps aside (the
-            capability tiles under the drawing pick the layers), so the caption says which it is. */}
-        <strong className="layer-caption__name">{layers[selected].name}</strong>
-        {layers[selected].description}
+        <span className="layer-caption__dot" aria-hidden="true" />
+        Layer 0{selected + 1} / 0{layers.length} · <strong>{layers[selected].name}</strong> online
       </p>
     </figure>
   )

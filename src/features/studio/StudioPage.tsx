@@ -1,10 +1,12 @@
 // The Studio page (/studio, "Studio" in the navbar): what Axihex is, told as a story, opportunity
 // first. The home page's and the navbar's "Inside Axihex" lead here.
-//   1. Right idea, right time. Built right.: what Axihex does, and the three things it makes
-//   1b. How Axihex works: the Axihex engine (what goes in, what comes out), which turns into the five
+//   1. The right idea. The right time. Built right.: what Axihex does
+//   2. How we think, in the same opening section under the title: when, what and how (opportunity,
+//      product, engineering), each with its question, points and its part of the title
+//   2b. The three things Axihex makes
+//   2c. How Axihex works: the Axihex engine (what goes in, what comes out), which turns into the five
 //       pillars as you scroll (StudioEngine.tsx); then "Inside Axihex", the five pillars' honeycomb
 //       (About.tsx)
-//   2. How we think: three lenses (opportunity, product, engineering), each with its questions
 //   3. What we build: the five skills, and where the products live (with or without our name)
 //   4. Have an idea? The philosophy, the invitation, and what "independent" means
 // Text: src/data/identity.ts. Writing rule: plain words, no slogans, nothing presented as launched
@@ -54,13 +56,44 @@ function StudioPage() {
         <p className="eyebrow">The studio</p>
         <h1 className="identity__title">
           {/* One sentence per line. */}
-          Right idea, right time.
+          The right idea. The right time.
           <br />
           <GradientText text="Built right." />
         </h1>
         <p className="identity__lead">{studioLead}</p>
 
-        {/* The three things you'll find from Axihex: our own products first. */}
+        {/* 2. How we think, part of the opening (one piece under the title): when, what and how,
+            each with its question, its points, and at its foot its part of the title. Then the
+            note for clients. "approach": where links to how we think land. */}
+        <div id="approach" className="approach">
+        <ul className="lenses">
+          {thinking.lenses.map((lens) => (
+            <li key={lens.title} className="lens">
+              <span className="trait__icon" aria-hidden="true">
+                <Icon name={lens.icon} size={20} />
+              </span>
+              <span className="lens__tag">{lens.title}</span>
+              <strong>{lens.word}</strong>
+              <span className="lens__line">{lens.line}</span>
+              <ul>
+                {lens.questions.map((question) => (
+                  <li key={question}>{question}</li>
+                ))}
+              </ul>
+              {/* Its part of "The right idea. The right time. Built right." */}
+              <p className="lens__motto">{lens.motto}</p>
+            </li>
+          ))}
+        </ul>
+        {/* Clients and founders: we help plan their idea with the same product thinking. */}
+        <p className="thinking-client">
+          <strong>For your idea:</strong> {thinking.clients}
+        </p>
+        </div>
+      </section>
+
+      {/* 2b. The three things you'll find from Axihex: our own products first. */}
+      <section className="section offerings-section" aria-label="What you'll find from Axihex">
         <ul className="trait-grid trait-grid--3 offerings">
           {offerings.map((offering) => (
             <li key={offering.title} className="trait">
@@ -74,37 +107,10 @@ function StudioPage() {
         </ul>
       </section>
 
-      {/* 1b. How Axihex works: in, through the studio, out; it turns into the five pillars, and
+      {/* 2c. How Axihex works: in, through the studio, out; it turns into the five pillars, and
           the honeycomb opens right after ("Inside Axihex"). */}
       <StudioEngine />
       <About />
-
-      {/* 2. How we think: three lenses, side by side. */}
-      <section id="approach" className="section">
-        <SectionTitle label="How we think · Explore" title="When, what," accent="and how." />
-        {/* Our own products (the three lenses, named in the label above), then a client's idea (the note). */}
-        <ul className="lenses">
-          {thinking.lenses.map((lens) => (
-            <li key={lens.title} className="lens">
-              <span className="trait__icon" aria-hidden="true">
-                <Icon name={lens.icon} size={20} />
-              </span>
-              <strong>{lens.title}</strong>
-              <span className="lens__line">{lens.line}</span>
-              <ul>
-                {lens.questions.map((question) => (
-                  <li key={question}>{question}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        <p className="thinking__principle">{thinking.principle}</p>
-        {/* Clients and founders: we help plan their idea with the same product thinking. */}
-        <p className="thinking-client">
-          <strong>For your idea:</strong> {thinking.clients}
-        </p>
-      </section>
 
       {/* 3. What we build: the five skills, then where the products live. */}
       <section id="capabilities" className="section">

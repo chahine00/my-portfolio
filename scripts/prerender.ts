@@ -89,11 +89,11 @@ export function homeBody(posts: Update[]) {
       list([`Shipped to: ${esc(shippedTo.map((place) => place.label).join(', '))}`, ...proof.map((fact) => esc(fact))]) +
       `<section id="build">${el('h2', `${capabilitiesPrinciple.title} ${capabilitiesPrinciple.accent}`)}` +
       el('p', buildLead) +
-      list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`)) +
+      list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.benefit)} ${esc(c.text)}`)) +
       '</section>' +
-      `<section id="why">${el('p', 'Why Axihex')}${el('h2', manifesto.lines.join(' '))}${el('p', manifesto.note)}<p>${link('/studio', 'Identity, purpose & vision')}</p></section>` +
       `<section id="projects">${el('h2', 'Selected work')}${work}` +
       `<p>${esc(studio.founderNote)} ${link('/background', studio.founderLink)}</p></section>` +
+      `<section id="why">${el('p', manifesto.label)}${el('h2', manifesto.statement)}${el('p', manifesto.lead)}${list(manifesto.principles)}<p>${link('/studio', 'Identity, purpose & vision')}</p></section>` +
       `<section id="inside">${el('h2', 'Inside the studio: one studio, three ways in.')}` +
       list(offerings.map((o) => `<strong>${esc(o.title)}</strong>: ${esc(o.text)}`)) +
       `<p>${link('/studio', 'Learn how we work')}</p></section>` +
@@ -150,19 +150,18 @@ export function founderBody() {
 
 export function studioBody() {
   return wrap(
-    `<header>${el('p', 'The studio')}${el('h1', 'Right idea, right time. Built right.')}${el('p', studioLead)}` +
-      list(offerings.map((o) => `<strong>${esc(o.title)}</strong>: ${esc(o.text)}`)) +
+    `<header>${el('p', 'The studio')}${el('h1', 'The right idea. The right time. Built right.')}${el('p', studioLead)}` +
+      (`<div id="approach">` +
+      list(thinking.lenses.map((l) => `<strong>${esc(l.word)}</strong> (${esc(l.title)}): ${esc(l.line)} ${esc(l.questions.join(' '))} ${esc(l.motto)}`)) +
+      el('p', `For your idea: ${thinking.clients}`) +
+      '</div>') +
       '</header>' +
+      list(offerings.map((o) => `<strong>${esc(o.title)}</strong>: ${esc(o.text)}`)) +
       `<section id="pillars">${el('p', studio.eyebrow)}${el('h2', `${studio.pillarsTitle} ${studio.pillarsAccent}`)}` +
       list(pillars.map((p) => `<strong>${esc(p.word)}</strong>: ${esc(p.statement)}`)) +
       '</section>' +
-      `<section id="approach">${el('p', 'How we think · Explore')}${el('h2', 'When, what, and how.')}` +
-      list(thinking.lenses.map((l) => `<strong>${esc(l.title)}</strong>: ${esc(l.line)} ${esc(l.questions.join(' '))}`)) +
-      el('p', thinking.principle) +
-      el('p', `For your idea: ${thinking.clients}`) +
-      '</section>' +
       `<section id="capabilities">${el('h2', 'Focused in engineering. Flexible in what we build.')}` +
-      list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`)) +
+      list(capabilities.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.benefit)} ${esc(c.text)}`)) +
       list(channels.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`)) +
       '</section>' +
       `<section id="studio-contact">${el('p', philosophy)}${el('h2', 'Have an idea? Now’s the time.')}` +

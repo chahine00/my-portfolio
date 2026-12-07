@@ -89,23 +89,17 @@ function HomeHero() {
             <br />
             <GradientText text="It’s built." />
           </h1>
-          {/* What Axihex does: one half per line (our apps, then yours), "believe in" lit in both,
-              so the two sides of the studio mirror each other. */}
+          {/* What Axihex does, with "our own and yours" lit: both sides of the studio. */}
           <p className="canvas-hero__line">
-            {heroLine.split(/ (?=and help)/).map((half, i) => (
-              <span key={half} className="canvas-hero__half">
-                {half.split(/(believe in)/).map((part, j) =>
-                  part === 'believe in' ? (
-                    <em key={j} className="canvas-hero__believe">
-                      {part}
-                    </em>
-                  ) : (
-                    part
-                  ),
-                )}
-                {i === 0 && ' '}
-              </span>
-            ))}
+            {heroLine.split(/(our own and yours)/).map((part, i) =>
+              part === 'our own and yours' ? (
+                <em key={i} className="canvas-hero__believe">
+                  {part}
+                </em>
+              ) : (
+                part
+              ),
+            )}
           </p>
 
           <div className="hero-actions canvas-hero__actions">
