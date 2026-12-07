@@ -11,7 +11,7 @@ export const profile = {
   // The home hero's headline, as search engines and link previews read it (HomeHero.tsx sets it on
   // three lines). The words in "headlineAccent" are shown in the accent gradient.
   headline: 'The future is not found.',
-  headlineAccent: 'It’s built.',
+  headlineAccent: 'It’s created.',
   // The founder line at the bottom of the hero.
   founderTitle: 'Software Engineer',
   location: 'Beirut, Lebanon',
