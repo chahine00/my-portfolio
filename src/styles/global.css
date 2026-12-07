@@ -11562,11 +11562,12 @@ a {
   line-height: 1.2;
 }
 
+/* The layer's role ("What people see"): plain muted text, so small capitals are kept for the
+   capabilities' titles (WEB, MOBILE…) and the benefit lines stay the loudest thing in the card. */
 .mission__role {
   color: var(--muted);
-  font: 600 0.7rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
+  line-height: 1.35;
 }
 
 /* The capabilities of the layer: plain rows, indented past the spine, a hairline between. */
@@ -12896,9 +12897,8 @@ a {
   }
 }
 
-/* --- The footer on phones (Footer.tsx): the five links on one line, spread evenly, with no "|"
-   (one hung at the end of the line when they wrapped), and what it is over where it is, each on its
-   own line. On the very narrowest screens the links wrap, with nothing hanging. */
+/* --- The footer on phones (Footer.tsx): the five links on one line, spread evenly, with no "|",
+   and what it is over where it is, each on its own line. */
 @media (max-width: 480px) {
   .footer__brand p > span {
     display: block;
@@ -12908,9 +12908,37 @@ a {
     display: none;
   }
 
+  /* Always one line: the words get a touch smaller on narrower phones instead of wrapping, with a
+     small dot between links so "Inside Axihex" and "Selected work" never read as one phrase. */
   .footer__nav ul {
+    flex-wrap: nowrap;
     justify-content: space-between;
-    gap: 0 10px;
+    gap: 0;
+  }
+
+  .footer__nav li:not(:last-child)::after {
+    content: '·';
+    content: '·' / '';
+    margin-inline: clamp(3px, 1.1vw, 6px);
+    font-size: clamp(0.56rem, 2.9vw, 0.8rem);
+    font-weight: 700;
+  }
+
+  .footer__nav a {
+    padding: 10px 0;
+    font-size: clamp(0.56rem, 2.9vw, 0.8rem);
+    white-space: nowrap;
+  }
+}
+
+/* Narrow phones: one line would need letters too small to read and links too close to tap, so the
+   links go on two rows at a readable size: three, then two, lined up in columns. */
+@media (max-width: 389px) {
+  .footer__nav ul {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    column-gap: 22px;
   }
 
   .footer__nav li:not(:last-child)::after {
@@ -12918,20 +12946,21 @@ a {
   }
 
   .footer__nav a {
-    padding: 10px 0;
+    padding: 7px 0;
     font-size: 0.8rem;
-    white-space: nowrap;
   }
 }
 
 /* --- Nothing moves out of sight: the honeycomb's light and float (PillarHive.tsx), the saucer's float
-   and lights (HeroMark.tsx) and the hidden back-to-top button's arrow pause, and go on from where
-   they were. The scattered plates waiting to form (.plate-place…) aren't touched. */
+   and lights and its caption's dot (HeroMark.tsx), the hero's "more below" light once it has faded
+   (HomeHero.tsx) and the hidden back-to-top button's arrow pause, and go on from where they were. The scattered plates waiting to form (.plate-place…) aren't touched. */
 .hive[data-away] :is(.hive__cell, .hive__orbit-light),
 .hive[data-away] .hive__cell::before,
 .hive[data-away] .hive__cell::after,
 .layer-drawing[data-away] :is(.plate-float, .plate-light, .layer-shadow, .rim-light, .saucer-beam-place, .saucer-beam, .layer-breathe, .layer-beam),
 .layer-figure:has(> .layer-drawing[data-away]) figcaption::before,
+.layer-figure:has(> .layer-drawing[data-away]) .layer-caption__dot,
+.canvas-hero--past .canvas-hero__scroll::after,
 .back-to-top:not(.back-to-top--visible) svg {
   animation-play-state: paused !important;
 }
@@ -14715,9 +14744,9 @@ html {
    The seconds are set in HomeHero.tsx ("The headline's timeline"). Each status word
    (StatusWord) runs the same steps, counted from its --t0 (when its window opens):
      +0      a small browser window opens where the word will be: "GET /future", "404 Not Found"
-     +0.75s  it shuts like a window being closed: down to a line, then gone (by +1.25s)
-     +1.15s  the word types in, a letter every 55ms; a cursor blinks after it, then goes
-     +1.8s   a small tag with the code stays after the word
+     +0.6s   it shuts like a window being closed: down to a line, then gone (by +1s)
+     +0.9s   the word types in, a letter every 55ms; a cursor blinks after it, then goes
+     +1.5s   a small tag with the code stays after the word
    "not found." writes in first with the words before it (.nf--first); its window then comes over
    it, hides it, and it types back in (404). "created." follows (201, green), once the 404 has
    settled. Everything ends in its resting state; with
@@ -14748,7 +14777,7 @@ html {
   animation:
     nf-write 0.3s ease-out var(--at),
     nf-hold calc(var(--t0) + 0.25s - var(--at) - 0.3s) linear calc(var(--at) + 0.3s),
-    nf-type 0.01s linear calc(var(--t0) + 1.15s + var(--i) * 55ms) forwards;
+    nf-type 0.01s linear calc(var(--t0) + 0.9s + var(--i) * 55ms) forwards;
 }
 
 @keyframes nf-write {
@@ -14786,7 +14815,7 @@ html {
 .nf__ch {
   opacity: 0;
   animation: nf-type 0.01s linear forwards;
-  animation-delay: calc(var(--t0) + 1.15s + var(--i) * 55ms);
+  animation-delay: calc(var(--t0) + 0.9s + var(--i) * 55ms);
 }
 
 @keyframes nf-type {
@@ -14806,7 +14835,7 @@ html {
   border-radius: 0.02em;
   background: var(--accent);
   opacity: 0;
-  animation: nf-cursor 1.1s linear calc(var(--t0) + 1.7s) forwards;
+  animation: nf-cursor 1.1s linear calc(var(--t0) + 1.45s) forwards;
 }
 
 @keyframes nf-cursor {
@@ -14831,7 +14860,9 @@ html {
    the code and its name. */
 .nf__window {
   position: absolute;
-  inset: 0.02em -0.12em -0.04em -0.12em;
+  /* A clear gap from the word before it ("is", "It's"), so the window reads as its own thing,
+     not stuck to that word; the room it gives up goes to its right instead. */
+  inset: 0.02em -0.2em -0.04em 0.1em;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -14841,7 +14872,7 @@ html {
   box-shadow: 0 0.2em 0.6em -0.25em color-mix(in srgb, var(--code) 55%, transparent);
   opacity: 0;
   pointer-events: none;
-  animation: nf-window 1.25s cubic-bezier(0.3, 0.7, 0.3, 1) var(--t0) both;
+  animation: nf-window 1s cubic-bezier(0.3, 0.7, 0.3, 1) var(--t0) both;
 }
 
 @keyframes nf-window {
@@ -14900,7 +14931,7 @@ html {
   overflow: hidden;
   margin-left: 0.08em;
   color: var(--muted);
-  font: 500 max(0.45rem, 0.095em) ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font: 500 max(0.5rem, 0.095em) ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   letter-spacing: 0.04em;
   text-overflow: clip;
 }
@@ -14920,7 +14951,7 @@ html {
 
 .nf__code small {
   color: var(--muted);
-  font-size: 0.42em;
+  font-size: 0.5em;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -14942,7 +14973,7 @@ html {
   line-height: 1;
   vertical-align: middle;
   white-space: nowrap;
-  animation: hcode-in 0.5s ease-out calc(var(--t0) + 1.8s) both;
+  animation: hcode-in 0.5s ease-out calc(var(--t0) + 1.5s) both;
 }
 
 @keyframes hcode-in {
@@ -14956,8 +14987,8 @@ html {
   border-color: color-mix(in srgb, #28c840 55%, transparent);
   color: color-mix(in srgb, #28c840 75%, var(--text));
   animation:
-    hcode-pop 0.55s cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--t0) + 1.8s) both,
-    hcode-glow 1.4s ease-out calc(var(--t0) + 2s);
+    hcode-pop 0.55s cubic-bezier(0.34, 1.6, 0.64, 1) calc(var(--t0) + 1.5s) both,
+    hcode-glow 1.4s ease-out calc(var(--t0) + 1.7s);
 }
 
 .hcode__dot {
@@ -14966,6 +14997,22 @@ html {
   border-radius: 50%;
   background: #28c840;
   box-shadow: 0 0 0.5em #28c840;
+}
+
+/* Light mode: a deeper green, so "201" stays easy to read on white (the bright green is made for
+   the dark page). */
+:root[data-theme='light'] :is(.nf--ok, .hcode--ok) {
+  --code: #15803d;
+}
+
+:root[data-theme='light'] .hcode--ok {
+  border-color: color-mix(in srgb, #15803d 50%, transparent);
+  color: #15803d;
+}
+
+:root[data-theme='light'] .hcode__dot {
+  background: #16a34a;
+  box-shadow: none;
 }
 
 @keyframes hcode-pop {
@@ -15152,5 +15199,147 @@ html {
       opacity: 0;
       translate: 0 18px;
     }
+  }
+}
+
+/* ================================================================================================
+   Phones: no title ends on a lone word. Headings, small labels and card titles share their words
+   evenly between their lines (text-wrap: balance), so a last line never holds just one word
+   ("…AI learning in / schools" becomes two even lines). Browsers without it wrap as before.
+   ================================================================================================ */
+@media (max-width: 720px) {
+  :is(h1, h2, h3, h4, legend, figcaption, .eyebrow),
+  :is(
+      .update-card__title,
+      .notes-list__title,
+      .post__nav-title,
+      .post__subhead,
+      .mission__benefit,
+      .lens__line,
+      .lens__motto,
+      .manifesto__statement
+    ) {
+    text-wrap: balance;
+  }
+
+  /* "Next / previous post" titles: balanced too, so shown whole (no cut after two lines) on phones. */
+  .post__nav-title {
+    display: block;
+    overflow: visible;
+  }
+
+  /* "Owners, / not contractors.": the statement breaks after its first word, the two halves
+     balanced, instead of leaving "contractors." alone. */
+  .manifesto__statement > .manifesto__word:first-child {
+    display: block;
+    width: fit-content;
+  }
+
+  /* …and "not contractors." fits on its line even on the narrowest phones. */
+  .manifesto__statement {
+    font-size: min(clamp(2.6rem, 7vw, 5.6rem), 10vw);
+  }
+
+  /* The hero's small line ("Axihex® — Independent software studio") stays on one line: a little
+     less spacing between its letters. */
+  .canvas-hero__label {
+    letter-spacing: 0.17em;
+    white-space: nowrap;
+  }
+}
+
+/* The narrowest phones: one line would need tiny letters, so it keeps its size and goes on two
+   even lines instead ("Axihex® — Independent / software studio"). */
+@media (max-width: 359px) {
+  .canvas-hero__label {
+    white-space: normal;
+  }
+}
+
+/* Narrow phones: a company's name stays on one line in the work history ("Mobile / Arts" read as
+   two words): its total time goes under the name, beside the logo. */
+@media (max-width: 400px) {
+  .job__head {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 4px;
+  }
+
+  .job__head .job__logo {
+    grid-row: span 2;
+  }
+
+  .job__head h3 {
+    white-space: nowrap;
+  }
+
+  .job__duration {
+    justify-self: start;
+    margin-left: 0;
+  }
+}
+
+/* ================================================================================================
+   The hero on phones (HomeHero.tsx):
+   - Its words come at once, with no fade-in waiting after the page loads: the small label, "The
+     future", the line under the headline and the buttons are there as soon as the page is (the
+     rest of the headline writes itself in, as everywhere). On a phone the wait made the page's main
+     content show about a second later.
+   - The status windows and tags are bigger inside: the headline is smaller on phones, so the same
+     proportions made "404 Not Found" and "201 Created" too small to read.
+   ================================================================================================ */
+@media (max-width: 720px) {
+  .canvas-hero__text > :not(h1),
+  .nf__still {
+    animation: none;
+  }
+
+  .nf__bar {
+    height: 0.26em;
+    gap: 0.06em;
+    padding: 0 0.1em;
+  }
+
+  .nf__bar i {
+    width: 0.07em;
+    height: 0.07em;
+  }
+
+  .nf__url {
+    font-size: 0.5rem;
+  }
+
+  .nf__code {
+    gap: 0.25em;
+    padding-top: 0;
+    font-size: 0.46em;
+    line-height: 1.25;
+  }
+
+  .nf__code small {
+    font-size: 0.56em;
+    letter-spacing: 0.06em;
+  }
+
+  .hcode {
+    font-size: 0.66rem;
+  }
+}
+
+/* The Studio page's opening on phones: the title and its intro are there as soon as the page is,
+   like the home page's hero, instead of rising in once the page's scripts have run (the rest of the
+   page still rises in). On a phone the wait made its main words show about half a second later. */
+@media (max-width: 720px) {
+  .studio-page.page-enter > .identity {
+    animation: none;
+  }
+}
+
+/* "What goes in, what comes out." on phones: one half per line, instead of breaking in the middle
+   of "goes in" when the title is balanced over two lines. */
+@media (max-width: 720px) {
+  .studio-engine .section-title__accent {
+    display: block;
   }
 }

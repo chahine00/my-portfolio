@@ -43,6 +43,10 @@ export interface GuideTip extends GuideSpot {
   // Which avatar picture, when by is 'avatar': waving or standing (also set by AvatarGuide.tsx).
   pose?: 'wave' | 'stand'
   leaveBelow?: number
+  // Where it stands when its spot doesn't fit and it uses the space above the heading instead:
+  // 'right' (the default) or 'left' (as far left as it fits, its bubble on its right). Wider
+  // screens only: phones always use the right.
+  fallbackAlign?: 'left' | 'right'
   // Only once you've scrolled down a little: for a section already on screen when the page opens.
   afterScroll?: boolean
   phone?: GuideSpot
@@ -72,7 +76,7 @@ export const guideTips: GuideTip[] = [
     // Standing beside the contact form, in the empty space on its right.
     section: 'contact',
     text: 'Want to talk? Message me here.',
-    robotText: 'A project, a question or feedback? Send it here.',
+    robotText: 'Pick a topic first: your message arrives already labeled.',
     anchor: '.contact-form',
     edge: 'beside',
     bubble: 'above',
@@ -101,7 +105,17 @@ const TITLE = '.section-title > div'
 
 export const founderGuideTips: GuideTip[] = [
   // Right under the hero, so on screen as the page opens: it waits until you scroll.
-  founderTip('mindset', 'Axihex grew out of this.', '.mindset__title', { afterScroll: true }),
+  // Mindset: always on the section's left. On wide screens in the page's empty margin, level with
+  // its title, its bubble above it; where that margin is too narrow, above the section's start on
+  // the left, its bubble on its right. Phones keep the usual founder spot (beside the title, on its
+  // right), exactly as before.
+  founderTip('mindset', 'Axihex grew out of this.', '.mindset__title', {
+    afterScroll: true,
+    edge: 'beside-left',
+    bubble: 'above',
+    gap: 28,
+    fallbackAlign: 'left',
+  }),
   founderTip('experience', 'Employee, freelancer, founder: each role shaped what Axihex is today.', TITLE),
   // No tip for "Experience in practice" (selected-work) or Education: they speak for themselves.
   founderTip('skills', 'My weapons behind the screen.', TITLE),

@@ -14,19 +14,20 @@ import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
 // The headline's timeline, in seconds from when it starts (global.css, "Status codes"):
 //   0     "The future" is there from the start (it comes in with the rest of the hero, and stays)
-//   2     "is not found." writes in, word by word (a word every 0.3s)
-//   3.6   a window, "GET /future · 404 Not Found", comes over "not found.", shuts, and "not found."
-//         types back in (4.75 → 5.3), then its 404 tag (5.4)
-//   5.5   "It's" writes in
-//   5.9   a window, "POST /future · 201 Created", sits where "created." goes, shuts, and "created."
-//         types in (7.05 → 7.5), then its green 201 tag (7.7). All settled by about 8s.
-// The rest after "The future" plays again each time you come back to the top, and on its own every
-// while you stay there.
-const WORD = 0.3 // between two words writing in
+//   1.2   "is not found." writes in, word by word (a word every 0.22s), whole by about 2.1
+//   2.8   (after a moment to read it) a window, "GET /future · 404 Not Found", comes over "not
+//         found.", shuts, and "not found." types back in (3.7 → 4.25), then its 404 tag (4.3)
+//   4     "It's" writes in
+//   4.3   a window, "POST /future · 201 Created", sits where "created." goes, shuts, and "created."
+//         types in (5.2 → 5.6), then its green 201 tag (5.8). The whole line reads by about 5.6s.
+// The rest after "The future" plays again each time you come back to the top, and once on its own
+// if you stay there a while (only once: moving text that keeps coming back is hard to read, and
+// gets in the way of those who want it to stay still).
+const WORD = 0.22 // between two words writing in
 const LETTER = 0.035 // between two letters of a word writing in
-const T = { is: 2, nfWindow: 3.6, its: 5.5, createdWindow: 5.9 }
-// How long after a play it plays again by itself (if the page is still at the top).
-const REPLAY_MS = 16000
+const T = { is: 1.2, nfWindow: 2.8, its: 4, createdWindow: 4.3 }
+// How long after arriving it plays again by itself, once (if the page is still at the top).
+const REPLAY_MS = 20000
 
 // Letters that write in, word by word from "at" (seconds): each a quick rise out of a blur.
 // With "gradient", they carry the accent → cyan gradient (GradientText's --p) from "from" to "to".
@@ -149,7 +150,7 @@ function HomeHero() {
   // Brought back to the top: a new key builds the structure again, out of nothing.
   const [run, setRun] = useState(0)
   // The headline's own replays (a new key plays its writing and windows again): with the structure
-  // above, when you scroll back up to the very top, and by itself every REPLAY_MS while you stay there.
+  // above, when you scroll back up to the very top, and by itself once, REPLAY_MS after arriving.
   const [titleRun, setTitleRun] = useState(0)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -161,7 +162,7 @@ function HomeHero() {
     }
     id = window.setTimeout(tick, REPLAY_MS)
     return () => window.clearTimeout(id)
-  }, [titleRun])
+  }, [])
   useEffect(() => {
     const replay = () => {
       setRun((n) => n + 1)
@@ -200,6 +201,8 @@ function HomeHero() {
         // The star layers exist only from the hero's last stretch on (global.css): big layers a
         // phone would otherwise keep drawn under the hero's animation.
         space?.classList.toggle('space--sky', p > 0.75)
+        // The "more below" line has faded out by then (global.css): its running light rests.
+        hero.classList.toggle('canvas-hero--past', p > 0.25)
       }
     }
     // On scroll: right away, not on the next frame. The browser sends scroll events once a frame,

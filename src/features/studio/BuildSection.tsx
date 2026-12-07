@@ -57,7 +57,14 @@ function BuildSection() {
       const layout = layoutRef.current
       if (!sentinel || !layout) return
       const navbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navbar-height')) || 64
-      const on = sentinel.getBoundingClientRect().top < navbar && layout.getBoundingClientRect().bottom > navbar + 60
+      const box = layout.getBoundingClientRect()
+      // Phones and tablets: the saucer's box comes right after the sentence, so the pill would sit on
+      // its caption and then on the layer switch people tap; it waits until that whole box has gone
+      // up, and shows over the layer's card below it.
+      const narrow = window.matchMedia('(max-width: 860px)').matches
+      const drawing = layout.firstElementChild as HTMLElement | null
+      const from = narrow && drawing ? drawing.getBoundingClientRect().bottom - 48 : sentinel.getBoundingClientRect().top
+      const on = from < navbar && box.bottom > navbar + 60
       setStuck((current) => (current === on ? current : on))
     }
     const onScroll = () => {

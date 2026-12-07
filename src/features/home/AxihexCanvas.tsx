@@ -569,11 +569,35 @@ function AxihexCanvas({ progress }: Props) {
       })
     }
 
+    // The lines of form k: worked out when first needed. Only the first two forms are needed while
+    // the page opens; the others are worked out in the browser's quiet moments after (linesLater),
+    // so the opening isn't slowed by lines for shapes that only come seconds later. Same lines,
+    // same look: if one is needed before its quiet moment came, it's worked out right then.
+    function linesOf(k: number) {
+      return (lines[k] ??= neighbors(forms[k], n))
+    }
+
+    function linesLater() {
+      const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200))
+      const next = () => {
+        // Gone (the page left) or rebuilt meanwhile: the new build has queued its own.
+        if (!alive) return
+        const k = forms.findIndex((_, i) => !lines[i])
+        if (k < 0) return
+        linesOf(k)
+        idle(next)
+      }
+      idle(next)
+    }
+
     function build(count: number) {
       n = count
       forms = FORMS.map((form) => form(n))
       measure()
-      lines = forms.map((pos) => neighbors(pos, n))
+      lines = []
+      linesOf(FIRST_FORM % FORMS.length)
+      linesOf((FIRST_FORM + 1) % FORMS.length)
+      linesLater()
       seeds = new Float32Array(n * 3)
       for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random()
     }
@@ -971,8 +995,8 @@ function AxihexCanvas({ progress }: Props) {
       // The lines let go as it flies apart.
       const held = 1 - clamp01(p / 0.45)
       ctx!.lineWidth = 0.8
-      drawLines(lines[from], (1 - morphing) * held)
-      drawLines(lines[to], morphing * held)
+      drawLines(linesOf(from), (1 - morphing) * held)
+      drawLines(linesOf(to), morphing * held)
 
       // The points, bigger and brighter nearer the eye.
       for (let level = 0; level < 4; level++) {

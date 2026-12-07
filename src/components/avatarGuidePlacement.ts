@@ -237,11 +237,15 @@ export function findPlacements(section: HTMLElement, tip: GuideTip): Placement[]
     }
   }
   const postEdges = edges.length
-  // The fallback: above the heading and the first few blocks.
+  // The fallback: above the heading and the first few blocks. On the right, unless the tip keeps
+  // to the left (fallbackAlign, wider screens only): then as far left as it fits, its bubble on its
+  // right.
+  const fallbackAlign = spot === tip.phone ? 'right' : (tip.fallbackAlign ?? 'right')
+  const fallbackSides: Side[] = fallbackAlign === 'left' ? ['right', 'above', 'left'] : sides
   for (const el of [...section.children].slice(0, 4)) {
     if (!(el instanceof HTMLElement) || !el.offsetHeight) continue
     const box = pageBox(el)
-    edges.push({ anchor: el, edge: 'top', from: box.l + width * HAND, to: box.r - width - 16, align: 'right', sides })
+    edges.push({ anchor: el, edge: 'top', from: box.l + width * HAND, to: box.r - width - 16, align: fallbackAlign, sides: fallbackSides })
   }
 
   const found: Placement[] = []
