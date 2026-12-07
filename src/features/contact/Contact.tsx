@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { useLocation } from 'react-router'
 import { sendContactMessage } from '../../services/api.ts'
-import { contactNext, topics, type Topic } from '../../data/identity.ts'
+import { contactIntro, contactNext, topics, type Topic } from '../../data/identity.ts'
 import { contacts, type ContactLink } from '../../data/contact.ts'
 import { asset } from '../../utils/asset.ts'
 import Icon from '../../components/Icon.tsx'
@@ -213,12 +213,8 @@ function Contact() {
           (email, LinkedIn…); on a phone number it copies it. A number that's on WhatsApp also gets a small
           "WhatsApp" button: only that button opens the chat. Links starting with https open in a new tab. */}
       <SectionTitle label="Contact" title="Let's" accent="talk." />
-      {/* Axihex builds and maintains its own apps first, and also welcomes projects and collaborations:
-          the intro names both, in that order, like the form's topic choices (src/data/identity.ts). */}
-      <p className="contact-intro">
-        Need help with something we built, or have feedback? Planning a project or a collaboration? Send us a message,
-        or reach out directly by email, phone or LinkedIn.
-      </p>
+      {/* Projects, collaborations, and help with what we built (src/data/identity.ts). */}
+      <p className="contact-intro">{contactIntro}</p>
       {/* What happens after you write (src/data/identity.ts). */}
       <p className="contact-next">
         <strong>What happens next:</strong> {contactNext}

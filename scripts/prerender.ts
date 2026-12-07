@@ -11,7 +11,7 @@
 
 import { profile } from '../src/data/profile.ts'
 import { studio } from '../src/data/studio.ts'
-import { capabilities, capabilitiesPrinciple, buildLead, channels, heroLine, manifesto, proof, shippedTo, workSteps, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
+import { capabilities, capabilitiesPrinciple, buildLead, channels, heroLine, manifesto, proof, shippedTo, workSteps, contactIntro, contactNext, offerings, philosophy, pillars, studioLead, thinking } from '../src/data/identity.ts'
 import { coreStack, mindset, testimonials } from '../src/data/founder.ts'
 import { projects, selectedProjects, type Project } from '../src/data/projects.ts'
 import { publishedProducts, statusLabel, type Product } from '../src/data/products.ts'
@@ -104,7 +104,7 @@ export function homeBody(posts: Update[]) {
       list(workSteps.map((s) => `<strong>${esc(s.title)}</strong>: ${esc(s.text)}`)) +
       `<p>${link('/#contact', 'Start a project')}</p></section>` +
       `<section id="contact">${el('h2', 'Let’s talk.')}` +
-      el('p', 'Spotted an opportunity, have a project in mind, or want to work together? Reach out by email, on LinkedIn, or with the form.') +
+      el('p', contactIntro) +
       el('p', `What happens next: ${contactNext}`) +
       `${contactLinks}</section>`,
   )

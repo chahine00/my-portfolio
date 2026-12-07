@@ -63,7 +63,10 @@ export const workSteps: { title: string; text: string }[] = [
 ]
 
 // Under the Contact section's intro: what happens after someone writes. Keep it true.
-export const contactNext = 'we read every message ourselves and reply by email. If it’s a fit, we start with a short call.'
+export const contactNext = 'We read every message ourselves and reply by email. If it’s a fit, we start with a short call.'
+// The line under "Let's talk." (Contact.tsx).
+export const contactIntro =
+  'Planning a project, exploring a collaboration or need help with something we built? We’d love to hear from you.'
 
 // The three things you'll find from Axihex (cards under the Studio page's opening). Our own products first.
 export const offerings: { title: string; text: string; icon: IconName }[] = [
@@ -143,7 +146,7 @@ export const pillars: Pillar[] = [
 
 // What we build (home page, BuildSection.tsx): the one sentence under the title. Every layer of a
 // product (the saucer beside the capabilities: interface, backend, infrastructure) is ours to build.
-export const buildLead = 'From possibility to product.'
+export const buildLead = 'Every layer of your product, engineered to work together.'
 
 // The three layers of an app (the saucer's plates in BuildSection.tsx, top to bottom): each one a
 // short line on what it is. The capabilities below are grouped under them.
@@ -158,8 +161,8 @@ export const appLayers = [
 // "benefit", how it helps the customer (the headline), and "text", what we build. "layer": the
 // plate it belongs to (appLayers above).
 export const capabilities: { title: string; benefit: string; text: string; icon: IconName; layer: 0 | 1 | 2 }[] = [
-  { title: 'Web', benefit: 'Bring your business online.', text: 'Web apps, SaaS, online stores & dashboards', icon: 'globe', layer: 0 },
-  { title: 'Mobile', benefit: 'Reach your customers wherever they are.', text: 'iOS & Android apps, built once for both', icon: 'smartphone', layer: 0 },
+  { title: 'Web', benefit: 'Bring your ideas to the web.', text: 'Web apps, SaaS, online stores & dashboards', icon: 'globe', layer: 0 },
+  { title: 'Mobile', benefit: 'Put your product in people’s hands.', text: 'iOS & Android apps, built once for both', icon: 'smartphone', layer: 0 },
   { title: 'Backend', benefit: 'Make your product work reliably.', text: 'APIs, data & the logic behind every feature', icon: 'server', layer: 1 },
   { title: 'AI integration', benefit: 'Make your product smarter, not just newer.', text: 'AI-powered features, automation & intelligent systems', icon: 'ai', layer: 1 },
   { title: 'Cloud', benefit: 'Stay online. Be ready to grow.', text: 'Hosting, deployment, performance & scalability', icon: 'cloud', layer: 2 },
