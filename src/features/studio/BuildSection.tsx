@@ -5,8 +5,9 @@
 // customer (the headline) and what we build.
 // The saucer follows the reading: as a layer comes to the middle of the screen it lights there
 // (its plate spins), and pointing at a layer, clicking it, or picking a plate does the same. On
-// wide screens the saucer stays in view beside the list (sticky). On phones and tablets it sits
-// above one box that stays put, and the layer picked (the switch or a plate) is shown inside it.
+// wide screens the saucer stays in view beside the list (sticky). On tablets it sits
+// above one box that stays put, and the layer picked (the switch or a plate) is shown inside it;
+// on phones that box comes first, one fixed size, with the saucer and its buttons under it.
 // Text: src/data/identity.ts.
 
 import { useEffect, useRef, useState } from 'react'
@@ -61,7 +62,9 @@ function BuildSection() {
       // Phones and tablets: the saucer's box comes right after the sentence, so the pill would sit on
       // its caption and then on the layer switch people tap; it waits until that whole box has gone
       // up, and shows over the layer's card below it.
-      const narrow = window.matchMedia('(max-width: 860px)').matches
+      // Phones put the layer's card first and the saucer under it (global.css), so there the pill
+      // comes back as on wide screens, once the sentence has gone up (it lets taps through).
+      const narrow = window.matchMedia('(min-width: 721px) and (max-width: 860px)').matches
       const drawing = layout.firstElementChild as HTMLElement | null
       const from = narrow && drawing ? drawing.getBoundingClientRect().bottom - 48 : sentinel.getBoundingClientRect().top
       const on = from < navbar && box.bottom > navbar + 60

@@ -10,6 +10,7 @@ import PostEnd from './PostEnd.tsx'
 import PostHeading from './PostHeading.tsx'
 import Gallery from '../../components/Gallery.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
+import ReadingProgress from '../../components/ReadingProgress.tsx'
 import BackLink from '../../components/BackLink.tsx'
 import BackRow from '../../components/BackRow.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
@@ -215,6 +216,7 @@ function UpdatePost() {
       </nav>
 
       {/* Phones, in the middle of the post: the same way back, under the thumb when you scroll up. */}
+      <ReadingProgress />
       <ScrollUpBack key={post.slug} label={back.label} onClick={goBackToPast} />
     </article>
   )

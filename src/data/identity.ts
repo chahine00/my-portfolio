@@ -43,15 +43,13 @@ export const proof: string[] = ['Independent studio, Beirut']
 
 // The home page's manifesto (Manifesto.tsx): the Axihex difference, in one statement. The
 // difference from a hired team: we make products of our own, so we build a client's like owners.
-// "accent": the words lit in the gradient. "lead": the reason, under the statement. "principles":
-// what building like owners means, in three short lines. "We build", not "we ship": nothing
-// presented as launched before it is.
+// "accent": the words lit in the gradient. "lead": the reason, under the statement. "We build",
+// not "we ship": nothing presented as launched before it is.
 export const manifesto = {
   label: 'The Axihex difference',
   statement: 'Owners, not contractors.',
   accent: ['Owners,'],
   lead: 'We build our own products. So we build yours like owners, not contractors.',
-  principles: ['Think beyond code.', 'Engineer for tomorrow.', 'Think beyond launch.'],
 }
 
 // "Working with us" (home page, WorkingWithUs.tsx): what a client project looks like, in three

@@ -607,7 +607,9 @@ function AxihexCanvas({ progress }: Props) {
       w = Math.max(1, box.width)
       h = Math.max(1, box.height)
       const phone = w < 720
-      dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2)
+      // Lite phones (src/utils/lite.ts): one canvas pixel per screen point, a lot less to draw.
+      const lite = document.documentElement.hasAttribute('data-lite')
+      dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : phone ? 1.5 : 2)
       canvas!.width = Math.round(w * dpr)
       canvas!.height = Math.round(h * dpr)
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0)

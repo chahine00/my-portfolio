@@ -6,6 +6,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import './styles/global.css' // Importing a CSS file applies its styles to the whole app.
 import App from './app/App.tsx'
+import { isLitePhone } from './utils/lite.ts'
+
+// Low-powered phones, or data saver on: fewer endless decorations (src/utils/lite.ts, global.css).
+if (isLitePhone()) document.documentElement.setAttribute('data-lite', '')
 
 // Find the empty <div id="root"></div> inside index.html.
 const rootElement = document.getElementById('root')

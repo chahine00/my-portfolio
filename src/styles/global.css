@@ -3873,6 +3873,35 @@ p.blog-empty {
   object-fit: cover;
 }
 
+/* Touch screens: a sideways swipe on the photo changes it (Gallery.tsx); up and down (and pinch)
+   stay the page's. The arrows get a full finger-sized target. */
+.gallery__open,
+.lightbox {
+  touch-action: pan-y pinch-zoom;
+}
+
+@media (pointer: coarse) {
+  .gallery__arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .gallery__arrow--prev {
+    left: 8px;
+  }
+
+  .gallery__arrow--next {
+    right: 8px;
+  }
+
+  .lightbox__close {
+    width: 44px;
+    height: 44px;
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+  }
+}
+
 /* Full-screen photo view */
 .lightbox {
   width: 100%;
@@ -5386,6 +5415,87 @@ a {
 
   body:has(.tabbar--visible) .back-to-top {
     bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Phones: how far through a long page you are (ReadingProgress.tsx), a thin accent line at the very
+   top of the screen, under the status bar. Hidden on wider screens. */
+.reading-progress {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .reading-progress {
+    display: block;
+    position: fixed;
+    top: env(safe-area-inset-top);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2, var(--accent)));
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+}
+
+/* A product page's main button again, at the bottom on phones (ProductPage.tsx, useStickyCta): left
+   of the back-to-top button and level with it, above the tab bar when that's shown. It makes way
+   for the "← back" button, which shows in the same spot when scrolling up. */
+.product-cta {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .product-cta {
+    display: block;
+    position: fixed;
+    left: 16px;
+    /* Ends 12px before the back-to-top button (75% across, 56px wide). */
+    right: calc(25% + 28px + 12px);
+    bottom: calc(36px + env(safe-area-inset-bottom));
+    z-index: 19;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 12px;
+    transition: opacity 0.25s, visibility 0.25s, translate 0.25s ease, bottom 0.3s ease;
+  }
+
+  body:has(.tabbar--visible) .product-cta {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .product-cta--on {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+  }
+
+  body:has(.scroll-up-back--visible) .product-cta {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 12px;
+  }
+
+  .product-cta__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 48px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .product-cta {
+    transition: opacity 0.2s, visibility 0.2s;
+    translate: none;
   }
 }
 
@@ -7035,6 +7145,27 @@ a {
 
 .contact-panel .contact-form .button {
   align-self: flex-start;
+}
+
+/* Phones: the fields' text at 16px (smaller, and iPhones zoom the page in when a field is tapped),
+   the message box grows with the text instead of scrolling inside itself (where the browser can),
+   and the send button is full width, easy to hit. */
+@media (max-width: 720px) {
+  .contact-form input,
+  .contact-form textarea {
+    font-size: 16px;
+  }
+
+  .contact-form textarea {
+    field-sizing: content;
+    min-height: 8.5em;
+    max-height: 22em;
+  }
+
+  .contact-panel .contact-form .button {
+    align-self: stretch;
+    min-height: 48px;
+  }
 }
 
 @media (max-width: 860px) {
@@ -9649,6 +9780,37 @@ a {
   .work-copy {
     padding: 1rem;
   }
+
+  /* Compact cards, so every project and product is seen without a long scroll: the featured photo
+     a little wider (shorter), the description kept to three lines, and the technology list left to
+     the project's own page. The title, the label, the highlight and "View project" stay. */
+  .work-card--feature .work-image {
+    aspect-ratio: 16 / 9;
+  }
+
+  .work-card--feature .work-copy {
+    padding: 1.1rem 1rem 1.15rem;
+  }
+
+  .work-card--feature h3 {
+    font-size: 1.75rem;
+  }
+
+  .work-copy > p:not(.eyebrow, .work-highlight, .product-card__meta) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .work-card .inline-tech {
+    display: none;
+  }
+
+  .work-card .case-link {
+    margin-top: 0.8rem;
+  }
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -11807,6 +11969,34 @@ a {
 
   .mission__text {
     font-size: 0.85rem;
+  }
+}
+
+/* Phones only: the layer's info card first, the saucer and its layer buttons under it, so the
+   buttons sit low, where the thumb is, with the card they change right above them. The card keeps
+   one size: every layer is laid in the same cell (only the chosen one shown), so the card is always
+   as big as the longest layer and never grows, shrinks or moves the buttons when the layer changes. */
+@media (max-width: 720px) {
+  .build__layout {
+    gap: 12px;
+  }
+
+  .mission {
+    order: -1;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .mission__group,
+  .mission__group:not([data-active]) {
+    display: block;
+    grid-area: 1 / 1;
+  }
+
+  .mission__group:not([data-active]) {
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 
@@ -13993,38 +14183,6 @@ html {
   line-height: 1.55;
 }
 
-/* The three principles: small pills in a row (wrapping on narrow screens), each with a hexagon
-   bullet, the studio's mark. */
-.manifesto__principles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: clamp(20px, 3vw, 28px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.manifesto__principles li {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 8px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 6%, var(--card));
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.manifesto__principles li::before {
-  content: '';
-  flex: none;
-  width: 10px;
-  height: 11px;
-  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-}
-
 .manifesto__more {
   display: inline-block;
   margin-top: 22px;
@@ -15200,6 +15358,64 @@ html {
       translate: 0 18px;
     }
   }
+}
+
+/* The last frosted (blurred) pieces on phones, nearly solid instead, like the bars above: the Blog
+   bar's cover while it's stuck (posts scroll under it the whole time), and the small labels and
+   arrows over photos. */
+@media (max-width: 720px), (hover: none) {
+  .blog-bar::before {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+  }
+
+  .cover-banner__arrow,
+  .blog-preview__category,
+  .project-card__status {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ================================================================================================
+   Lite phones (src/utils/lite.ts: low-powered, or data saver on). The endless decorations stand
+   still, at their first frame: the floating, drifting, turning and sweeping lights. What tells
+   something (a live dot, a "sending" spinner, the guide's wave) keeps moving.
+   ================================================================================================ */
+:root[data-lite] :is(
+    .bg-glow__blob,
+    .desk__sun-rays,
+    .desk__cloud,
+    .desk__star,
+    .desk__shooting,
+    .desk__leaves,
+    .hero-mark__float,
+    .hero-mark__light,
+    .navbar__brand,
+    .brand__letter,
+    .hive__cell,
+    .hive__hex,
+    .hive__orbit-light,
+    .hive__cell::after,
+    .layer-shadow,
+    .rim-light,
+    .saucer-beam,
+    .plate-float,
+    .plate-light,
+    .layer-breathe,
+    .layer-beam,
+    .engine__glow::before,
+    .engine__ring,
+    .engine__pulse,
+    .engine__breathe,
+    .engine__shine::before,
+    .stack__scan,
+    .timeline::before,
+    .building-card__progress::after,
+    .workflow__steps::after
+  ) {
+  animation-play-state: paused;
 }
 
 /* ================================================================================================

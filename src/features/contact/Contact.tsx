@@ -4,7 +4,7 @@
 // useState is a React "hook". It lets a component remember values,
 // and React re-draws the component whenever one of those values changes.
 import { useEffect, useRef, useState } from 'react'
-import type { SubmitEvent } from 'react'
+import type { KeyboardEvent, SubmitEvent } from 'react'
 import { useLocation } from 'react-router'
 import { sendContactMessage } from '../../services/api.ts'
 import { contactIntro, contactNext, topics, type Topic } from '../../data/identity.ts'
@@ -58,6 +58,17 @@ function readDraft(): Partial<Draft> {
 
 // Good enough to say "this field is done" (the browser checks the address for real on sending).
 const looksLikeEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim())
+
+// Enter in the name or email field moves on to the next field (its keyboard key says "next" on
+// phones) instead of sending the form before the message is written.
+function nextField(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+  const fields = [...(event.currentTarget.form?.querySelectorAll<HTMLElement>('input, textarea') ?? [])]
+  const next = fields[fields.indexOf(event.currentTarget) + 1]
+  if (!next) return
+  event.preventDefault()
+  next.focus()
+}
 
 function Contact() {
   // useState returns two things: [currentValue, functionToChangeIt].
@@ -337,6 +348,11 @@ function Contact() {
                 <input
                   name="name"
                   autoComplete="name"
+                  autoCapitalize="words"
+                  // Phones: the keyboard's Enter says "next" and moves to the next field (instead of
+                  // sending a half-filled form).
+                  enterKeyHint="next"
+                  onKeyDown={nextField}
                   placeholder="Your name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -349,6 +365,10 @@ function Contact() {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
+                  onKeyDown={nextField}
                   placeholder="you@example.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}

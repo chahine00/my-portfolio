@@ -93,7 +93,7 @@ export function homeBody(posts: Update[]) {
       '</section>' +
       `<section id="projects">${el('h2', 'Selected work')}${work}` +
       `<p>${esc(studio.founderNote)} ${link('/background', studio.founderLink)}</p></section>` +
-      `<section id="why">${el('p', manifesto.label)}${el('h2', manifesto.statement)}${el('p', manifesto.lead)}${list(manifesto.principles)}<p>${link('/studio', 'Identity, purpose & vision')}</p></section>` +
+      `<section id="why">${el('p', manifesto.label)}${el('h2', manifesto.statement)}${el('p', manifesto.lead)}<p>${link('/studio', 'Identity, purpose & vision')}</p></section>` +
       `<section id="inside">${el('h2', 'Inside the studio: one studio, three ways in.')}` +
       list(offerings.map((o) => `<strong>${esc(o.title)}</strong>: ${esc(o.text)}`)) +
       `<p>${link('/studio', 'Learn how we work')}</p></section>` +

@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { projects } from '../../data/projects.ts'
 import Gallery from '../../components/Gallery.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
+import ReadingProgress from '../../components/ReadingProgress.tsx'
 import BackLink from '../../components/BackLink.tsx'
 import BackRow from '../../components/BackRow.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
@@ -235,6 +236,7 @@ function ProjectPage() {
       </nav>
 
       {/* Phones, in the middle of the page: the same way back, under the thumb when you scroll up. */}
+      <ReadingProgress />
       <ScrollUpBack key={`back-${project.slug}`} label={back.label} onClick={goBackToPast} />
     </article>
   )
