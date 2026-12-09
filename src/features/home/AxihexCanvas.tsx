@@ -17,9 +17,13 @@
 // - On scroll: it flies apart into the stars. Part of its points travel out to the very stars of
 //   the space behind the page (SpaceJourney.tsx), shrinking to their size and color, while the
 //   rest scatter into depth and fade; as the hero ends, the real stars come in under them and
-//   stay for the rest of the page, so the sculpture and the space read as one. Where there are no
-//   stars (light mode, older browsers) it simply separates and fades. "progress" (0 → 1) comes
-//   from the hero (HomeHero.tsx).
+//   stay for the rest of the page, so the sculpture and the space read as one. Each one leaves a
+//   short streak as it flies (longest mid-flight, gone as it lands) and flares as it lands, so the
+//   change reads at a glance; the stars themselves stay as faint as ever.
+//   Light mode: no stars on white, so the points land on a blueprint instead: the dot grid behind
+//   the page (global.css, "Light mode: the blueprint"), which opens out from where the shape was
+//   as they go, each point pinned onto its dot with a small ring. Older browsers: it simply
+//   separates and fades. "progress" (0 → 1) comes from the hero (HomeHero.tsx).
 //
 // One <canvas>, drawn with the 2D context: a few hundred points, the lines between neighbors
 // worked out once per form, so a frame stays cheap on phones. It only runs while on screen and the
@@ -467,6 +471,33 @@ function starsIn(w: number, top: number, h: number) {
   return list
 }
 
+// Light mode's blueprint (global.css, "Light mode: the blueprint"; change both together): a dot
+// every GRID px, the first GRID/2 from the screen's top left. From GRID_WIDE px wide, only in the
+// margins beside the page's column (COLUMN px), less a gap: the points land there, never behind words.
+const GRID = 28
+const GRID_WIDE = 1168
+const COLUMN = 928
+const gridSide = (w: number) => (w >= GRID_WIDE ? (w - COLUMN) / 2 - 24 - 56 : 0)
+// Its dots inside the canvas, in the same form as starsIn (radius, never bright), "count" of them
+// picked at random all over (a fixed shuffle, so a resize keeps the same picture).
+function gridIn(w: number, top: number, h: number, count: number) {
+  const all: [number, number][] = []
+  for (let y = GRID / 2; y < top + h; y += GRID) {
+    if (y < top) continue
+    const side = gridSide(w)
+    for (let x = GRID / 2; x < w; x += GRID) if (!side || x < side || x > w - side) all.push([x, y - top])
+  }
+  let seed = 7
+  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1))
+    ;[all[i], all[j]] = [all[j], all[i]]
+  }
+  const list: number[] = []
+  for (const [x, y] of all.slice(0, count)) list.push(x, y, 1.4, 0)
+  return list
+}
+
 // --- Timing -------------------------------------------------------------------------------------
 
 const EMERGE_S = 2.6 // the first build, out of nothing
@@ -532,7 +563,10 @@ interface Props {
 }
 
 // Narrow screens: the height kept free under the shapes for the tour (HomeHero.tsx, global.css).
+// Phones (720px and under) show no dots under the caption (global.css): the room they took is kept
+// as space between the caption and the words under it ("Axihex — Independent software studio").
 const TOUR_ROOM = 78
+const TOUR_ROOM_PHONE = 80
 // Wide screens: the hero is one centered box (global.css, --hero-box on .canvas-hero__text): the
 // words fill its left WORDS_SHARE, the shapes the rest, so the two sides sit together in the middle
 // of the screen with even margins. Here: the shapes' part of it (its middle, and how far each way).
@@ -696,7 +730,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const words = canvas!.parentElement?.querySelector<HTMLElement>('.canvas-hero__text')
       room = words ? Math.max(h * 0.3, words.offsetTop - 12) : h * 0.5
       // Narrow screens: the tour sits between the shapes and the words, so the shapes keep clear of it.
-      if (w < 900) room = Math.max(h * 0.25, room - TOUR_ROOM)
+      if (w < 900) room = Math.max(h * 0.25, room - (w <= 720 ? TOUR_ROOM_PHONE : TOUR_ROOM))
       // Wide screens: the tour's title and line are centered level with the buttons' middle (the
       // words sit at WORDS_AT, moved up by half their height; global.css centers the card on
       // --tour-y), and the shapes stay above it.
@@ -729,7 +763,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       // only laid out from the hero's end on, so they can't be measured yet).
       const field = document.querySelector<HTMLElement>('.space__stars--far')
       const space = document.querySelector<HTMLElement>('.space')
-      const shown = !!field && !!space && space.getClientRects().length > 0 && colors.dark
+      const shown = !!field && !!space && space.getClientRects().length > 0
       stars = []
       starOf = new Int32Array(n).fill(-1)
       if (!shown || still) return
@@ -737,7 +771,13 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       starColors = [look.getPropertyValue('--sj-star').trim() || '#e2e8f0', look.getPropertyValue('--sj-star-bright').trim() || '#a5f3fc']
       // While the hero is pinned, the canvas sits right under the navbar.
       const top = parseFloat(getComputedStyle(canvas!.parentElement ?? canvas!).top) || 0
-      stars = starsIn(w, top, h)
+      // Where the shape is on the screen: the blueprint opens out from there (global.css).
+      const shape = placement(w, h, room)
+      space!.style.setProperty('--burst-x', `${Math.round(shape.cx)}px`)
+      space!.style.setProperty('--burst-y', `${Math.round(top + shape.cy)}px`)
+      // Dark: the stars. Light: three in four points land on the blueprint's dots (wide screens:
+      // in the side margins only, so fewer there are).
+      stars = colors.dark ? starsIn(w, top, h) : gridIn(w, top, h, Math.floor(n * 0.75))
       // Each star gets a point, picked at random (by its own seed), so they fly out from all over.
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => seeds[a * 3 + 2] - seeds[b * 3 + 2])
       const count = Math.min(stars.length / 4, n)
@@ -837,6 +877,9 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
     let sz = new Float32Array(0)
     let alpha = new Float32Array(0)
     let flight = new Float32Array(0) // how far each point has flown to its star, 0 → 1
+    // The streak behind each flying point: where it was a moment ago in its flight.
+    let tx = new Float32Array(0)
+    let ty = new Float32Array(0)
     // Where play has pushed each point, in screen pixels, and how fast it moves; a spring pulls it
     // back to the form.
     let ox = new Float32Array(0)
@@ -867,13 +910,17 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const p = still ? 0 : clamp01(progress.current)
       // The real stars come in over the hero's last stretch (global.css, same numbers), while the
       // points that became them fade, so the two hand over without a flicker.
-      const handover = clamp01((p - 0.85) / 0.15)
+      // Light mode on narrower screens: the blueprint there is gone before the next section comes up
+      // (global.css, same numbers), and the points on it with it.
+      const handover = !colors.dark && !gridSide(w) ? clamp01((p - 0.6) / 0.25) : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
         sx = new Float32Array(n)
         sy = new Float32Array(n)
         sz = new Float32Array(n)
         alpha = new Float32Array(n)
         flight = new Float32Array(n)
+        tx = new Float32Array(n)
+        ty = new Float32Array(n)
         ox = new Float32Array(n)
         oy = new Float32Array(n)
         ovx = new Float32Array(n)
@@ -1070,6 +1117,10 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         const f = star >= 0 && p > 0 ? easeInOut(clamp01((p - delay * 0.15) / 0.7)) : 0
         flight[i] = f
         if (f > 0) {
+          // The streak's end: where this point was a little earlier in its flight.
+          const back = easeInOut(clamp01((p - delay * 0.15 - 0.09) / 0.7))
+          tx[i] = px + (stars[star * 4] - px) * back
+          ty[i] = py + (stars[star * 4 + 1] - py) * back
           px += (stars[star * 4] - px) * f
           py += (stars[star * 4 + 1] - py) * f
           a *= 1 - f
@@ -1232,21 +1283,85 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       // The points that became stars: the stars' own size and color, coming in as they arrive and
       // handing over to the real ones at the end.
       if (p > 0 && stars.length) {
+        // The streaks: a fine line behind each flying point, strongest mid-flight, gone as it lands.
+        // Light mode: in the accent, a pencil line across the paper.
+        ctx!.lineWidth = colors.dark ? 1 : 0.9
+        ctx!.lineCap = 'round'
+        const tail = w < 720 ? 20 : 30
+        for (let level = 1; level <= 3; level++) {
+          ctx!.globalAlpha = (level / 3) * (colors.dark ? 0.6 : 0.45) * (1 - handover)
+          ctx!.strokeStyle = colors.dark ? starColors[1] : colors.a
+          ctx!.beginPath()
+          for (let i = 0; i < n; i++) {
+            const f = flight[i]
+            if (starOf[i] < 0 || f <= 0.02 || f >= 0.98) continue
+            const mid = Math.sin(f * Math.PI)
+            if (Math.min(3, Math.ceil(mid * 3)) !== level) continue
+            // A short tail, like a shooting star: along its way, never longer than "tail".
+            const dx = tx[i] - sx[i]
+            const dy = ty[i] - sy[i]
+            const len = Math.sqrt(dx * dx + dy * dy)
+            if (len < 1) continue
+            const cut = Math.min(1, (tail * mid) / len)
+            ctx!.moveTo(sx[i] + dx * cut, sy[i] + dy * cut)
+            ctx!.lineTo(sx[i], sy[i])
+          }
+          ctx!.stroke()
+        }
         for (const bright of [0, 1]) {
-          ctx!.fillStyle = starColors[bright]
+          ctx!.fillStyle = colors.dark ? starColors[bright] : colors.a
           for (let level = 1; level <= 4; level++) {
-            ctx!.globalAlpha = ((level - 0.5) / 4) * (1 - handover)
+            ctx!.globalAlpha = ((level - 0.5) / 4) * (1 - handover) * (colors.dark ? 1 : 0.75)
             ctx!.beginPath()
             for (let i = 0; i < n; i++) {
               const star = starOf[i]
               if (star < 0 || flight[i] < 0.04 || stars[star * 4 + 3] !== bright || Math.min(4, Math.ceil(flight[i] * 4)) !== level) continue
-              const r = 2.2 + (stars[star * 4 + 2] - 2.2) * flight[i]
+              // Keeps its size most of the way, so the flight itself is seen; small only as it lands.
+              const r = 2.2 + (stars[star * 4 + 2] - 2.2) * flight[i] ** 3
               ctx!.moveTo(sx[i] + r, sy[i])
               ctx!.arc(sx[i], sy[i], r, 0, TAU)
             }
             ctx!.fill()
           }
         }
+        // Landing. Dark: a brief flare, a soft light and a tiny cross, on the canvas only (the stars
+        // behind stay as they are). Light: a small ring around the dot (one point in three), as if
+        // pinned to the paper.
+        const sparkle = (f: number) => (f > 0.82 && f < 1 ? Math.sin(((f - 0.82) / 0.18) * Math.PI) : 0)
+        ctx!.lineWidth = 1
+        for (let i = 0; i < n; i++) {
+          const star = starOf[i]
+          if (star < 0) continue
+          const s2 = sparkle(flight[i]) * (1 - handover)
+          if (s2 < 0.05) continue
+          const x = sx[i]
+          const y = sy[i]
+          if (colors.dark) {
+            if (glow) {
+              ctx!.globalCompositeOperation = 'lighter'
+              ctx!.globalAlpha = s2 * 0.7
+              ctx!.drawImage(glow, x - 9, y - 9, 18, 18)
+            }
+            const arm = 3 + s2 * 5
+            ctx!.globalAlpha = s2 * 0.8
+            ctx!.strokeStyle = starColors[1]
+            ctx!.beginPath()
+            ctx!.moveTo(x - arm, y)
+            ctx!.lineTo(x + arm, y)
+            ctx!.moveTo(x, y - arm)
+            ctx!.lineTo(x, y + arm)
+            ctx!.stroke()
+          } else if (i % 3 === 0) {
+            // One point in three: enough to read as pinning, not a page of circles.
+            const grown = (flight[i] - 0.82) / 0.18
+            ctx!.globalAlpha = s2 * 0.5
+            ctx!.strokeStyle = colors.a
+            ctx!.beginPath()
+            ctx!.arc(x, y, 2.5 + grown * 6, 0, TAU)
+            ctx!.stroke()
+          }
+        }
+        ctx!.globalCompositeOperation = colors.dark ? 'lighter' : 'source-over'
       }
       ctx!.globalAlpha = 1
       ctx!.globalCompositeOperation = 'source-over'

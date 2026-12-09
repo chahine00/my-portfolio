@@ -143,6 +143,17 @@ function HeroMark({
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
+  // The nudge only runs while the figure is on screen (data-onscreen, global.css): off screen it
+  // kept the page redrawing for nothing. Set on the element itself, so nothing re-renders.
+  const figureRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const figure = figureRef.current
+    if (!figure) return
+    const observer = new IntersectionObserver(([entry]) => figure.toggleAttribute('data-onscreen', entry.isIntersecting))
+    observer.observe(figure)
+    return () => observer.disconnect()
+  }, [])
+
   // A layer chosen from outside: select it here too (with its spin), unless it already is.
   const selectedRef = useRef(selected)
   const selectRef = useRef(select)
@@ -255,7 +266,7 @@ function HeroMark({
   }
 
   return (
-    <figure className="layer-figure" data-touched={touched || undefined}>
+    <figure ref={figureRef} className="layer-figure" data-touched={touched || undefined}>
       <figcaption>The anatomy of a product</figcaption>
       <div ref={drawingRef} className={assembling ? 'layer-drawing layer-drawing--assemble' : 'layer-drawing'}>
         {/* Pointer shortcut only: the radio buttons below are the accessible way to choose a layer.

@@ -6,7 +6,7 @@
 // groups them under the app's layers instead (BuildSection.tsx). Text: "capabilities" in
 // src/data/identity.ts.
 
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { capabilities, capabilitiesPrinciple } from '../../data/identity.ts'
 import Icon from '../../components/Icon.tsx'
 import type { IconName } from '../../components/Icon.tsx'
@@ -97,6 +97,15 @@ const previews: Partial<Record<IconName, ReactNode>> = {
 // hideTitle: the section gives it its own big title, so the small one is left out.
 function Capabilities({ hideTitle = false }: { hideTitle?: boolean }) {
   const listRef = useReveal<HTMLUListElement>('.caps__item')
+  // The previews only move while the grid is on screen (caps__list--live, global.css): off screen
+  // their loops kept the page redrawing for nothing. Set on the element itself: nothing re-renders.
+  useEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const observer = new IntersectionObserver(([entry]) => list.classList.toggle('caps__list--live', entry.isIntersecting))
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [listRef])
 
   return (
     <div className="studio__block caps">

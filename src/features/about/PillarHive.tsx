@@ -115,6 +115,87 @@ function PillarHive() {
     }
   }, [opened])
   const hiveRef = useRef<HTMLDivElement>(null)
+
+  // A small play: clicking the Axihex hexagon in the middle sends its mark and name flying toward
+  // the visitor, big in the middle of the screen (a moment's pull back first, as if from far away),
+  // then back into their place. A copy flies (on top of the page, the page dimmed a little behind
+  // it) while the real ones wait out of sight. global.css: "The Axihex hexagon's small play".
+  const coreRef = useRef<HTMLSpanElement>(null)
+  const playing = useRef(false)
+  function playCore() {
+    const core = coreRef.current
+    if (!core || playing.current) return
+    const mark = core.querySelector<SVGElement>('.hive__mark')
+    const word = core.querySelector<HTMLElement>('strong')
+    if (!mark || !word) return
+    if (reduceMotion) {
+      // Animations off: a short glow in place instead.
+      core.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.6)' }, { filter: 'brightness(1)' }], { duration: 700 })
+      return
+    }
+    playing.current = true
+    const markBox = mark.getBoundingClientRect()
+    const wordBox = word.getBoundingClientRect()
+    const left = Math.min(markBox.left, wordBox.left)
+    const top = markBox.top
+    const width = Math.max(markBox.right, wordBox.right) - left
+    const height = wordBox.bottom - top
+    const gap = wordBox.top - markBox.bottom
+
+    // Toward the visitor: to the middle of the screen, as big as fits (most of its width, at most
+    // half its height).
+    const scale = Math.min((window.innerWidth * 0.78) / width, (window.innerHeight * 0.45) / height)
+    const dx = window.innerWidth / 2 - (left + width / 2)
+    const dy = window.innerHeight / 2 - (top + height / 2)
+
+    // The copy: the mark and the name, drawn at their big size in the middle of the screen (so
+    // they stay sharp there), and shrunk back onto the real ones to start and end.
+    const fly = document.createElement('div')
+    fly.className = 'hive-fly'
+    fly.setAttribute('aria-hidden', 'true')
+    Object.assign(fly.style, {
+      left: `${window.innerWidth / 2 - (width * scale) / 2}px`,
+      top: `${window.innerHeight / 2 - (height * scale) / 2}px`,
+      width: `${width * scale}px`,
+      height: `${height * scale}px`,
+      gap: `${gap * scale}px`,
+    })
+    const markCopy = mark.cloneNode(true) as SVGElement
+    markCopy.style.width = `${markBox.width * scale}px`
+    markCopy.style.height = `${markBox.height * scale}px`
+    const wordCopy = word.cloneNode(true) as HTMLElement
+    wordCopy.style.fontSize = `${parseFloat(getComputedStyle(word).fontSize) * scale}px`
+    fly.append(markCopy, wordCopy)
+    const dim = document.createElement('div')
+    dim.className = 'hive-fly-dim'
+    document.body.append(dim, fly)
+    core.classList.add('hive__hex-inner--away')
+
+    const home = `translate(${-dx}px, ${-dy}px) scale(${1 / scale})`
+    const glow = 'drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 60%, transparent))'
+    const duration = 2600
+    const flight = fly.animate(
+      [
+        { transform: home, filter: 'none', offset: 0 },
+        // A moment's pull back, as if from far away, then toward the visitor.
+        { transform: `translate(${-dx}px, ${-dy}px) scale(${0.82 / scale})`, filter: 'none', offset: 0.1, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' },
+        { transform: 'none', filter: glow, offset: 0.42 },
+        { transform: 'scale(1.04)', filter: glow, offset: 0.62, easing: 'cubic-bezier(0.6, 0, 0.3, 1)' },
+        { transform: home, filter: 'none', offset: 1 },
+      ],
+      { duration },
+    )
+    dim.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], { duration })
+    flight.finished
+      .catch(() => {})
+      .then(() => {
+        fly.remove()
+        dim.remove()
+        core.classList.remove('hive__hex-inner--away')
+        playing.current = false
+      })
+  }
+
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const hoverTimer = useRef<number | undefined>(undefined)
   const id = useId()
@@ -201,9 +282,11 @@ function PillarHive() {
         </svg>
 
         {/* The center: the Axihex mark itself. */}
-        <div className="hive__cell hive__cell--core" style={place({ x: 0, y: 0 }, 6)} aria-hidden="true">
+        {/* Clicking it plays the small play above (playCore). A pointer toy only: the pillars are
+            the way through the honeycomb, so it stays out of the keyboard order. */}
+        <div className="hive__cell hive__cell--core" style={place({ x: 0, y: 0 }, 6)} aria-hidden="true" onClick={playCore}>
           <span className="hive__hex">
-            <span className="hive__hex-inner">
+            <span className="hive__hex-inner" ref={coreRef}>
               <AxihexMark className="hive__mark" />
               <strong>Axihex</strong>
             </span>

@@ -20,7 +20,7 @@ import SectionTitle from '../../components/SectionTitle.tsx'
 import GradientText from '../../components/GradientText.tsx'
 import AxihexMark from '../../components/AxihexMark.tsx'
 import Icon from '../../components/Icon.tsx'
-import { buildPhrases, channels, offerings, philosophy, studioLead, thinking } from '../../data/identity.ts'
+import { channels, offerings, philosophy, studioLead, thinking } from '../../data/identity.ts'
 import { STUDIO_DESCRIPTION, STUDIO_TITLE } from '../../data/seo.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import Capabilities from './Capabilities.tsx'
@@ -30,14 +30,12 @@ import BackLink from '../../components/BackLink.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
 import { hasProducts } from '../products/shownProducts.ts'
-import { longestOf, useTypingLoop } from './typing.ts'
+import BuildCode from './BuildCode.tsx'
 
 function StudioPage() {
   useDocumentTitle(STUDIO_TITLE, { description: STUDIO_DESCRIPTION })
   // The way back to the page you came from (the home page if there's none).
   const back = useBack('/studio', '/')
-  // The axihex.build(…) line under What we build.
-  const typed = useTypingLoop(buildPhrases)
 
   // The sum under the lenses: it plays once, as it comes into view (global.css, .lens-sum--on).
   const sumRef = useRef<HTMLDivElement>(null)
@@ -193,18 +191,8 @@ function StudioPage() {
         {/* "build" said once: in the label (the Build pillar's place), not again in the title. */}
         <SectionTitle label="What we build" title="Focused in engineering." accent="Flexible in what we make." />
         <Capabilities hideTitle />
-        {/* A line of "code" that keeps typing what Axihex builds, as the value it brings. Screen
-            readers get the list once. */}
-        <p className="hero__code build-code" aria-label={`Axihex builds ${buildPhrases.join(', ')}`}>
-          <span className="hero__code-ghost" aria-hidden="true">
-            &gt; axihex.build('{longestOf(buildPhrases)}')
-          </span>
-          <span aria-hidden="true">
-            <span className="hero__code-prompt">&gt;</span> axihex.build(<span className="hero__code-string">'{typed}</span>
-            <span className="hero__code-caret" />
-            <span className="hero__code-string">'</span>)
-          </span>
-        </p>
+        {/* The axihex.build(…) line: types what Axihex builds (BuildCode.tsx). */}
+        <BuildCode />
       </section>
 
       {/* 3b. How Axihex works: in, through the studio, out; it turns into the five pillars, and

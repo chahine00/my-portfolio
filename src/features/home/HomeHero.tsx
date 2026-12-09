@@ -205,6 +205,8 @@ function HomeHero() {
         // The star layers exist only from the hero's last stretch on (global.css): big layers a
         // phone would otherwise keep drawn under the hero's animation.
         space?.classList.toggle('space--sky', p > 0.75)
+        // Light mode's blueprint (global.css) opens out as soon as the sculpture starts to fly apart.
+        space?.classList.toggle('space--paper', p > 0.01)
         // The "more below" line has faded out by then (global.css): its running light rests.
         hero.classList.toggle('canvas-hero--past', p > 0.25)
       }
