@@ -16777,12 +16777,10 @@ html {
 /* ================================================================================================
    Light mode: the blueprint. Stars don't read on white, so in light mode the hero's sculpture lands
    on paper instead: as it flies apart, its points travel to the dots of a fine grid (AxihexCanvas.tsx
-   keeps a copy of it, GRID and GRID_SIDE: change them together), which opens out in a circle from
+   keeps a copy of it, GRID: change both together), which opens out in a circle from
    where the shape was (--burst-x/y, set by the canvas), its edge passing as a soft ring.
-   Never behind the words: on wide screens (1168px and up) only in the empty margins beside the
-   page's column, where it stays for the rest of the page; on narrower ones, where there are no
-   margins, only while the hero flies apart, gone before the next section comes up (--hero-p 0.6 →
-   0.85; AxihexCanvas.tsx fades its landed points the same). Shown from the
+   Never behind the words: only while the hero flies apart, gone before the next section comes up
+   (--hero-p 0.6 → 0.85; AxihexCanvas.tsx fades its landed points the same), on every screen. Shown from the
    scroll's first moment (HomeHero.tsx sets space--paper). It uses the far stars' layer.
    ================================================================================================ */
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
@@ -16806,22 +16804,6 @@ html {
       mask-image: radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r));
     }
 
-    @media (min-width: 1168px) {
-      :root:not([data-theme='dark']) .space > .space__stars--far {
-        /* Only in the empty margins beside the page's column (928px wide, global "main"): never behind
-           words. It stays there for the rest of the page. */
-        --bp-side: calc((100vw - 928px) / 2 - 24px);
-        opacity: 1;
-        -webkit-mask-image:
-          radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r)),
-          linear-gradient(to right, #000 calc(var(--bp-side) - 48px), transparent var(--bp-side), transparent calc(100% - var(--bp-side)), #000 calc(100% - var(--bp-side) + 48px));
-        -webkit-mask-composite: source-in;
-        mask-image:
-          radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r)),
-          linear-gradient(to right, #000 calc(var(--bp-side) - 48px), transparent var(--bp-side), transparent calc(100% - var(--bp-side)), #000 calc(100% - var(--bp-side) + 48px));
-        mask-composite: intersect;
-      }
-    }
   }
 
   :root[data-theme='light'] .space {
@@ -16843,22 +16825,6 @@ html {
     mask-image: radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r));
   }
 
-  @media (min-width: 1168px) {
-    :root[data-theme='light'] .space > .space__stars--far {
-      /* Only in the empty margins beside the page's column (928px wide, global "main"): never behind
-         words. It stays there for the rest of the page. */
-      --bp-side: calc((100vw - 928px) / 2 - 24px);
-      opacity: 1;
-      -webkit-mask-image:
-        radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r)),
-        linear-gradient(to right, #000 calc(var(--bp-side) - 48px), transparent var(--bp-side), transparent calc(100% - var(--bp-side)), #000 calc(100% - var(--bp-side) + 48px));
-      -webkit-mask-composite: source-in;
-      mask-image:
-        radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r)),
-        linear-gradient(to right, #000 calc(var(--bp-side) - 48px), transparent var(--bp-side), transparent calc(100% - var(--bp-side)), #000 calc(100% - var(--bp-side) + 48px));
-      mask-composite: intersect;
-    }
-  }
 }
 
 /* Loops that only run while they can be seen: off screen they're paused (the same look the moment

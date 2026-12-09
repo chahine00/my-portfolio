@@ -20,9 +20,10 @@
 //   stay for the rest of the page, so the sculpture and the space read as one. Each one leaves a
 //   short streak as it flies (longest mid-flight, gone as it lands) and flares as it lands, so the
 //   change reads at a glance; the stars themselves stay as faint as ever.
-//   Light mode: no stars on white, so the points land on a blueprint instead: the dot grid behind
-//   the page (global.css, "Light mode: the blueprint"), which opens out from where the shape was
-//   as they go, each point pinned onto its dot with a small ring. Older browsers: it simply
+//   Light mode: no stars on white, so the points land on a blueprint instead: a dot grid behind
+//   the hero (global.css, "Light mode: the blueprint"), which opens out from where the shape was
+//   as they go, each point pinned onto its dot with a small ring, then fades before the next
+//   section, leaving the page as it was. Older browsers: it simply
 //   separates and fades. "progress" (0 → 1) comes from the hero (HomeHero.tsx).
 //
 // One <canvas>, drawn with the 2D context: a few hundred points, the lines between neighbors
@@ -472,20 +473,15 @@ function starsIn(w: number, top: number, h: number) {
 }
 
 // Light mode's blueprint (global.css, "Light mode: the blueprint"; change both together): a dot
-// every GRID px, the first GRID/2 from the screen's top left. From GRID_WIDE px wide, only in the
-// margins beside the page's column (COLUMN px), less a gap: the points land there, never behind words.
+// every GRID px, the first GRID/2 from the screen's top left.
 const GRID = 28
-const GRID_WIDE = 1168
-const COLUMN = 928
-const gridSide = (w: number) => (w >= GRID_WIDE ? (w - COLUMN) / 2 - 24 - 56 : 0)
 // Its dots inside the canvas, in the same form as starsIn (radius, never bright), "count" of them
 // picked at random all over (a fixed shuffle, so a resize keeps the same picture).
 function gridIn(w: number, top: number, h: number, count: number) {
   const all: [number, number][] = []
   for (let y = GRID / 2; y < top + h; y += GRID) {
     if (y < top) continue
-    const side = gridSide(w)
-    for (let x = GRID / 2; x < w; x += GRID) if (!side || x < side || x > w - side) all.push([x, y - top])
+    for (let x = GRID / 2; x < w; x += GRID) all.push([x, y - top])
   }
   let seed = 7
   const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
@@ -775,8 +771,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const shape = placement(w, h, room)
       space!.style.setProperty('--burst-x', `${Math.round(shape.cx)}px`)
       space!.style.setProperty('--burst-y', `${Math.round(top + shape.cy)}px`)
-      // Dark: the stars. Light: three in four points land on the blueprint's dots (wide screens:
-      // in the side margins only, so fewer there are).
+      // Dark: the stars. Light: three in four points land on the blueprint's dots.
       stars = colors.dark ? starsIn(w, top, h) : gridIn(w, top, h, Math.floor(n * 0.75))
       // Each star gets a point, picked at random (by its own seed), so they fly out from all over.
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => seeds[a * 3 + 2] - seeds[b * 3 + 2])
@@ -910,9 +905,9 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const p = still ? 0 : clamp01(progress.current)
       // The real stars come in over the hero's last stretch (global.css, same numbers), while the
       // points that became them fade, so the two hand over without a flicker.
-      // Light mode on narrower screens: the blueprint there is gone before the next section comes up
-      // (global.css, same numbers), and the points on it with it.
-      const handover = !colors.dark && !gridSide(w) ? clamp01((p - 0.6) / 0.25) : clamp01((p - 0.85) / 0.15)
+      // Light mode: the blueprint is gone before the next section comes up (global.css, same
+      // numbers), and the points on it with it.
+      const handover = !colors.dark ? clamp01((p - 0.6) / 0.25) : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
         sx = new Float32Array(n)
         sy = new Float32Array(n)
