@@ -1,7 +1,7 @@
 // The home page's hero: the Axihex Canvas. Not a summary of Axihex but a way into it: a full-screen
 // living structure (AxihexCanvas.tsx) with the headline over it, and the invitation to go further.
 // The hero is taller than the screen and its stage stays pinned while you scroll the first stretch:
-// the structure separates and the words fade, then the next section comes up. It builds itself again each time the navbar's Home link (or the back-to-top button)
+// the structure separates and the words slide and fade (late, so a headline still being read can be finished), then the next section comes up. It builds itself again each time the navbar's Home link (or the back-to-top button)
 // brings you back. Looks: global.css, under "Axihex Canvas".
 
 import { Fragment, useEffect, useRef, useState } from 'react'

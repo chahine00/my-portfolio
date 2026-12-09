@@ -771,12 +771,13 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const shape = placement(w, h, room)
       space!.style.setProperty('--burst-x', `${Math.round(shape.cx)}px`)
       space!.style.setProperty('--burst-y', `${Math.round(top + shape.cy)}px`)
-      // Dark: the stars. Light: three in four points land on the blueprint's dots.
-      stars = colors.dark ? starsIn(w, top, h) : gridIn(w, top, h, Math.floor(n * 0.75))
-      // Each star gets a point, picked at random (by its own seed), so they fly out from all over.
+      // Dark: the stars. Light: every point lands on one of the blueprint's dots.
+      stars = colors.dark ? starsIn(w, top, h) : gridIn(w, top, h, n)
+      // Every point gets a star, picked at random (by its own seed), so they fly out from all over
+      // and none fades on its way: with fewer stars than points (a phone), some share one.
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => seeds[a * 3 + 2] - seeds[b * 3 + 2])
-      const count = Math.min(stars.length / 4, n)
-      for (let k = 0; k < count; k++) starOf[order[k]] = k
+      const count = stars.length / 4
+      if (count) for (let k = 0; k < n; k++) starOf[order[k]] = k % count
     }
 
     function recolor() {
@@ -872,6 +873,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
     let sz = new Float32Array(0)
     let alpha = new Float32Array(0)
     let flight = new Float32Array(0) // how far each point has flown to its star, 0 → 1
+    let lit = new Float32Array(0) // a flying point's brightness: what it had in the shape, rising to full
     // The streak behind each flying point: where it was a moment ago in its flight.
     let tx = new Float32Array(0)
     let ty = new Float32Array(0)
@@ -907,13 +909,14 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       // points that became them fade, so the two hand over without a flicker.
       // Light mode: the blueprint is gone before the next section comes up (global.css, same
       // numbers), and the points on it with it.
-      const handover = !colors.dark ? clamp01((p - 0.6) / 0.25) : clamp01((p - 0.85) / 0.15)
+      const handover = !colors.dark ? clamp01((p - 0.9) / 0.1) : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
         sx = new Float32Array(n)
         sy = new Float32Array(n)
         sz = new Float32Array(n)
         alpha = new Float32Array(n)
         flight = new Float32Array(n)
+        lit = new Float32Array(n)
         tx = new Float32Array(n)
         ty = new Float32Array(n)
         ox = new Float32Array(n)
@@ -1118,9 +1121,13 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
           ty[i] = py + (stars[star * 4 + 1] - py) * back
           px += (stars[star * 4] - px) * f
           py += (stars[star * 4 + 1] - py) * f
-          a *= 1 - f
+          // It doesn't fade as it flies: the star layer below draws it from here on, as bright as it
+          // was in the shape and brighter as it goes, so the shape is seen spreading out, not dimming.
+          lit[i] = a + (1 - a) * f
+          a = f < 0.04 ? a : 0
         } else if (star < 0) {
-          a *= 1 - clamp01(p / 0.6)
+          // The rest scatter into depth, still seen for most of the way, and fade only at the end.
+          a *= 1 - clamp01((p - 0.35) / 0.45)
         }
         sx[i] = px
         sy[i] = py
@@ -1174,8 +1181,8 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
           ctx!.stroke()
         })
       }
-      // The lines let go as it flies apart.
-      const held = 1 - clamp01(p / 0.45)
+      // The lines stay: they stretch and let go only as their points fly too far apart (drawLines).
+      const held = 1
       ctx!.lineWidth = 0.8
       if (!flowing) drawLines(linesOf(from), (1 - morphing) * held)
       drawLines(linesOf(to), morphing * held)
@@ -1306,11 +1313,11 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         for (const bright of [0, 1]) {
           ctx!.fillStyle = colors.dark ? starColors[bright] : colors.a
           for (let level = 1; level <= 4; level++) {
-            ctx!.globalAlpha = ((level - 0.5) / 4) * (1 - handover) * (colors.dark ? 1 : 0.75)
+            ctx!.globalAlpha = (level / 4) * (1 - handover) * (colors.dark ? 1 : 0.85)
             ctx!.beginPath()
             for (let i = 0; i < n; i++) {
               const star = starOf[i]
-              if (star < 0 || flight[i] < 0.04 || stars[star * 4 + 3] !== bright || Math.min(4, Math.ceil(flight[i] * 4)) !== level) continue
+              if (star < 0 || flight[i] < 0.04 || stars[star * 4 + 3] !== bright || Math.min(4, Math.max(1, Math.ceil(lit[i] * 4))) !== level) continue
               // Keeps its size most of the way, so the flight itself is seen; small only as it lands.
               const r = 2.2 + (stars[star * 4 + 2] - 2.2) * flight[i] ** 3
               ctx!.moveTo(sx[i] + r, sy[i])
