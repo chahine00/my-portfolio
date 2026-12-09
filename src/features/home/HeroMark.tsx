@@ -240,13 +240,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
 
   return (
     <figure className="layer-figure" data-touched={touched || undefined}>
-      <figcaption>
-        The anatomy of a product
-        {/* Phones only (global.css): says the drawing can be tapped. */}
-        <span className="layer-figure__tap" aria-hidden="true">
-          · tap to explore
-        </span>
-      </figcaption>
+      <figcaption>The anatomy of a product</figcaption>
       <div ref={drawingRef} className={assembling ? 'layer-drawing layer-drawing--assemble' : 'layer-drawing'}>
         {/* Pointer shortcut only: the radio buttons below are the accessible way to choose a layer.
             A stack of see-through layers, one drawing: the shadow, the beam, then each plate (bottom
@@ -367,14 +361,6 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
           )
         })}
       </div>
-      {/* Phones only (global.css): the layer's card sits above the saucer, so this says the
-          buttons change it. */}
-      <p className="layer-hint" aria-hidden="true">
-        <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
-          <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        Tap a layer to see it in the card above
-      </p>
       <fieldset className="layer-switch">
         <legend className="sr-only">Explore an application layer</legend>
         {layers.map((layer, i) => (

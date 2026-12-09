@@ -44,45 +44,6 @@ function BuildSection() {
     return () => observer.disconnect()
   }, [])
 
-  // The small title's pill (see the render below).
-  const sentinelRef = useRef<HTMLSpanElement>(null)
-  const layoutRef = useRef<HTMLDivElement>(null)
-  const [stuck, setStuck] = useState(false)
-  useEffect(() => {
-    let frame = 0
-    // Shown between two moments: the sentence under the title has gone up under the navbar, and
-    // the saucer and the layers haven't yet (so it's gone before the next section comes up).
-    const update = () => {
-      frame = 0
-      const sentinel = sentinelRef.current
-      const layout = layoutRef.current
-      if (!sentinel || !layout) return
-      const navbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navbar-height')) || 64
-      const box = layout.getBoundingClientRect()
-      // Phones and tablets: the saucer's box comes right after the sentence, so the pill would sit on
-      // its caption and then on the layer switch people tap; it waits until that whole box has gone
-      // up, and shows over the layer's card below it.
-      // Phones put the layer's card first and the saucer under it (global.css), so there the pill
-      // comes back as on wide screens, once the sentence has gone up (it lets taps through).
-      const narrow = window.matchMedia('(min-width: 721px) and (max-width: 860px)').matches
-      const drawing = layout.firstElementChild as HTMLElement | null
-      const from = narrow && drawing ? drawing.getBoundingClientRect().bottom - 48 : sentinel.getBoundingClientRect().top
-      const on = from < navbar && box.bottom > navbar + 60
-      setStuck((current) => (current === on ? current : on))
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
-
   // Scroll-spy: the layer nearest the reading line (a little above the middle of the screen)
   // lights, so scrolling through the list walks the saucer down its plates. Only while the section
   // is on screen, and only when the nearest layer changes.
@@ -125,15 +86,7 @@ function BuildSection() {
     <section ref={sectionRef} id="build" className={hint ? 'section build build--hint' : 'section build'}>
       <SectionTitle label={LABEL} title={capabilitiesPrinciple.title} accent={capabilitiesPrinciple.accent} />
       <p className="build__lead">{buildLead}</p>
-      {/* Once the title and its sentence have scrolled up under the navbar, the small title comes
-          back as a pill just under it, and stays there while the rest of the section is read (it
-          leaves with the section). The sentinel, right after the sentence, tells when. Takes no
-          room in the page; a copy, so hidden from screen readers. */}
-      <span ref={sentinelRef} className="build__sentinel" aria-hidden="true" />
-      <div className="build__pin" aria-hidden="true">
-        <p className={stuck ? 'eyebrow build__label build__label--on' : 'eyebrow build__label'}>{LABEL}</p>
-      </div>
-      <div ref={layoutRef} className="build__layout">
+      <div className="build__layout">
         <div className="build__drawing">
           <HeroMark layer={layer} onLayer={setLayer} />
         </div>

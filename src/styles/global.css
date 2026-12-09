@@ -11539,54 +11539,6 @@ a {
    pointer, click or a plate) gets a soft panel and a lit node. On wide screens the saucer stays in
    view beside the list.
    ================================================================================================ */
-/* The small title's pill (BuildSection.tsx): after the title and its sentence have scrolled up
-   under the navbar, "What we do · How we help" fades in just under it and stays while the section
-   is read. The pin takes no room (height 0) and sticks; the pill hangs from it. It's the section's
-   own child, so it leaves with the section. */
-.build__sentinel {
-  display: block;
-  height: 1px;
-  margin-top: -1px;
-}
-
-.build__pin {
-  position: sticky;
-  top: calc(var(--navbar-height, 64px) + 8px);
-  z-index: 6;
-  height: 0;
-  pointer-events: none;
-}
-
-.build__label {
-  position: absolute;
-  top: 0;
-  left: -12px;
-  width: max-content;
-  padding: 6px 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 45%);
-  opacity: 0;
-  translate: 0 -6px;
-  transition:
-    opacity 0.25s,
-    translate 0.25s;
-}
-
-.build__label--on {
-  opacity: 1;
-  translate: none;
-}
-
-/* Phones and tablets: the boxes run edge to edge of the content there, so the pill lines up with
-   them instead of reaching past their left side. */
-@media (max-width: 860px) {
-  .build__label {
-    left: 0;
-  }
-}
-
 /* The one sentence under the title. */
 .build__lead {
   max-width: 46rem;
@@ -11613,8 +11565,8 @@ a {
 @media (min-width: 861px) {
   .build__drawing {
     position: sticky;
-    /* Under the navbar and the stuck small title. */
-    top: calc(var(--navbar-height, 64px) + 56px);
+    /* Just under the navbar. */
+    top: calc(var(--navbar-height, 64px) + 24px);
   }
 
   .build__drawing .layer-drawing svg {
@@ -15562,39 +15514,10 @@ html {
 
 /* ================================================================================================
    Phones: the anatomy says it can be tapped, and that its buttons change the card above it
-   (HeroMark.tsx, BuildSection.tsx). "· tap to explore" on the caption, a hint with an arrow up over
-   the buttons, buttons that look like buttons (tinted, outlined in the accent), a gentle nudge on
+   (HeroMark.tsx, BuildSection.tsx): buttons that look like buttons (tinted, outlined in the accent), a gentle nudge on
    them until the visitor first picks a layer, and a flash of the card's frame each time it changes.
    ================================================================================================ */
-.layer-figure__tap,
-.layer-hint {
-  display: none;
-}
-
 @media (max-width: 720px) {
-  .layer-figure__tap {
-    display: inline;
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  .layer-hint {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    margin: 0 0 8px;
-    text-align: center;
-    text-wrap: balance;
-    color: var(--accent);
-    font: 600 0.78rem/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  }
-
-  .layer-hint svg {
-    flex: none;
-    animation: layer-hint-up 1.6s ease-in-out infinite;
-  }
-
   .layer-switch {
     border-color: color-mix(in srgb, var(--accent) 45%, var(--switch-border));
     background: color-mix(in srgb, var(--accent) 5%, transparent);
@@ -15621,12 +15544,6 @@ html {
   }
 }
 
-@keyframes layer-hint-up {
-  50% {
-    translate: 0 -3px;
-  }
-}
-
 @keyframes layer-nudge {
   50% {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
@@ -15640,7 +15557,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer-hint svg,
   .layer-figure:not([data-touched]) .layer-switch input:not(:checked) + span {
     animation: none;
   }
