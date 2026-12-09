@@ -15559,3 +15559,93 @@ html {
     display: block;
   }
 }
+
+/* ================================================================================================
+   Phones: the anatomy says it can be tapped, and that its buttons change the card above it
+   (HeroMark.tsx, BuildSection.tsx). "· tap to explore" on the caption, a hint with an arrow up over
+   the buttons, buttons that look like buttons (tinted, outlined in the accent), a gentle nudge on
+   them until the visitor first picks a layer, and a flash of the card's frame each time it changes.
+   ================================================================================================ */
+.layer-figure__tap,
+.layer-hint {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .layer-figure__tap {
+    display: inline;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .layer-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 8px;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--accent);
+    font: 600 0.78rem/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  }
+
+  .layer-hint svg {
+    flex: none;
+    animation: layer-hint-up 1.6s ease-in-out infinite;
+  }
+
+  .layer-switch {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--switch-border));
+    background: color-mix(in srgb, var(--accent) 5%, transparent);
+  }
+
+  .layer-switch input:not(:checked) + span {
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* Until the first pick: the other buttons breathe, one after the other. */
+  .layer-figure:not([data-touched]) .layer-switch input:not(:checked) + span {
+    animation: layer-nudge 2.4s ease-in-out infinite;
+  }
+
+  .layer-figure:not([data-touched]) .layer-switch label:nth-of-type(2) input:not(:checked) + span { animation-delay: 0.3s; }
+  .layer-figure:not([data-touched]) .layer-switch label:nth-of-type(3) input:not(:checked) + span { animation-delay: 0.6s; }
+
+  /* The card's frame lights up as its layer changes. */
+  .mission__group[data-active] {
+    animation:
+      mission-swap 0.35s ease-out both,
+      mission-flash 0.9s ease-out;
+  }
+}
+
+@keyframes layer-hint-up {
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes layer-nudge {
+  50% {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+
+@keyframes mission-flash {
+  from {
+    box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-hint svg,
+  .layer-figure:not([data-touched]) .layer-switch input:not(:checked) + span {
+    animation: none;
+  }
+
+  .mission__group[data-active] {
+    animation: none;
+  }
+}

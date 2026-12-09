@@ -124,6 +124,13 @@ const glyphTurn = (turn: number) => `scale(1 ${SQUASH}) rotate(${turn}) scale(1 
 // BuildSection.tsx), and hearing which one the visitor picked here.
 function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number) => void } = {}) {
   const [selected, setSelected] = useState(0)
+  // Whether the visitor has picked a layer themselves yet: until then, on phones, the buttons
+  // nudge to say they can be tapped (global.css, data-touched).
+  const [touched, setTouched] = useState(false)
+  const pick = (i: number) => {
+    setTouched(true)
+    select(i)
+  }
   // How far the selected plate has turned right now (0 to 360, in degrees).
   const [turn, setTurn] = useState(0)
   const frame = useRef(0)
@@ -232,8 +239,14 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
   }
 
   return (
-    <figure className="layer-figure">
-      <figcaption>The anatomy of a product</figcaption>
+    <figure className="layer-figure" data-touched={touched || undefined}>
+      <figcaption>
+        The anatomy of a product
+        {/* Phones only (global.css): says the drawing can be tapped. */}
+        <span className="layer-figure__tap" aria-hidden="true">
+          · tap to explore
+        </span>
+      </figcaption>
       <div ref={drawingRef} className={assembling ? 'layer-drawing layer-drawing--assemble' : 'layer-drawing'}>
         {/* Pointer shortcut only: the radio buttons below are the accessible way to choose a layer.
             A stack of see-through layers, one drawing: the shadow, the beam, then each plate (bottom
@@ -344,7 +357,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
                         under the pointer is always the one selected. (When the drawing itself was
                         clicked, a plate could move out from under the pointer mid-click and the
                         plate behind it got the click.) */}
-                    <path className="plate-hit" d={`${still.face} ${still.side}`} onClick={() => select(i)} />
+                    <path className="plate-hit" d={`${still.face} ${still.side}`} onClick={() => pick(i)} />
                   </g>
                   </g>
                   </g>
@@ -354,11 +367,19 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
           )
         })}
       </div>
+      {/* Phones only (global.css): the layer's card sits above the saucer, so this says the
+          buttons change it. */}
+      <p className="layer-hint" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14" focusable="false">
+          <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Tap a layer to see it in the card above
+      </p>
       <fieldset className="layer-switch">
         <legend className="sr-only">Explore an application layer</legend>
         {layers.map((layer, i) => (
           <label key={layer.name}>
-            <input type="radio" name="app-layer" checked={selected === i} onChange={() => select(i)} />
+            <input type="radio" name="app-layer" checked={selected === i} onChange={() => pick(i)} />
             <span>{layer.name}</span>
           </label>
         ))}
