@@ -7,8 +7,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { profile } from '../../data/profile.ts'
-import { heroLine } from '../../data/identity.ts'
-import AxihexCanvas from './AxihexCanvas.tsx'
+import { heroLine, heroTour } from '../../data/identity.ts'
+import AxihexCanvas, { type CanvasControl } from './AxihexCanvas.tsx'
 import { hasProducts } from '../products/shownProducts.ts'
 import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
@@ -149,6 +149,10 @@ function HomeHero() {
 
   // Brought back to the top: a new key builds the structure again, out of nothing.
   const [run, setRun] = useState(0)
+  // The tour under the shapes: which shape is showing (the canvas says), and a way to ask it for one.
+  const [step, setStep] = useState(0)
+  const canvasControl = useRef<CanvasControl | null>(null)
+  const tour = heroTour[step] ?? heroTour[0]
   // The headline's own replays (a new key plays its writing and windows again): with the structure
   // above, when you scroll back up to the very top, and by itself once, REPLAY_MS after arriving.
   const [titleRun, setTitleRun] = useState(0)
@@ -229,7 +233,38 @@ function HomeHero() {
     // id="home" lets the navbar link "/#home" scroll here.
     <section id="home" ref={heroRef} className="canvas-hero" aria-labelledby="home-title">
       <div className="canvas-hero__stage">
-        <AxihexCanvas key={run} progress={progress} />
+        <AxihexCanvas key={run} progress={progress} onStep={setStep} control={canvasControl} />
+
+        {/* The tour: what the shape showing means, in one line that leads to where it lives on the
+            site, and a dot per shape (the one showing lit) to go to any of them. Comes in once the
+            headline has had its moment (global.css, .hero-tour). */}
+        <nav className="hero-tour" aria-label="What Axihex does">
+          <Link
+            key={step}
+            to={tour.products && hasProducts ? '/#products' : tour.to}
+            state={tour.state}
+            className="hero-tour__card"
+          >
+            <strong className="hero-tour__title">{tour.title}</strong>
+            <span className="hero-tour__text">
+              {tour.text} <span aria-hidden="true">→</span>
+            </span>
+          </Link>
+          <div className="hero-tour__dots">
+            {heroTour.map((item, i) => (
+              <button
+                key={item.title}
+                type="button"
+                className="hero-tour__dot"
+                aria-label={item.title}
+                aria-current={i === step || undefined}
+                onClick={() => canvasControl.current?.jump(i)}
+              >
+                <i />
+              </button>
+            ))}
+          </div>
+        </nav>
 
         <div className="canvas-hero__text">
           <p className="eyebrow canvas-hero__label">

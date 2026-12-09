@@ -21,6 +21,22 @@ const LABEL = 'What we do · How we help'
 
 function BuildSection() {
   const [layer, setLayer] = useState(0)
+  // Tapping the layer's card on phones and tablets (where it's one box showing the chosen layer):
+  // the saucer spins that layer's plate and flashes its button (HeroMark.tsx, poke).
+  const [poke, setPoke] = useState(0)
+  // The card itself answers the tap too: a quick press (global.css, mission--pressed). Restarted on
+  // each tap, even a quick second one.
+  const [cardPressed, setCardPressed] = useState(false)
+  const pressTimer = useRef(0)
+  const pressCard = () => {
+    window.clearTimeout(pressTimer.current)
+    setCardPressed(false)
+    requestAnimationFrame(() => {
+      setCardPressed(true)
+      pressTimer.current = window.setTimeout(() => setCardPressed(false), 450)
+    })
+  }
+  useEffect(() => () => window.clearTimeout(pressTimer.current), [])
 
   // A short "you can click these" hint: when the section scrolls up into view (scrolling down,
   // not back up), a light sweeps once across each layer group and each layer button. It's reset
@@ -42,6 +58,39 @@ function BuildSection() {
     )
     observer.observe(section)
     return () => observer.disconnect()
+  }, [])
+
+  // The small title's pill (see the render below), on wide screens only.
+  const sentinelRef = useRef<HTMLSpanElement>(null)
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const [stuck, setStuck] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    // Shown between two moments: the sentence under the title has gone up under the navbar, and
+    // the saucer and the layers haven't yet (so it's gone before the next section comes up).
+    // Phones and tablets never show it (global.css hides it there too).
+    const wide = window.matchMedia('(min-width: 861px)')
+    const update = () => {
+      frame = 0
+      const sentinel = sentinelRef.current
+      const layout = layoutRef.current
+      if (!sentinel || !layout) return
+      const navbar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navbar-height')) || 64
+      const on =
+        wide.matches && sentinel.getBoundingClientRect().top < navbar && layout.getBoundingClientRect().bottom > navbar + 60
+      setStuck((current) => (current === on ? current : on))
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(frame)
+    }
   }, [])
 
   // Scroll-spy: the layer nearest the reading line (a little above the middle of the screen)
@@ -86,11 +135,19 @@ function BuildSection() {
     <section ref={sectionRef} id="build" className={hint ? 'section build build--hint' : 'section build'}>
       <SectionTitle label={LABEL} title={capabilitiesPrinciple.title} accent={capabilitiesPrinciple.accent} />
       <p className="build__lead">{buildLead}</p>
-      <div className="build__layout">
+      {/* Wide screens: once the title and its sentence have scrolled up under the navbar, the
+          small title comes back as a pill just under it, and stays there while the rest of the
+          section is read (it leaves with the section). The sentinel, right after the sentence,
+          tells when. Takes no room in the page; a copy, so hidden from screen readers. */}
+      <span ref={sentinelRef} className="build__sentinel" aria-hidden="true" />
+      <div className="build__pin" aria-hidden="true">
+        <p className={stuck ? 'eyebrow build__label build__label--on' : 'eyebrow build__label'}>{LABEL}</p>
+      </div>
+      <div ref={layoutRef} className="build__layout">
         <div className="build__drawing">
-          <HeroMark layer={layer} onLayer={setLayer} />
+          <HeroMark layer={layer} onLayer={setLayer} poke={poke} />
         </div>
-        <div className="mission">
+        <div className={cardPressed ? 'mission mission--pressed' : 'mission'}>
           {appLayers.map((appLayer, li) => (
             <div
               key={appLayer.name}
@@ -105,7 +162,13 @@ function BuildSection() {
                 if (event.pointerType === 'mouse') setLayer(li)
               }}
               // The whole group is a big target for the pointer; the heading is the real button.
-              onClick={() => setLayer(li)}
+              onClick={() => {
+                if (li === layer && window.matchMedia('(max-width: 860px)').matches) {
+                  setPoke((n) => n + 1)
+                  pressCard()
+                }
+                else setLayer(li)
+              }}
             >
               <button type="button" className="mission__head" aria-pressed={li === layer}>
                 {/* The layer's node on the spine: a hexagon, like its plate. */}

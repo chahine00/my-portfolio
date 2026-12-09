@@ -1,24 +1,26 @@
 // The Studio page (/studio, "Studio" in the navbar): what Axihex is, told as a story, opportunity
 // first. The home page's and the navbar's "Inside Axihex" lead here.
-//   1. The right idea. The right time. Built right.: what Axihex does
+//   1. The right time. The right idea. Built right.: what Axihex does
 //   2. How we think, in the same opening section under the title: when, what and how (opportunity,
 //      product, engineering), each with its question, points and its part of the title
-//   2b. The three things Axihex makes
-//   2c. How Axihex works: the Axihex engine (what goes in, what comes out), which turns into the five
+//   2b. The three things Axihex makes, our own products first; then where those products live
+//       (with our name, or with its own), right after them
+//   3. What we build: the five skills, and the axihex.build(…) line typing what we build
+//   3b. How Axihex works: the Axihex engine (what goes in, what comes out), which turns into the five
 //       pillars as you scroll (StudioEngine.tsx); then "Inside Axihex", the five pillars' honeycomb
 //       (About.tsx)
-//   3. What we build: the five skills, and where the products live (with or without our name)
 //   4. Have an idea? The philosophy, the invitation, and what "independent" means
+// The order: what we make, then what we build, then how we work, then why, then the invitation.
 // Text: src/data/identity.ts. Writing rule: plain words, no slogans, nothing presented as launched
 // before it is.
 
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import SectionTitle from '../../components/SectionTitle.tsx'
 import GradientText from '../../components/GradientText.tsx'
 import AxihexMark from '../../components/AxihexMark.tsx'
 import Icon from '../../components/Icon.tsx'
-import { channels, offerings, philosophy, studioLead, thinking } from '../../data/identity.ts'
+import { buildPhrases, channels, offerings, philosophy, studioLead, thinking } from '../../data/identity.ts'
 import { STUDIO_DESCRIPTION, STUDIO_TITLE } from '../../data/seo.ts'
 import { useDocumentTitle } from '../../utils/useDocumentTitle.ts'
 import Capabilities from './Capabilities.tsx'
@@ -28,11 +30,32 @@ import BackLink from '../../components/BackLink.tsx'
 import ScrollUpBack from '../../components/ScrollUpBack.tsx'
 import { useBack } from '../../utils/pageHistory.ts'
 import { hasProducts } from '../products/shownProducts.ts'
+import { longestOf, useTypingLoop } from './typing.ts'
 
 function StudioPage() {
   useDocumentTitle(STUDIO_TITLE, { description: STUDIO_DESCRIPTION })
   // The way back to the page you came from (the home page if there's none).
   const back = useBack('/studio', '/')
+  // The axihex.build(…) line under What we build.
+  const typed = useTypingLoop(buildPhrases)
+
+  // The sum under the lenses: it plays once, as it comes into view (global.css, .lens-sum--on).
+  const sumRef = useRef<HTMLDivElement>(null)
+  const [sumOn, setSumOn] = useState(false)
+  useEffect(() => {
+    const sum = sumRef.current
+    if (!sum) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setSumOn(true)
+        observer.disconnect()
+      },
+      { threshold: 0.6 },
+    )
+    observer.observe(sum)
+    return () => observer.disconnect()
+  }, [])
 
   // Open at the top, not where the previous page was scrolled to.
   useLayoutEffect(() => {
@@ -55,8 +78,11 @@ function StudioPage() {
         <BackLink back={back} className="hero__back" />
         <p className="eyebrow">The studio</p>
         <h1 className="identity__title">
-          {/* One sentence per line. */}
-          The right idea. The right time.
+          {/* Wide screens: the two conditions on one line, the result under them. Phones: one
+              sentence per line, the two conditions smaller and quieter, "Built right." big
+              (global.css, .identity__setup), so it reads as setup, then payoff. */}
+          <span className="identity__setup">The right time.</span>{' '}
+          <span className="identity__setup">The right idea.</span>
           <br />
           <GradientText text="Built right." />
         </h1>
@@ -66,9 +92,9 @@ function StudioPage() {
             each with its question, its points, and at its foot its part of the title. Then the
             note for clients. "approach": where links to how we think land. */}
         <div id="approach" className="approach">
-        <ul className="lenses">
+        <ul className={sumOn ? 'lenses lenses--summed' : 'lenses'}>
           {thinking.lenses.map((lens) => (
-            <li key={lens.title} className="lens">
+            <li key={lens.title} className="lens" style={{ '--k': thinking.lenses.indexOf(lens) } as React.CSSProperties}>
               <span className="trait__icon" aria-hidden="true">
                 <Icon name={lens.icon} size={20} />
               </span>
@@ -80,11 +106,39 @@ function StudioPage() {
                   <li key={question}>{question}</li>
                 ))}
               </ul>
-              {/* Its part of "The right idea. The right time. Built right." */}
+              {/* Its part of "The right time. The right idea. Built right." */}
               <p className="lens__motto">{lens.motto}</p>
             </li>
           ))}
         </ul>
+        {/* The sum: the three mottos at the cards' feet are the page's title. A thin line drops
+            from each card (wide screens), the three join into one, and the title builds under
+            them, part by part, each with its question word (when, what, how) under it; each
+            card's motto lights as its line leaves it. Plays once, as it comes into view. */}
+        <div
+          ref={sumRef}
+          className={sumOn ? 'lens-sum lens-sum--on' : 'lens-sum'}
+          aria-label={`Together: ${thinking.lenses.map((lens) => lens.motto).join(' ')}`}
+        >
+          <div className="lens-sum__wires" aria-hidden="true">
+            {thinking.lenses.map((lens, k) => (
+              <i key={lens.title} style={{ '--k': k } as React.CSSProperties} />
+            ))}
+          </div>
+          <span className="lens-sum__stem" aria-hidden="true" />
+          <p className="lens-sum__title" aria-hidden="true">
+            {thinking.lenses.map((lens, k) => (
+              <span
+                key={lens.title}
+                className={k === thinking.lenses.length - 1 ? 'lens-sum__part lens-sum__part--last' : 'lens-sum__part'}
+                style={{ '--k': k } as React.CSSProperties}
+              >
+                <span className="lens-sum__words">{lens.motto}</span>
+                <small>{lens.word}</small>
+              </span>
+            ))}
+          </p>
+        </div>
         {/* Clients and founders: we help plan their idea with the same product thinking. */}
         <p className="thinking-client">
           <strong>For your idea:</strong> {thinking.clients}
@@ -107,15 +161,8 @@ function StudioPage() {
         </ul>
       </section>
 
-      {/* 2c. How Axihex works: in, through the studio, out; it turns into the five pillars, and
-          the honeycomb opens right after ("Inside Axihex"). */}
-      <StudioEngine />
-      <About />
-
-      {/* 3. What we build: the five skills, then where the products live. */}
-      <section id="capabilities" className="section">
-        <SectionTitle label="What we build · Build" title="Focused in engineering." accent="Flexible in what we build." />
-        <Capabilities hideTitle />
+      {/* 2b'. Where Axihex Originals live, right after them: with our name, or with its own. */}
+      <section className="section brand-section" aria-label="Where Axihex Originals live">
         <div className="channels" id="brand">
           <div className="channels__text">
             <h3>With our name, or with its own.</h3>
@@ -140,6 +187,30 @@ function StudioPage() {
           </ul>
         </div>
       </section>
+
+      {/* 3. What we build: the five skills, and the axihex.build(…) line. */}
+      <section id="capabilities" className="section">
+        {/* "build" said once: in the label (the Build pillar's place), not again in the title. */}
+        <SectionTitle label="What we build" title="Focused in engineering." accent="Flexible in what we make." />
+        <Capabilities hideTitle />
+        {/* A line of "code" that keeps typing what Axihex builds, as the value it brings. Screen
+            readers get the list once. */}
+        <p className="hero__code build-code" aria-label={`Axihex builds ${buildPhrases.join(', ')}`}>
+          <span className="hero__code-ghost" aria-hidden="true">
+            &gt; axihex.build('{longestOf(buildPhrases)}')
+          </span>
+          <span aria-hidden="true">
+            <span className="hero__code-prompt">&gt;</span> axihex.build(<span className="hero__code-string">'{typed}</span>
+            <span className="hero__code-caret" />
+            <span className="hero__code-string">'</span>)
+          </span>
+        </p>
+      </section>
+
+      {/* 3b. How Axihex works: in, through the studio, out; it turns into the five pillars, and
+          the honeycomb opens right after ("Inside Axihex"). */}
+      <StudioEngine />
+      <About />
 
       {/* 4. The invitation: the philosophy, then the page's question, turned to the visitor. */}
       <section id="studio-contact" className="section studio-cta">

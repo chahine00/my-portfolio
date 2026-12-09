@@ -361,6 +361,40 @@ function honeycomb(n: number): Vec {
 
 const FORMS = [mark, lightbulb, smartphone, browser, controller, honeycomb]
 
+// --- What each shape says on itself while it holds (the hero's tour, HomeHero.tsx, says the rest
+// under it). Drawn with the shape, so they turn with it. "at": the spot on the shape, in its own
+// units. A label with dx/dy hangs off a thin line from that spot (dx/dy: where the line ends, in
+// screen pixels); "inside" sits on the spot itself, on a small backing so it reads over the lines.
+// In FORMS order.
+type Callout = { at: V3; text: string; dx?: number; dy?: number; inside?: boolean }
+
+// A spot on the honeycomb (its flat x, y) where it ends up once rippled and tilted (as honeycomb()).
+function honeyAt(x: number, y: number): V3 {
+  const z = Math.sin(Math.hypot(x, y) * 5) * 0.16
+  return [x * 0.78, (y * 0.55 + z * 0.8) * 0.8, (y * 0.85 - z * 0.5) * 0.8]
+}
+
+const CALLOUTS: Callout[][] = [
+  // The mark: its own name is already on it.
+  [],
+  // An idea: the first questions we ask about it.
+  [
+    { at: [-0.545, -0.4, 0.06], text: 'who it’s for', dx: -26, dy: -16 },
+    { at: [0.545, -0.4, 0.06], text: 'version one', dx: 26, dy: -16 },
+  ],
+  [
+    { at: [-0.47, -0.4, 0.07], text: 'iOS', dx: -24, dy: -12 },
+    { at: [0.47, 0.3, 0.07], text: 'Android', dx: 24, dy: 12 },
+  ],
+  [{ at: [0.15, -0.625, 0.05], text: 'axihex.com', inside: true }],
+  [{ at: [0.55, -0.4, 0.09], text: 'made by Axihex', dx: 22, dy: -20 }],
+  // One studio: the five pillars (the Studio page's honeycomb), around the middle.
+  ['Explore', 'Build', 'Showcase', 'Share', 'Grow'].map((text, k) => {
+    const a = ((-90 + k * 72) * Math.PI) / 180
+    return { at: honeyAt(Math.cos(a) * 0.85, Math.sin(a) * 0.85), text, inside: true }
+  }),
+]
+
 // While developing: ?form=3 starts on that form (0 = the Axihex mark), to look at one without waiting.
 const FIRST_FORM = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('form')) || 0 : 0
 
@@ -437,7 +471,9 @@ function starsIn(w: number, top: number, h: number) {
 
 const EMERGE_S = 2.6 // the first build, out of nothing
 const HOLD_S = 3.8 // how long a form stays, slowly turning
-const FIRST_HOLD_S = 1.8 // the opening form (the Axihex mark): a moment to read it, then on to the rest
+// The opening form (the Axihex mark) holds as long as every other, its tour line under it (HomeHero.tsx),
+// the same as each time the cycle comes back to it.
+const FIRST_HOLD_S = HOLD_S
 const MORPH_S = 3 // how long it takes to dissolve and reassemble as the next (each point's own share)
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
@@ -446,10 +482,13 @@ const easeOutBack = (t: number) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2
 
 // Where the structure sits: to the right of the headline on wide screens, above it on phones.
 // "room": on narrow screens, the height free above the words (they sit low there), so the
-// structure fits between the navbar and the label on any phone, whatever its height.
+// structure fits between the navbar and the label on any phone, whatever its height. On wide
+// screens, how far down it may reach: the tour's top (it sits level with the buttons).
 function placement(w: number, h: number, room = h * 0.5) {
   const wide = w >= 900
-  if (wide) return { cx: w * 0.66, cy: h * 0.5, scale: Math.min(w * 0.27, h * 0.36) }
+  // Wide screens: the shapes' part of the centered box (shapesPart), in the height above the tour
+  // (HomeHero.tsx).
+  if (wide) return { cx: shapesPart(w).cx, cy: room / 2 + 6, scale: Math.min(w * 0.24, room * 0.46) }
   // Narrow screens: the sculpture fills the space above the words. Phones (under 721px) get it
   // bigger, as their words are set smaller (global.css) to make the room.
   if (w <= 720) return { cx: w * 0.5, cy: room / 2 + 4, scale: Math.min(w * 0.47, room * 0.46) }
@@ -459,6 +498,8 @@ function placement(w: number, h: number, room = h * 0.5) {
 interface Colors {
   a: string
   b: string
+  text: string
+  bg: string
   dark: boolean
 }
 
@@ -467,16 +508,52 @@ function readColors(): Colors {
   const bg = style.getPropertyValue('--bg').trim()
   // Dark backgrounds start with a low first hex digit (#0d1117); light ones are near white.
   const dark = /^#[0-3]/i.test(bg)
-  return { a: style.getPropertyValue('--accent').trim() || '#6366f1', b: style.getPropertyValue('--accent-2').trim() || '#06b6d4', dark }
+  return {
+    a: style.getPropertyValue('--accent').trim() || '#6366f1',
+    b: style.getPropertyValue('--accent-2').trim() || '#06b6d4',
+    text: style.getPropertyValue('--text').trim() || '#e6edf3',
+    bg: bg || '#0d1117',
+    dark,
+  }
+}
+
+// The tour under the shapes (HomeHero.tsx): told which shape is showing, and able to ask for one.
+export interface CanvasControl {
+  // Flow from whatever shows now into shape k (FORMS order), then carry on from there.
+  jump: (k: number) => void
 }
 
 interface Props {
   // How far the hero has scrolled away, 0 → 1 (HomeHero.tsx keeps it up to date).
   progress: MutableRefObject<number>
+  // Which shape is showing (FORMS order), each time it changes (halfway through a change).
+  onStep?: (k: number) => void
+  control?: MutableRefObject<CanvasControl | null>
 }
 
-function AxihexCanvas({ progress }: Props) {
+// Narrow screens: the height kept free under the shapes for the tour (HomeHero.tsx, global.css).
+const TOUR_ROOM = 78
+// Wide screens: the hero is one centered box (global.css, --hero-box on .canvas-hero__text): the
+// words fill its left WORDS_SHARE, the shapes the rest, so the two sides sit together in the middle
+// of the screen with even margins. Here: the shapes' part of it (its middle, and how far each way).
+const BOX_MAX = 1160
+const WORDS_SHARE = 0.54
+function shapesPart(w: number) {
+  const pad = Math.min(64, Math.max(20, w * 0.05))
+  const box = Math.min(w - 2 * pad, BOX_MAX)
+  const left = (w - box) / 2 + box * WORDS_SHARE + 24
+  const right = (w + box) / 2
+  return { cx: (left + right) / 2, half: (right - left) / 2 - 8 }
+}
+// Wide screens: how far down the stage the words' middle sits (global.css, .canvas-hero__text top).
+const WORDS_AT = 0.53
+
+function AxihexCanvas({ progress, onStep, control }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const onStepRef = useRef(onStep)
+  useEffect(() => {
+    onStepRef.current = onStep
+  })
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -618,10 +695,29 @@ function AxihexCanvas({ progress }: Props) {
       // Its offset in the stage, which the canvas fills: unmoved by the scroll's own nudge.
       const words = canvas!.parentElement?.querySelector<HTMLElement>('.canvas-hero__text')
       room = words ? Math.max(h * 0.3, words.offsetTop - 12) : h * 0.5
+      // Narrow screens: the tour sits between the shapes and the words, so the shapes keep clear of it.
+      if (w < 900) room = Math.max(h * 0.25, room - TOUR_ROOM)
+      // Wide screens: the tour's title and line are centered level with the buttons' middle (the
+      // words sit at WORDS_AT, moved up by half their height; global.css centers the card on
+      // --tour-y), and the shapes stay above it.
+      let tourMid = 0
+      if (w >= 900) {
+        const actions = words?.querySelector<HTMLElement>('.canvas-hero__actions')
+        if (words && actions) {
+          const wordsTop = h * WORDS_AT - words.offsetHeight / 2
+          tourMid = wordsTop + actions.offsetTop + actions.offsetHeight / 2
+        } else tourMid = h * 0.75
+        const card = canvas!.parentElement?.querySelector<HTMLElement>('.hero-tour__card')
+        room = Math.max(h * 0.4, tourMid - (card?.offsetHeight || 52) / 2 - 16)
+      }
       const count = phone ? 260 : w < 1200 ? 400 : 520
       if (count !== n) build(count)
       // Across the structure itself, indigo at the top left to cyan.
       const { cx: gx, cy: gy, scale: gr } = placement(w, h, room)
+      // Where the tour goes (global.css, .hero-tour): under the shapes, centered on them.
+      const stage = canvas!.parentElement
+      stage?.style.setProperty('--tour-x', `${Math.round(gx)}px`)
+      stage?.style.setProperty('--tour-y', `${Math.round(w >= 900 ? tourMid : room + 4)}px`)
       gradient = ctx!.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr)
       gradient.addColorStop(0, colors.a)
       gradient.addColorStop(1, colors.b)
@@ -748,12 +844,26 @@ function AxihexCanvas({ progress }: Props) {
     let ovx = new Float32Array(0)
     let ovy = new Float32Array(0)
     let playing = false // anything still pushed out
+    // Where each point is right now, in the shapes' own units (before turning): what a jump flows
+    // out of, so asking for another shape mid-change never makes the points snap.
+    let now3 = new Float32Array(0)
+    // The cycle's clock: "epoch" is when step 0 began (counted in the cycle's time), "kBase" the shape
+    // of step 0. A jump resets both; "snap" then holds where the points were, flowing into the new
+    // shape, and "snapForm" the shape it was nearest (for its size on screen).
+    let epoch = EMERGE_S - (HOLD_S - FIRST_HOLD_S)
+    let kBase = FIRST_FORM
+    let snap: Vec | null = null
+    let snapForm = 0
+    let lastT = 0
+    let shown = -1 // the shape last reported (onStep)
+    let showing = FIRST_FORM % FORMS.length // the shape showing in the latest frame
 
     function draw(now: number) {
       if (start < 0) last = start = now
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const t = still ? 999 : (now - start) / 1000
+      lastT = t
       const p = still ? 0 : clamp01(progress.current)
       // The real stars come in over the hero's last stretch (global.css, same numbers), while the
       // points that became them fade, so the two hand over without a flicker.
@@ -768,6 +878,8 @@ function AxihexCanvas({ progress }: Props) {
         oy = new Float32Array(n)
         ovx = new Float32Array(n)
         ovy = new Float32Array(n)
+        now3 = new Float32Array(n * 3)
+        snap = null
       }
 
       // Play: this frame's sweep and burst, then the springs. Weaker as the hero scrolls away, so
@@ -789,13 +901,22 @@ function AxihexCanvas({ progress }: Props) {
       // The first form only shows briefly before moving on, so from the start it reads as many
       // shapes, not one: counted as if its hold had already mostly passed.
       const cycle = HOLD_S + MORPH_S
-      const since = Math.max(0, t - EMERGE_S) + (HOLD_S - FIRST_HOLD_S)
+      const since = Math.max(0, Math.max(t, EMERGE_S) - epoch)
       const step = Math.floor(since / cycle)
-      const k = step + FIRST_FORM
+      const k = step + kBase
       const inCycle = since - step * cycle
-      const from = k % FORMS.length
+      const flowing = !!snap && step === 0
+      if (snap && step > 0) snap = null
+      // "from" sizes and places it; "A" is where the points come from (a jump: where they were).
+      const from = flowing ? snapForm : k % FORMS.length
       const to = (k + 1) % FORMS.length
       const morphing = still ? 0 : clamp01((inCycle - HOLD_S) / MORPH_S)
+      // A jump names its shape right away (the tour answers the click at once).
+      showing = flowing || morphing > 0.5 ? to : from
+      if (showing !== shown) {
+        shown = showing
+        onStepRef.current?.(showing)
+      }
 
       // Turning: a slow sway from side to side (never edge-on, so the phone, the browser and the
       // controller stay readable), a spin added as it separates, and a subtle lean toward the pointer.
@@ -818,7 +939,9 @@ function AxihexCanvas({ progress }: Props) {
       const base = placement(w, h, room)
       const fitScale = (f: number) => {
         const b = bounds[f]
-        if (!b || w >= 900) return base.scale
+        if (!b) return base.scale
+        // Wide: inside its half of the screen, with a margin.
+        if (w >= 900) return Math.min(base.scale, shapesPart(w).half / b.halfW, (room / 2 - 8) / b.halfH)
         return Math.min(base.scale, (w / 2 - 16) / b.halfW, (room / 2 - 6) / b.halfH)
       }
       // Its middle follows the sway, not the spin it gains as it flies apart: the centering then
@@ -837,7 +960,15 @@ function AxihexCanvas({ progress }: Props) {
       // Kept as it flies apart (no slide as the scroll begins); the points still land on their
       // stars, which they fly to wherever they start from.
       const cx = base.cx - (mFrom.x + (mTo.x - mFrom.x) * blend) * scale
-      const cy = base.cy - (mFrom.y + (mTo.y - mFrom.y) * blend) * scale
+      // Each shape rests just above the tour, whatever its height, so a flat one (the controller,
+      // the honeycomb) doesn't float far above the caption.
+      const restY = (f: number) => {
+        const b = bounds[f]
+        if (!b) return base.cy
+        const half = fitScale(f) * b.halfH
+        return Math.max(half + 8, room - (w < 900 ? 4 : 10) - half)
+      }
+      const cy = restY(from) + (restY(to) - restY(from)) * blend - (mFrom.y + (mTo.y - mFrom.y) * blend) * scale
       const breathe = (1 + Math.sin(t * 0.6) * 0.02) * (1 + near * 0.05)
 
       // The pointer, followed smoothly; its pull fades when it rests.
@@ -847,7 +978,7 @@ function AxihexCanvas({ progress }: Props) {
       const reach = Math.min(w, h) * 0.22
       const bend = pointer.inside ? 8 + pointer.energy * 22 : 0
 
-      const A = forms[from]
+      const A = flowing && snap ? snap : forms[from]
       const B = forms[to]
       for (let i = 0; i < n; i++) {
         const j = i * 3
@@ -866,6 +997,9 @@ function AxihexCanvas({ progress }: Props) {
         x = x * grow * breathe + (seeds[j + 1] - 0.5) * loose
         y = y * grow * breathe + (seeds[j + 2] - 0.5) * loose
         z = z * grow * breathe + (delay - 0.5) * loose
+        now3[j] = x / breathe
+        now3[j + 1] = y / breathe
+        now3[j + 2] = z / breathe
         const star = starOf[i]
         // Separating: the two halves move apart and the points scatter in depth (those without a
         // star; the others fly to theirs, below).
@@ -997,7 +1131,7 @@ function AxihexCanvas({ progress }: Props) {
       // The lines let go as it flies apart.
       const held = 1 - clamp01(p / 0.45)
       ctx!.lineWidth = 0.8
-      drawLines(linesOf(from), (1 - morphing) * held)
+      if (!flowing) drawLines(linesOf(from), (1 - morphing) * held)
       drawLines(linesOf(to), morphing * held)
 
       // The points, bigger and brighter nearer the eye.
@@ -1025,6 +1159,76 @@ function AxihexCanvas({ progress }: Props) {
           ctx!.drawImage(glow, sx[i] - size / 2, sy[i] - size / 2, size, size)
         }
       }
+      // What the shape says on itself (CALLOUTS): only while it holds, settled, and gone as the
+      // hero scrolls away.
+      const labels = flowing ? [] : CALLOUTS[from]
+      const say = still
+        ? 1
+        : clamp01((inCycle - 0.5) / 0.6) * clamp01((HOLD_S - 0.2 - inCycle) / 0.5) * clamp01((t - EMERGE_S) / 0.6) * (1 - clamp01(p / 0.2))
+      if (labels.length && say > 0.02) {
+        const project = (v: V3) => {
+          const x = v[0] * breathe
+          const y = v[1] * breathe
+          const z = v[2] * breathe
+          const x1 = x * cosY - z * sinY
+          const z1 = x * sinY + z * cosY
+          const y1 = y * cosX - z1 * sinX
+          const z2 = y * sinX + z1 * cosX
+          const k3 = camera / (camera + z2)
+          return [cx + x1 * scale * k3, cy + y1 * scale * k3]
+        }
+        ctx!.globalCompositeOperation = 'source-over'
+        const size = w < 720 ? 10.5 : 12
+        ctx!.font = `600 ${size}px ui-monospace, 'SF Mono', Menlo, Consolas, monospace`
+        ctx!.textBaseline = 'middle'
+        ctx!.lineWidth = 1
+        for (const c of labels) {
+          const [ax, ay] = project(c.at)
+          const tw = ctx!.measureText(c.text).width
+          if (c.inside) {
+            const bw = tw + 12
+            const bh = size + 8
+            ctx!.globalAlpha = say * 0.82
+            ctx!.fillStyle = colors.bg
+            ctx!.beginPath()
+            ctx!.roundRect(ax - bw / 2, ay - bh / 2, bw, bh, bh / 2)
+            ctx!.fill()
+            ctx!.globalAlpha = say * 0.7
+            ctx!.strokeStyle = colors.a
+            ctx!.stroke()
+            ctx!.globalAlpha = say
+            ctx!.fillStyle = colors.text
+            ctx!.textAlign = 'center'
+            ctx!.fillText(c.text, ax, ay + 0.5)
+            continue
+          }
+          const dx = c.dx ?? 0
+          const dir = dx < 0 ? -1 : 1
+          const ex = ax + dx
+          const ey = ay + (c.dy ?? 0)
+          ctx!.globalAlpha = say * 0.75
+          ctx!.strokeStyle = colors.b
+          ctx!.beginPath()
+          ctx!.moveTo(ax, ay)
+          ctx!.lineTo(ex, ey)
+          ctx!.lineTo(ex + dir * 10, ey)
+          ctx!.stroke()
+          ctx!.fillStyle = colors.b
+          ctx!.beginPath()
+          ctx!.arc(ax, ay, 2.4, 0, TAU)
+          ctx!.fill()
+          // The words after the line, kept on screen.
+          let tx = ex + dir * 14
+          if (dir < 0) tx = Math.max(tx, 6 + tw)
+          else tx = Math.min(tx, w - 6 - tw)
+          ctx!.globalAlpha = say
+          ctx!.fillStyle = colors.text
+          ctx!.textAlign = dir < 0 ? 'right' : 'left'
+          ctx!.fillText(c.text, tx, ey)
+        }
+        ctx!.textAlign = 'left'
+      }
+
       // The points that became stars: the stars' own size and color, coming in as they arrive and
       // handing over to the real ones at the end.
       if (p > 0 && stars.length) {
@@ -1083,6 +1287,9 @@ function AxihexCanvas({ progress }: Props) {
       if (still) draw(performance.now())
     })
     resized.observe(canvas)
+    // The words too: their height (fonts arriving, wrapping) moves the buttons the tour lines up with.
+    const wordsBox = canvas.parentElement?.querySelector<HTMLElement>('.canvas-hero__text')
+    if (wordsBox) resized.observe(wordsBox)
 
     glow = makeGlow()
     resize()
@@ -1103,6 +1310,28 @@ function AxihexCanvas({ progress }: Props) {
     })
     if (still) draw(performance.now())
     else schedule()
+    if (control) {
+      control.current = {
+        jump(target) {
+          const L = FORMS.length
+          if (still) {
+            // Animations off: straight to it.
+            kBase = target
+            epoch = 999
+            snap = null
+            draw(performance.now())
+            return
+          }
+          if (!n || target === showing) return
+          // From where the points are now, into the shape asked for (its change starts right away).
+          snap = now3.slice()
+          snapForm = showing
+          kBase = (target - 1 + L) % L
+          epoch = Math.max(lastT, EMERGE_S) - HOLD_S
+          schedule()
+        },
+      }
+    }
     window.addEventListener('pointermove', onPointer, { passive: true })
     window.addEventListener('pointerdown', onPointer, { passive: true })
     window.addEventListener('pointerdown', onPress, { passive: true })
@@ -1114,6 +1343,7 @@ function AxihexCanvas({ progress }: Props) {
 
     return () => {
       alive = false
+      if (control) control.current = null
       cancelAnimationFrame(frame)
       visibility.disconnect()
       themeWatch.disconnect()
@@ -1129,7 +1359,7 @@ function AxihexCanvas({ progress }: Props) {
       document.documentElement.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [progress])
+  }, [progress, control])
 
   return <canvas ref={canvasRef} className="axihex-canvas" aria-hidden="true" />
 }

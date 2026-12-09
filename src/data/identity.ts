@@ -16,7 +16,7 @@
 
 import type { IconName } from '../components/iconNames.ts'
 
-// The Studio page's opening (under "The right idea. The right time. Built right."): the five pillars
+// The Studio page's opening (under "The right time. The right idea. Built right."): the five pillars
 // as one story (explore, build, showcase, share, grow). Our own products lead; clients follow.
 // Writing rule for this page: plain words a visitor uses, no slogans ("transforming ideas",
 // "cutting-edge", "solutions"), and nothing presented as launched before it is.
@@ -29,6 +29,25 @@ export const studioLead =
 // SaaS, online stores, tools and playful experiences. Both sides of the studio in its last words:
 // our own (Axihex Originals) and yours (client work).
 export const heroLine = 'We design, engineer and launch digital products — our own and yours.'
+
+// The hero's shapes as a short tour (HomeHero.tsx, AxihexCanvas.tsx): one step per shape, in the
+// canvas's order (the mark, a bulb, a phone, a browser, a controller, a honeycomb). Each says what
+// the shape means in one line, and leads to where that lives on the site. "products": goes to the
+// products once there are some to show (else "to").
+export const heroTour: {
+  title: string
+  text: string
+  to: string
+  state?: { topic: Topic }
+  products?: boolean
+}[] = [
+  { title: 'Axihex', text: 'Independent software studio, Beirut', to: '/studio' },
+  { title: 'Your idea', text: 'We shape the first version with you', to: '/#contact', state: { topic: 'project' } },
+  { title: 'Mobile apps', text: 'iOS & Android, built once for both', to: '/#build' },
+  { title: 'Web apps', text: 'SaaS, online stores & dashboards', to: '/#build' },
+  { title: 'Axihex Originals', text: 'Our own apps, tools & games', to: '/studio', products: true },
+  { title: 'One studio', text: 'Explore · Build · Showcase · Share · Grow', to: '/studio' },
+]
 
 // The home page's proof strip, right under the hero: where the work has actually shipped, as small
 // icons after "Shipped to", then where the studio is. Keep it true and checkable on the site (the
@@ -73,10 +92,11 @@ export const offerings: { title: string; text: string; icon: IconName }[] = [
   { title: 'Studio notes', text: 'Experiments, engineering lessons, and things we learn along the way, shared on the blog.', icon: 'book' },
 ]
 
-// The Axihex philosophy, at the end of the Studio page: useful tools and playful experiences are
-// both worth building.
+// The Axihex philosophy, at the end of the Studio page: a product doesn't have to be used every day
+// to be worth making. One that becomes part of someone's routine, and one that's exactly right for
+// a single moment (a tool, an app, an experience, a game), are both worth building.
 export const philosophy =
-  'A tool can earn its place in someone’s daily routine. A game can be worth playing just once. Both are worth building.'
+  'Some products earn a place in someone’s everyday life. Others are just right for one moment. Both are worth building.'
 
 // The five pillars: the Studio page's honeycomb, in order around the hexagon (clockwise from the
 // top), with "Your idea" closing the cycle. Each one's panel shows its statement (always starting
@@ -171,7 +191,7 @@ export const capabilitiesPrinciple = { title: 'Focused in engineering.', accent:
 // "How we think" (Studio page, the Explore pillar in detail): three lenses, each a short line and the
 // questions it asks, then the note "For your idea:" (the same thinking for clients).
 // "word": When, What or How, the lens's big heading; "line": its one question, under it; then
-// "questions", its points; "motto": its part of "The right idea. The right time. Built right.", at
+// "questions", its points; "motto": its part of "The right time. The right idea. Built right.", at
 // the foot of its card. "title": the lens's name, small above the word.
 export const thinking: {
   lenses: { title: string; word: string; line: string; icon: IconName; questions: string[]; motto: string }[]
@@ -199,7 +219,7 @@ export const thinking: {
       word: 'How',
       line: 'How do we build it?',
       icon: 'code',
-      questions: ['How should we build it?', 'Which technologies fit?', 'What needs to scale?', 'How will we keep it secure and running well?'],
+      questions: ['What’s the right architecture?', 'Which technologies fit?', 'What needs to scale?', 'How will we keep it secure and running well?'],
       motto: 'Built right.',
     },
   ],
@@ -207,6 +227,17 @@ export const thinking: {
   clients:
     'Together, we define who it’s for, choose what belongs in the first version, and plan the launch.',
 }
+
+// The Studio page's code line, under What we build (StudioPage.tsx): axihex.build('…') types each
+// of these in turn. What we build, said as the value it brings: our own products first, the
+// visitor's idea last. Keep each short (it fits one line on a phone).
+export const buildPhrases = [
+  'products of our own',
+  'apps people return to',
+  'tools that just work',
+  'AI that saves hours',
+  'your idea, done right',
+]
 
 // "With our name, or with its own." (Studio page): where Axihex products live.
 export const channels: { title: string; text: string; icon: IconName }[] = [

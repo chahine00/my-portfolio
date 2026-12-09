@@ -121,8 +121,14 @@ const lightHex = smallHex(3.6)
 const glyphTurn = (turn: number) => `scale(1 ${SQUASH}) rotate(${turn}) scale(1 ${1 / SQUASH})`
 
 // layer / onLayer (optional): choosing a layer from outside (the capabilities beside it in
-// BuildSection.tsx), and hearing which one the visitor picked here.
-function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number) => void } = {}) {
+// BuildSection.tsx), and hearing which one the visitor picked here. poke (optional): each new
+// value spins the chosen plate again and flashes its button as if pressed (the layer's card was
+// tapped on a phone).
+function HeroMark({
+  layer,
+  onLayer,
+  poke,
+}: { layer?: number; onLayer?: (index: number) => void; poke?: number } = {}) {
   const [selected, setSelected] = useState(0)
   // Whether the visitor has picked a layer themselves yet: until then, on phones, the buttons
   // nudge to say they can be tapped (global.css, data-touched).
@@ -147,6 +153,16 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
   useEffect(() => {
     if (layer !== undefined && layer !== selectedRef.current) selectRef.current(layer)
   }, [layer])
+
+  // A poke: the chosen plate spins once more, and its button flashes as if pressed.
+  const [pressed, setPressed] = useState(false)
+  useEffect(() => {
+    if (!poke) return
+    selectRef.current(selectedRef.current)
+    setPressed(true)
+    const timer = window.setTimeout(() => setPressed(false), 450)
+    return () => window.clearTimeout(timer)
+  }, [poke])
 
   // The saucer comes together once the drawing is on screen (not while it's scrolled away), and
   // again each time the visitor is brought back to the top (a new "assembly" key replays it).
@@ -361,7 +377,7 @@ function HeroMark({ layer, onLayer }: { layer?: number; onLayer?: (index: number
           )
         })}
       </div>
-      <fieldset className="layer-switch">
+      <fieldset className={pressed ? 'layer-switch layer-switch--pressed' : 'layer-switch'}>
         <legend className="sr-only">Explore an application layer</legend>
         {layers.map((layer, i) => (
           <label key={layer.name}>
