@@ -161,6 +161,18 @@ function AxihexEngine() {
     return () => window.removeEventListener(BACK_AT_TOP_EVENT, replay)
   }, [])
 
+  // The runners (the light along the lines) move on a 1000 × 620 runway scaled to the drawing:
+  // "--es" is one unit of the grid in pixels.
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    const measure = () => engine.style.setProperty('--es', (engine.clientWidth / W).toFixed(4))
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(engine)
+    return () => resized.disconnect()
+  }, [run])
+
   const isHot = (side: 'in' | 'out', row: number) =>
     hot !== null && hot !== 'core' && hot.side === side && hot.row === row
 
@@ -273,6 +285,26 @@ function AxihexEngine() {
             </g>
           ))}
         </Layer>
+
+        {/* The same light, where the browser can move a part along a path (most today): short glowing
+            dashes, two to a line, each its own small layer travelling along the line's curve. Drawn
+            once and only moved, where the dashes above are redrawn, glow and all, on every frame
+            (global.css shows one or the other). */}
+        <div className="engine__layer engine__links engine__runners" aria-hidden="true">
+          <div className="engine__runway">
+            {(['in', 'out'] as const).flatMap((side) =>
+              ROWS.map((y, row) =>
+                [0, 1].map((half) => (
+                  <span
+                    key={`${side}-${y}-${half}`}
+                    className={isHot(side, row) ? 'engine__runner engine__runner--hot' : 'engine__runner'}
+                    style={{ offsetPath: `path('${side === 'in' ? inPath(row) : outPath(row)}')`, '--half': half } as CSSProperties}
+                  />
+                )),
+              ),
+            )}
+          </div>
+        </div>
 
         {/* The pulse: two waves going out from the hexagon, one after the other. */}
         <span className="engine__layer engine__pulses" aria-hidden="true">

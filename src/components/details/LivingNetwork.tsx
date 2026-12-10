@@ -8,10 +8,13 @@
 //    content), so only on screens wide enough to have margins (WIDE);
 //  - never on the pages made for reading: blog posts and the blog, project and product pages, the
 //    founder's page (READING);
-//  - on the home page, only once the hero (which has its own point sculpture) has scrolled away.
+//  - on the home page, only once the hero (which has its own point sculpture) has scrolled away,
+//    or, in light mode, once the sculpture has spread out: a few of its points fly to the network's
+//    points in the margins and it fades in where they land (sideNetwork.ts).
 
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
+import { sideNetwork } from '../../utils/sideNetwork.ts'
 
 // Screens narrower than this have no margins beside the text: nowhere to put it.
 const WIDE = 1160
@@ -78,7 +81,19 @@ function LivingNetwork() {
       const hero = document.getElementById('home')
       return !hero || hero.getBoundingClientRect().bottom < window.innerHeight * 0.4
     }
-    const allowed = () => w >= WIDE && heroGone()
+    const allowed = () => w >= WIDE && (heroGone() || sideNetwork.handedOver)
+
+    // Where its points are on screen (the same drift as the drawing below).
+    const place = (p: (typeof points)[number], id: number) => {
+      const drift = (window.scrollY * 0.06) % h
+      return { id, x: p.x, y: ((((p.y - drift) % (h + 40)) + h + 40) % (h + 40)) - 20 }
+    }
+    const placed = () => points.map(place)
+    sideNetwork.at = (id) => (points[id] ? place(points[id], id) : null)
+    // The ones that show in the margins (the mask in global.css: clear up to 600px from the
+    // middle), well inside the screen.
+    sideNetwork.points = () =>
+      w < WIDE ? [] : placed().filter((p) => Math.abs(p.x - w / 2) > 620 && p.x > 12 && p.x < w - 12 && p.y > 80 && p.y < h - 40)
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
@@ -168,6 +183,8 @@ function LivingNetwork() {
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       stop()
+      sideNetwork.points = () => []
+      sideNetwork.at = () => null
       themeWatch.disconnect()
       scheme.removeEventListener('change', readColor)
       window.removeEventListener('resize', onResize)

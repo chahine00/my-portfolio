@@ -31,6 +31,7 @@
 // tab is visible. Visitors who turn off animations get it still, fully built.
 
 import { useEffect, useRef, type MutableRefObject } from 'react'
+import { sideNetwork } from '../../utils/sideNetwork.ts'
 
 type Vec = Float32Array // x, y, z for each point, one after another
 
@@ -610,6 +611,14 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
     let stars: number[] = []
     let starOf = new Int32Array(0)
     let starColors = ['', '']
+    // Light mode, wide screens: the few points that fly to the background network in the margins
+    // instead (sideNetwork.ts), their own grid dots kept to go back to, and where the canvas sits
+    // on the screen.
+    let sidePick: number[] = []
+    let gridCopy: number[] = []
+    let canvasLeft = 0
+    let canvasTop = 0
+    let sideLock: number[] | null = null
     // Light mode: the spread's own clock, 0 → 1 (see draw).
     let auto = 0
     let autoShown = ''
@@ -783,6 +792,11 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const order = Array.from({ length: n }, (_, i) => i).sort((a, b) => seeds[a * 3 + 2] - seeds[b * 3 + 2])
       const count = stars.length / 4
       if (count) for (let k = 0; k < n; k++) starOf[order[k]] = k % count
+      canvasTop = top
+      canvasLeft = canvas!.getBoundingClientRect().left
+      gridCopy = stars.slice()
+      // At most a dozen, picked at random: only a little of the shape goes to the sides.
+      sidePick = colors.dark ? [] : order.slice(0, 12)
     }
 
     function recolor() {
@@ -921,9 +935,27 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         const shown = auto.toFixed(3)
         if (shown !== autoShown) {
           autoShown = shown
-          document.querySelector<HTMLElement>('.space')?.style.setProperty('--bp-p', shown)
+          // On the dots' layer alone: on .space it would restyle everything in the space each frame.
+          document.querySelector<HTMLElement>('.space__stars--far')?.style.setProperty('--bp-p', shown)
         }
       }
+      // Light mode: a few points head for the network's points in the margins instead of their
+      // grid dots, followed as they drift; it fades in under them as they fade (the hand-over).
+      // Which network point each one goes to is chosen as the spread starts, and kept.
+      if (quick && sidePick.length) {
+        if (auto <= 0) sideLock = null
+        else if (!sideLock) sideLock = sideNetwork.points().map((pt) => pt.id)
+        sidePick.forEach((i, j) => {
+          const star = starOf[i]
+          if (star < 0) return
+          const id = sideLock?.[j]
+          const target = id === undefined ? null : sideNetwork.at(id)
+          stars[star * 4] = target ? target.x - canvasLeft : gridCopy[star * 4]
+          stars[star * 4 + 1] = target ? target.y - canvasTop : gridCopy[star * 4 + 1]
+          stars[star * 4 + 2] = target ? 1.6 : gridCopy[star * 4 + 2]
+        })
+      }
+      sideNetwork.handedOver = quick && auto > 0.6
       const fly = quick ? clamp01(auto / 0.55) : p
       const handover = quick ? clamp01((auto - 0.6) / 0.4) : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
@@ -1345,6 +1377,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         // Landing. Dark: a brief flare, a soft light and a tiny cross, on the canvas only (the stars
         // behind stay as they are). Light: a small ring around the dot (one point in three), as if
         // pinned to the paper.
+        const pins: number[][] = [[], [], [], []]
         const sparkle = (f: number) => (f > 0.82 && f < 1 ? Math.sin(((f - 0.82) / 0.18) * Math.PI) : 0)
         ctx!.lineWidth = 1
         for (let i = 0; i < n; i++) {
@@ -1370,16 +1403,48 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
             ctx!.lineTo(x, y + arm)
             ctx!.stroke()
           } else if (i % 3 === 0) {
-            // One point in three: enough to read as pinning, not a page of circles.
+            // One point in three: enough to read as pinning, not a page of circles. Gathered by
+            // brightness and drawn after, a few strokes instead of one per point.
             const grown = (flight[i] - 0.82) / 0.18
-            ctx!.globalAlpha = s2 * 0.5
-            ctx!.strokeStyle = colors.a
-            ctx!.beginPath()
-            ctx!.arc(x, y, 2.5 + grown * 6, 0, TAU)
-            ctx!.stroke()
+            const r = 2.5 + grown * 6
+            pins[Math.min(3, Math.floor(s2 * 4))].push(x, y, r)
           }
         }
+        if (!colors.dark) {
+          ctx!.strokeStyle = colors.a
+          pins.forEach((list, level) => {
+            if (!list.length) return
+            ctx!.globalAlpha = ((level + 0.5) / 4) * 0.5
+            ctx!.beginPath()
+            for (let q = 0; q < list.length; q += 3) {
+              ctx!.moveTo(list[q] + list[q + 2], list[q + 1])
+              ctx!.arc(list[q], list[q + 1], list[q + 2], 0, TAU)
+            }
+            ctx!.stroke()
+            list.length = 0
+          })
+        }
         ctx!.globalCompositeOperation = colors.dark ? 'lighter' : 'source-over'
+      }
+      // Light mode: the blueprint's soft ring, passing outward at its edge (global.css opens the
+      // dots with the same radius). Drawn here, not in the CSS, so the dots are never repainted.
+      if (quick && auto > 0 && auto < 1) {
+        const ringA = 0.14 * (1 - p) * (1 - handover)
+        if (ringA > 0.005 && auto * 2.8 * Math.max(window.innerWidth, window.innerHeight) > 8) {
+          const { cx: rx0, cy: ry0 } = placement(w, h, room)
+          const r = auto * 2.8 * Math.max(window.innerWidth, window.innerHeight)
+          const inner = Math.max(0, r - 70)
+          const ring = ctx!.createRadialGradient(rx0, ry0, inner, rx0, ry0, r)
+          ring.addColorStop(0, 'rgba(99, 102, 241, 0)')
+          ring.addColorStop(clamp01((r - 4 - inner) / Math.max(1, r - inner)), `rgba(99, 102, 241, ${ringA})`)
+          ring.addColorStop(1, 'rgba(99, 102, 241, 0)')
+          ctx!.globalAlpha = 1
+          ctx!.fillStyle = ring
+          ctx!.beginPath()
+          ctx!.arc(rx0, ry0, r, 0, TAU)
+          if (inner > 0) ctx!.arc(rx0, ry0, inner, 0, TAU, true)
+          ctx!.fill()
+        }
       }
       ctx!.globalAlpha = 1
       ctx!.globalCompositeOperation = 'source-over'
@@ -1476,6 +1541,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
 
     return () => {
       alive = false
+      sideNetwork.handedOver = false
       if (control) control.current = null
       cancelAnimationFrame(frame)
       visibility.disconnect()

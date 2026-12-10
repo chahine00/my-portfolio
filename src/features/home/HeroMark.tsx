@@ -15,7 +15,7 @@
 //   navbar's Home link (or the back-to-top button) brings you back to the top.
 // Colors follow the theme (light / dark): see "Home hero" in global.css.
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BACK_AT_TOP_EVENT } from '../../utils/goToTop.ts'
 
 // "y": where the plate sits in the saucer; "sx"/"sy": its size there (Infrastructure the biggest,
@@ -184,15 +184,17 @@ function HeroMark({
   // drawing in pixels (it's scaled to fit its box): "--u".
   useEffect(() => {
     const drawing = drawingRef.current
-    const svg = drawing?.querySelector('svg')
-    if (!drawing || !svg) return
+    if (!drawing) return
+    // The layers are made anew on each replay (their key), so the first one is looked up each time.
     const measure = () => {
+      const svg = drawing.querySelector('svg')
+      if (!svg) return
       const unit = Math.min(svg.clientWidth / VIEW_W, svg.clientHeight / VIEW_H)
       if (unit > 0) drawing.style.setProperty('--u', unit.toFixed(4))
     }
     measure()
     const resized = new ResizeObserver(measure)
-    resized.observe(svg)
+    resized.observe(drawing)
     return () => resized.disconnect()
   }, [])
   const [assembling, setAssembling] = useState(false)
@@ -274,8 +276,11 @@ function HeroMark({
             to top, so the upper ones sit in front). Each layer's endless movement (the shadow's
             breath, the beam's pulse, a plate's float) runs on the layer itself, so the graphics
             card slides a picture it has already drawn instead of the page redrawing the whole
-            saucer, glows and all, on every frame. It looks exactly the same. */}
-        <svg className="layer-svg layer-breathe" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
+            saucer, glows and all, on every frame. The arrival too: each plate's flight, the shadow
+            growing and the beam coming on move whole layers (global.css), and each plate's climbing
+            light and the rim's lights are layers of their own, so the plates are drawn once and
+            never redrawn while they fly or shine. "key" (the assembly): a new value replays it. */}
+        <svg key={`shadow-${assembly}`} className="layer-svg layer-breathe" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
           <defs>
             {/* style, not the stopColor attribute: CSS variables only work in style. Used by the
                 other layers too (ids are shared across the page). */}
@@ -294,98 +299,112 @@ function HeroMark({
               <stop offset="1" style={{ stopColor: 'var(--plate-light)', stopOpacity: 0 }} />
             </linearGradient>
           </defs>
-          {/* key: a new value replays the whole assembly from the scattered start. */}
-          <g key={assembly} transform="translate(195 30)">
+          <g transform="translate(195 30)">
             <g className="saucer-shadow">
               <ellipse className="layer-shadow" cx="0" cy="232" rx="110" ry="14" />
             </g>
           </g>
         </svg>
         {/* The beam: the layer breathes, the group inside fades it in. */}
-        <svg className="layer-svg layer-beam" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
-          <g key={assembly} transform="translate(195 30)">
+        <svg key={`beam-${assembly}`} className="layer-svg layer-beam" viewBox={VIEW_BOX} focusable="false" aria-hidden="true">
+          <g transform="translate(195 30)">
             <g className="saucer-beam-place">
               <path className="saucer-beam" d="M-40 200 L40 200 L100 234 L-100 234 Z" fill="url(#saucer-beam)" />
             </g>
           </g>
         </svg>
-        {[2, 1, 0].map((i) => {
+        {[2, 1, 0].flatMap((i) => {
           const active = i === selected
           const plateTurn = active ? turn : 0
           const { face, side } = plateTurn ? plateShape(plateTurn) : still
           const { from } = layers[i]
-          const start = {
+          // The layer floats (the wave) and flies in from the scattered start (global.css): "--oy"
+          // is where the plate sits from the drawing's middle (195, 145), the point it turns around.
+          const style = {
+            '--i': i,
+            '--sy': layers[i].sy,
+            '--oy': 30 + layers[i].y - 145,
             '--from-x': `${from.x}px`,
             '--from-y': `${from.y}px`,
             '--from-turn': `${from.turn}deg`,
             '--from-scale': from.scale,
-            '--i': i,
           } as CSSProperties
-          return (
-            // The layer floats (the wave). Inside: the plate's place (and size) in the saucer, its
-            // flight in from the scattered start, where it goes when the stack opens (hover), and
-            // the plate's drawing.
+          // One layer of a plate: its place (and size) in the saucer, where it goes when the stack
+          // opens (hover), its lift when chosen, then what this layer draws.
+          const plateLayer = (part: string, content: ReactNode, hit = false) => (
             <svg
-              key={layers[i].name}
-              className="layer-svg plate-float"
-              style={{ '--i': i, '--sy': layers[i].sy } as CSSProperties}
+              key={`${layers[i].name}-${part}-${assembly}`}
+              className={`layer-svg plate-float plate-layer plate-layer--${part}`}
+              style={style}
               viewBox={VIEW_BOX}
               focusable="false"
               aria-hidden="true"
             >
-              <g key={assembly} transform="translate(195 30)">
+              <g transform="translate(195 30)">
                 <g transform={`translate(0 ${layers[i].y})`}>
-                  <g className="plate-place" style={start}>
                   <g transform={`scale(${layers[i].sx} ${layers[i].sy})`}>
-                  <g className={`plate-slot plate-slot--${i}`}>
-                    <g className={active ? 'plate plate--active' : 'plate'}>
-                      <path className="plate-edge" d={side} />
-                      <path className="plate-face" d={face} fill={active ? 'url(#plate-active)' : 'url(#plate-idle)'} />
-                      <g transform={plateTurn ? glyphTurn(plateTurn) : undefined}>
-                        {i === 0 && (
-                          <g className="plate-glyph">
-                            <path d="M-29 0 -14.5 -11h29L29 0 14.5 11h-29Z" />
-                            <ellipse rx="6.5" ry="2.8" fill="currentColor" stroke="none" />
-                          </g>
-                        )}
-                        {i === 1 && <path className="plate-glyph" d="m-41 1 25-10m-16 16 45-18m-32 23 29-12" />}
-                        {i === 2 && <path className="plate-glyph" strokeDasharray="3 4" d="M-68 0 -34 -25h68L68 0 34 25h-68Z" />}
-                      </g>
-                      {/* The climbing light: each plate's edge brightens in turn, bottom to top. */}
-                      <path className="plate-light" d={face} />
-                      {/* The rim's lights: scattered hexagons that fly in and settle along its edge. */}
-                      {i === 2 &&
-                        !plateTurn &&
-                        rimLights.map((light, k) => (
-                          <g key={k} transform={`translate(${fmt(light.x)} ${fmt(light.y)})`}>
-                            <g
-                              className="rim-light-place"
-                              style={
-                                {
-                                  '--from-x': `${light.dx}px`,
-                                  '--from-y': `${light.dy}px`,
-                                  '--from-turn': `${light.turn}deg`,
-                                  '--k': k,
-                                } as CSSProperties
-                              }
-                            >
-                              <path className="rim-light" d={lightHex} style={{ '--k': k } as CSSProperties} />
-                            </g>
-                          </g>
-                        ))}
+                    <g className={`plate-slot plate-slot--${i}`}>
+                      <g className={active ? 'plate plate--active' : 'plate'}>{content}</g>
+                      {/* The click area: an invisible plate that never lifts or spins, so the plate
+                          under the pointer is always the one selected. (When the drawing itself was
+                          clicked, a plate could move out from under the pointer mid-click and the
+                          plate behind it got the click.) */}
+                      {hit && <path className="plate-hit" d={`${still.face} ${still.side}`} onClick={() => pick(i)} />}
                     </g>
-                    {/* The click area: an invisible plate that never lifts or spins, so the plate
-                        under the pointer is always the one selected. (When the drawing itself was
-                        clicked, a plate could move out from under the pointer mid-click and the
-                        plate behind it got the click.) */}
-                    <path className="plate-hit" d={`${still.face} ${still.side}`} onClick={() => pick(i)} />
-                  </g>
-                  </g>
                   </g>
                 </g>
               </g>
             </svg>
           )
+          const parts = [
+            plateLayer(
+              'body',
+              <>
+                <path className="plate-edge" d={side} />
+                <path className="plate-face" d={face} fill={active ? 'url(#plate-active)' : 'url(#plate-idle)'} />
+                <g transform={plateTurn ? glyphTurn(plateTurn) : undefined}>
+                  {i === 0 && (
+                    <g className="plate-glyph">
+                      <path d="M-29 0 -14.5 -11h29L29 0 14.5 11h-29Z" />
+                      <ellipse rx="6.5" ry="2.8" fill="currentColor" stroke="none" />
+                    </g>
+                  )}
+                  {i === 1 && <path className="plate-glyph" d="m-41 1 25-10m-16 16 45-18m-32 23 29-12" />}
+                  {i === 2 && <path className="plate-glyph" strokeDasharray="3 4" d="M-68 0 -34 -25h68L68 0 34 25h-68Z" />}
+                </g>
+              </>,
+              true,
+            ),
+            // The climbing light: each plate's edge brightens in turn, bottom to top (the layer's
+            // opacity pulses, so the glow is drawn once).
+            plateLayer('light', <path className="plate-light" d={face} />),
+          ]
+          // The rim's lights: scattered hexagons that fly in and settle along its edge.
+          if (i === 2 && !plateTurn)
+            parts.push(
+              plateLayer(
+                'rim',
+                rimLights.map((light, k) => (
+                  <g key={k} transform={`translate(${fmt(light.x)} ${fmt(light.y)})`}>
+                    <g
+                      className="rim-light-place"
+                      style={
+                        {
+                          '--from-x': `${light.dx}px`,
+                          '--from-y': `${light.dy}px`,
+                          '--from-turn': `${light.turn}deg`,
+                          '--from-scale': 2.2,
+                          '--k': k,
+                        } as CSSProperties
+                      }
+                    >
+                      <path className="rim-light" d={lightHex} style={{ '--k': k } as CSSProperties} />
+                    </g>
+                  </g>
+                )),
+              ),
+            )
+          return parts
         })}
       </div>
       <fieldset className={pressed ? 'layer-switch layer-switch--pressed' : 'layer-switch'}>
