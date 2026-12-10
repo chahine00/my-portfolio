@@ -16809,11 +16809,11 @@ html {
    on paper instead: as it flies apart, its points travel to the dots of a fine grid (AxihexCanvas.tsx
    keeps a copy of it, GRID: change both together), which opens out in a circle from
    where the shape was (--burst-x/y, set by the canvas), its edge passing as a soft ring.
-   Never behind the words: only while the hero flies apart, gone before the next section comes up
-   (--hero-p 0.9 → 1; AxihexCanvas.tsx fades its landed points the same), on every screen. Shown from the
-   scroll's first moment (HomeHero.tsx sets space--paper). It uses the far stars' layer.
-   Phones (720px and under): it plays by itself once the scroll starts, not with it: AxihexCanvas.tsx
-   runs its own clock ("auto") and sets --bp-p, 0 → 1: open by 0.55, gone from 0.6 to 1.
+   It plays by itself once the scroll starts, not with it: AxihexCanvas.tsx runs its own clock
+   ("auto") and sets --bp-p, 0 → 1: open by 0.55, gone from 0.6 to 1, the canvas fading its landed
+   points the same. Never behind the words: gone by the hero's end anyway (--hero-p 0.9 → 1), if it
+   is scrolled past first. Shown from the scroll's first moment (HomeHero.tsx sets space--paper).
+   It uses the far stars' layer.
    ================================================================================================ */
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
   @media (prefers-color-scheme: light) {
@@ -16827,8 +16827,9 @@ html {
     }
 
     :root:not([data-theme='dark']) .space > .space__stars--far {
-      --bp-r: calc(var(--hero-p, 1) * 150vmax);
-      opacity: calc(1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1));
+      --bp-r: calc(var(--bp-p, 0) * 280vmax);
+      /* Gone by the hero's end anyway, if it is scrolled past before the clock is done. */
+      opacity: calc((1 - clamp(0, (var(--bp-p, 0) - 0.6) / 0.4, 1)) * (1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1)));
       background:
         radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), transparent calc(var(--bp-r) - 70px), rgb(99 102 241 / calc(0.14 * (1 - var(--hero-p, 1)))) calc(var(--bp-r) - 4px), transparent var(--bp-r)) 0 0 / 100% 100% no-repeat,
         radial-gradient(1.4px 1.4px at 14px 14px, var(--bp-dot) 99%, transparent) 0 0 / 28px 28px;
@@ -16848,8 +16849,9 @@ html {
   }
 
   :root[data-theme='light'] .space > .space__stars--far {
-    --bp-r: calc(var(--hero-p, 1) * 150vmax);
-    opacity: calc(1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1));
+    --bp-r: calc(var(--bp-p, 0) * 280vmax);
+    /* Gone by the hero's end anyway, if it is scrolled past before the clock is done. */
+    opacity: calc((1 - clamp(0, (var(--bp-p, 0) - 0.6) / 0.4, 1)) * (1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1)));
     background:
       radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), transparent calc(var(--bp-r) - 70px), rgb(99 102 241 / calc(0.14 * (1 - var(--hero-p, 1)))) calc(var(--bp-r) - 4px), transparent var(--bp-r)) 0 0 / 100% 100% no-repeat,
       radial-gradient(1.4px 1.4px at 14px 14px, var(--bp-dot) 99%, transparent) 0 0 / 28px 28px;
@@ -16857,21 +16859,6 @@ html {
     mask-image: radial-gradient(circle at var(--burst-x, 70%) var(--burst-y, 40%), #000 calc(var(--bp-r) - 60px), transparent var(--bp-r));
   }
 
-  @media (max-width: 720px) and (prefers-color-scheme: light) {
-    :root:not([data-theme='dark']) .space > .space__stars--far {
-      --bp-r: calc(var(--bp-p, 0) * 280vmax);
-      /* Gone by the hero's end anyway, if it is scrolled past before the clock is done. */
-      opacity: calc((1 - clamp(0, (var(--bp-p, 0) - 0.6) / 0.4, 1)) * (1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1)));
-    }
-  }
-
-  @media (max-width: 720px) {
-    :root[data-theme='light'] .space > .space__stars--far {
-      --bp-r: calc(var(--bp-p, 0) * 280vmax);
-      /* Gone by the hero's end anyway, if it is scrolled past before the clock is done. */
-      opacity: calc((1 - clamp(0, (var(--bp-p, 0) - 0.6) / 0.4, 1)) * (1 - clamp(0, (var(--hero-p, 1) - 0.9) / 0.1, 1)));
-    }
-  }
 }
 
 /* Loops that only run while they can be seen: off screen they're paused (the same look the moment

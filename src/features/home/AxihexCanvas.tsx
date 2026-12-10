@@ -475,7 +475,7 @@ function starsIn(w: number, top: number, h: number) {
 // Light mode's blueprint (global.css, "Light mode: the blueprint"; change both together): a dot
 // every GRID px, the first GRID/2 from the screen's top left.
 const GRID = 28
-// Light mode on phones: how long the shape takes to spread onto the blueprint and fade, by itself.
+// Light mode: how long the shape takes to spread onto the blueprint and fade, by itself.
 const AUTO_S = 1.6
 // Its dots inside the canvas, in the same form as starsIn (radius, never bright), "count" of them
 // picked at random all over (a fixed shuffle, so a resize keeps the same picture).
@@ -610,7 +610,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
     let stars: number[] = []
     let starOf = new Int32Array(0)
     let starColors = ['', '']
-    // Light mode on phones: the spread's own clock, 0 → 1 (see draw).
+    // Light mode: the spread's own clock, 0 → 1 (see draw).
     let auto = 0
     let autoShown = ''
 
@@ -912,12 +912,10 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       const p = still ? 0 : clamp01(progress.current)
       // The real stars come in over the hero's last stretch (global.css, same numbers), while the
       // points that became them fade, so the two hand over without a flicker.
-      // Light mode: the blueprint is gone before the next section comes up (global.css, same
-      // numbers), and the points on it with it. Light mode on phones (720px and under): it plays by
-      // itself, not with the scroll: the first bit of scroll sets it off, the points spread onto
-      // the blueprint and everything fades on its own (AUTO_S), and back at the top it comes back.
-      // The blueprint follows it through --bp-p (global.css).
-      const quick = !colors.dark && w <= 720
+      // Light mode: it plays by itself, not with the scroll: the first bit of scroll sets it off,
+      // the points spread onto the blueprint and everything fades on its own (AUTO_S), and back at
+      // the top it comes back. The blueprint follows it through --bp-p (global.css).
+      const quick = !colors.dark
       if (quick) {
         auto = clamp01(auto + (p > 0.03 ? dt / AUTO_S : -dt / 0.5))
         const shown = auto.toFixed(3)
@@ -927,11 +925,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         }
       }
       const fly = quick ? clamp01(auto / 0.55) : p
-      const handover = quick
-        ? clamp01((auto - 0.6) / 0.4)
-        : !colors.dark
-          ? clamp01((p - 0.9) / 0.1)
-          : clamp01((p - 0.85) / 0.15)
+      const handover = quick ? clamp01((auto - 0.6) / 0.4) : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
         sx = new Float32Array(n)
         sy = new Float32Array(n)
