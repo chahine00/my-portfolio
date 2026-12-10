@@ -3,6 +3,7 @@
 
 // To use a component from another file, import it first.
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { warmUp } from '../utils/warmUp.ts'
 import { Navigate, Route, Routes, useLocation, useNavigationType, useParams } from 'react-router'
 import { recordVisit, rememberHomeSection, rememberScroll, restoreScroll } from '../utils/pageHistory.ts'
 import Navbar from '../components/Navbar.tsx'
@@ -59,6 +60,9 @@ function App() {
     shownPath.current = pathname
     // navigationType only changes together with the address, so this runs once per page change.
   }, [pathname, search, navigationType])
+  // Once the first page has opened: the other pages' code and the like, fetched in the background
+  // so opening them later starts at once (src/utils/warmUp.ts).
+  useEffect(() => warmUp(), [])
   // Save how far down the page is: as you scroll (a few times a second: it's written to the
   // browser's storage), when the page is hidden, and on any click, just
   // before a link or back button takes you away.

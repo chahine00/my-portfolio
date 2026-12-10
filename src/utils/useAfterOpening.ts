@@ -7,7 +7,7 @@
 
 import { useEffect, useState, type RefObject } from 'react'
 
-function afterOpening(callback: () => void) {
+export function afterOpening(callback: () => void) {
   let idle = 0
   let timer = 0
   const whenQuiet = () => {
