@@ -49,7 +49,7 @@ function LivingNetwork() {
         if (/^#[0-9a-f]{6}$/i.test(hex)) color = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')
       }
       // Light pages need a little more ink to be seen at all.
-      const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+      const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       strength = theme === 'light' ? 1.3 : 1
     }
 
@@ -161,11 +161,15 @@ function LivingNetwork() {
     }
     const themeWatch = new MutationObserver(readColor)
     themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
+    // The device switching mode with no toggle choice made changes no attribute, so watch it too.
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+    scheme.addEventListener('change', readColor)
     window.addEventListener('resize', onResize)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       stop()
       themeWatch.disconnect()
+      scheme.removeEventListener('change', readColor)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('visibilitychange', onVisibility)
     }

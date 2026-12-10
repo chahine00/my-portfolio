@@ -33,7 +33,7 @@ function PageShift() {
       '<defs><linearGradient id="page-shift-ink" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0" class="page-shift__from"/><stop offset="1" class="page-shift__to"/></linearGradient></defs>' +
       `<path d="${HEX}" stroke="url(#page-shift-ink)" vector-effect="non-scaling-stroke"/>`
-    const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     const peak = theme === 'light' ? 0.6 : 0.75
     Object.assign(shape.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${size}px`, height: `${size}px` })
     document.body.appendChild(shape)
