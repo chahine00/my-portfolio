@@ -13796,14 +13796,6 @@ html {
   opacity: 0.55;
 }
 
-/* The ® after the name: small, raised, without pushing the line down. */
-.canvas-hero__reg {
-  margin-left: 0.1em;
-  font-size: 0.7em;
-  line-height: 0;
-  letter-spacing: 0;
-}
-
 .canvas-hero h1 {
   margin: 18px 0 0;
   font-family: var(--font-display);
@@ -15491,7 +15483,7 @@ html {
     font-size: min(clamp(2.6rem, 7vw, 5.6rem), 10vw);
   }
 
-  /* The hero's small line ("Axihex® — Independent software studio") stays on one line: a little
+  /* The hero's small line ("Axihex — Independent software studio") stays on one line: a little
      less spacing between its letters. */
   .canvas-hero__label {
     letter-spacing: 0.17em;
@@ -15500,7 +15492,7 @@ html {
 }
 
 /* The narrowest phones: one line would need tiny letters, so it keeps its size and goes on two
-   even lines instead ("Axihex® — Independent / software studio"). */
+   even lines instead ("Axihex — Independent / software studio"). */
 @media (max-width: 359px) {
   .canvas-hero__label {
     white-space: normal;

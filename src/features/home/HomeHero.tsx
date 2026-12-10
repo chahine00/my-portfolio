@@ -270,8 +270,7 @@ function HomeHero() {
 
         <div className="canvas-hero__text">
           <p className="eyebrow canvas-hero__label">
-            {profile.brand}
-            <sup className="canvas-hero__reg">®</sup> <span className="canvas-hero__dash">—</span> Independent software studio
+            {profile.brand} <span className="canvas-hero__dash">—</span> Independent software studio
           </p>
           {/* The headline tells its story in status codes, once, as the page opens. Line 2:
               "not found." writes in first, word by word; then a browser window comes over it, asking for the future
