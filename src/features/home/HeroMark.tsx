@@ -137,9 +137,10 @@ function HeroMark({
     setTouched(true)
     select(i)
   }
-  // How far the selected plate has turned right now (0 to 360, in degrees).
-  const [turn, setTurn] = useState(0)
+  // The spin of a chosen plate: drawn straight onto that plate's few shapes, frame by frame (see
+  // select), so the rest of the drawing isn't rebuilt 60 times a second. spinning: which plate.
   const frame = useRef(0)
+  const spinning = useRef(-1)
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
@@ -248,12 +249,35 @@ function HeroMark({
     }
   }, [])
 
+  // Plate i drawn turned by "turn" degrees (0: at rest): its top (and its light), its sides and
+  // its glyph, in every layer it has. Looked up each time: the layers are made anew on a replay.
+  function drawTurn(i: number, turn: number) {
+    const drawing = drawingRef.current
+    if (!drawing) return
+    const { face, side } = turn ? plateShape(turn) : still
+    const slot = `.plate-slot--${i}`
+    drawing.querySelectorAll(`${slot} .plate-face, ${slot} .plate-light`).forEach((path) => path.setAttribute('d', face))
+    drawing.querySelectorAll(`${slot} .plate-edge`).forEach((path) => path.setAttribute('d', side))
+    drawing.querySelectorAll(`${slot} .plate-turn`).forEach((group) => {
+      if (turn) group.setAttribute('transform', glyphTurn(turn))
+      else group.removeAttribute('transform')
+    })
+    // The rim's lights sit on the bottom plate's still edge: hidden while it turns.
+    if (i === 2) drawing.toggleAttribute('data-rim-off', turn !== 0)
+  }
+
+  function stopSpin() {
+    cancelAnimationFrame(frame.current)
+    if (spinning.current >= 0) drawTurn(spinning.current, 0)
+    spinning.current = -1
+  }
+
   function select(i: number) {
     setSelected(i)
     onLayer?.(i)
-    cancelAnimationFrame(frame.current)
-    setTurn(0)
+    stopSpin()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    spinning.current = i
     let start = -1 // the first frame's time
     const step = (now: number) => {
       if (start < 0) start = now
@@ -261,8 +285,10 @@ function HeroMark({
       // Fast start, then a small overshoot past a full turn that springs back (an "ease out back").
       const c = 1.6
       const eased = 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2)
-      setTurn(t < 1 ? eased * 360 : 0)
-      if (t < 1) frame.current = requestAnimationFrame(step)
+      if (t < 1) {
+        drawTurn(i, eased * 360)
+        frame.current = requestAnimationFrame(step)
+      } else stopSpin()
     }
     frame.current = requestAnimationFrame(step)
   }
@@ -315,8 +341,8 @@ function HeroMark({
         </svg>
         {[2, 1, 0].flatMap((i) => {
           const active = i === selected
-          const plateTurn = active ? turn : 0
-          const { face, side } = plateTurn ? plateShape(plateTurn) : still
+          // Drawn at rest: the spin turns it directly (drawTurn).
+          const { face, side } = still
           const { from } = layers[i]
           // The layer floats (the wave) and flies in from the scattered start (global.css): "--oy"
           // is where the plate sits from the drawing's middle (195, 145), the point it turns around.
@@ -362,7 +388,7 @@ function HeroMark({
               <>
                 <path className="plate-edge" d={side} />
                 <path className="plate-face" d={face} fill={active ? 'url(#plate-active)' : 'url(#plate-idle)'} />
-                <g transform={plateTurn ? glyphTurn(plateTurn) : undefined}>
+                <g className="plate-turn">
                   {i === 0 && (
                     <g className="plate-glyph">
                       <path d="M-29 0 -14.5 -11h29L29 0 14.5 11h-29Z" />
@@ -380,7 +406,7 @@ function HeroMark({
             plateLayer('light', <path className="plate-light" d={face} />),
           ]
           // The rim's lights: scattered hexagons that fly in and settle along its edge.
-          if (i === 2 && !plateTurn)
+          if (i === 2)
             parts.push(
               plateLayer(
                 'rim',

@@ -17426,3 +17426,106 @@ html {
     padding: 2px;
   }
 }
+
+/* The bottom plate turning (HeroMark.tsx drawTurn): its rim's lights sit on its edge at rest, so they
+   step aside until it stops. */
+.layer-drawing[data-rim-off] .plate-layer--rim {
+  visibility: hidden;
+}
+
+/* Phones: the layer's card, the saucer and its buttons all on one screen together, between the
+   navbar and the tab bar, so the whole card can be read while choosing. The saucer gives up the
+   height (down to a small but clear size on short screens), with a little less room around it. The
+   console line under the buttons says what the chosen button already shows: left out on short
+   screens. "svh": the screen's height with the browser's bars shown, so it never jumps. */
+@media (max-width: 720px) {
+  .build__drawing .layer-figure {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+
+  .build__drawing .layer-drawing {
+    margin-block: 0.35rem 0.6rem;
+  }
+
+  .build__drawing .layer-drawing svg {
+    height: clamp(108px, 100svh - 590px, 190px);
+  }
+
+  .build__drawing .layer-caption {
+    margin-top: 0.55rem;
+  }
+
+  /* The card's frame lights up as its layer changes: a light of its own that fades (the card isn't
+     repainted on every frame of it). */
+  .mission__group[data-active] {
+    animation: mission-swap 0.35s ease-out both;
+  }
+
+  .mission {
+    isolation: isolate;
+  }
+
+  .mission::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 28px color-mix(in srgb, var(--accent) 22%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 760px) {
+  .build__drawing .layer-caption {
+    display: none;
+  }
+
+  .build__drawing .layer-drawing svg {
+    height: clamp(108px, 100svh - 560px, 190px);
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  .mission[data-flash='a']::after {
+    animation: mission-flash-a 0.9s ease-out;
+  }
+
+  .mission[data-flash='b']::after {
+    animation: mission-flash-b 0.9s ease-out;
+  }
+}
+
+/* The same light twice under two names: switching names starts it again. */
+@keyframes mission-flash-a {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes mission-flash-b {
+  from {
+    opacity: 1;
+  }
+}
+
+/* Phones: the pillars like the anatomy of a product. The chosen pillar's text first, the honeycomb
+   under it, so the pillars sit low, where the thumb is, with the text they change right above them,
+   and both fit on one screen between the navbar and the tab bar. The honeycomb gives up the room
+   (its words and icons scale with it; a cell never gets smaller than a comfortable tap). The text
+   box already keeps one height for every pillar, so the honeycomb never moves when one is picked.
+   "svh": the screen's height with the browser's bars shown, so it never jumps. */
+@media (max-width: 720px) {
+  .pillars-stage .hive-panel {
+    order: -1;
+  }
+
+  .pillars-stage .hive-layout {
+    gap: 10px;
+  }
+
+  .pillars-stage .hive {
+    max-width: clamp(200px, (100svh - 505px) * 1.087, 400px);
+  }
+}

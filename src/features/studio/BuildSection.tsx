@@ -97,6 +97,18 @@ function BuildSection() {
   // lights, so scrolling through the list walks the saucer down its plates. Only while the section
   // is on screen, and only when the nearest layer changes.
   const groupsRef = useRef<(HTMLDivElement | null)[]>([])
+  // Phones: the card's frame lights up each time its layer changes (global.css, data-flash). Two
+  // values in turn, so each change starts the light again; set on the card itself, nothing re-renders.
+  const missionRef = useRef<HTMLDivElement>(null)
+  const firstLayer = useRef(true)
+  useEffect(() => {
+    if (firstLayer.current) {
+      firstLayer.current = false
+      return
+    }
+    const card = missionRef.current
+    if (card) card.dataset.flash = card.dataset.flash === 'a' ? 'b' : 'a'
+  }, [layer])
   useEffect(() => {
     let frame = 0
     const update = () => {
@@ -147,7 +159,7 @@ function BuildSection() {
         <div className="build__drawing">
           <HeroMark layer={layer} onLayer={setLayer} poke={poke} />
         </div>
-        <div className={cardPressed ? 'mission mission--pressed' : 'mission'}>
+        <div ref={missionRef} className={cardPressed ? 'mission mission--pressed' : 'mission'}>
           {appLayers.map((appLayer, li) => (
             <div
               key={appLayer.name}
