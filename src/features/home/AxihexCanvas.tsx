@@ -475,6 +475,8 @@ function starsIn(w: number, top: number, h: number) {
 // Light mode's blueprint (global.css, "Light mode: the blueprint"; change both together): a dot
 // every GRID px, the first GRID/2 from the screen's top left.
 const GRID = 28
+// Light mode on phones: how long the shape takes to spread onto the blueprint and fade, by itself.
+const AUTO_S = 1.6
 // Its dots inside the canvas, in the same form as starsIn (radius, never bright), "count" of them
 // picked at random all over (a fixed shuffle, so a resize keeps the same picture).
 function gridIn(w: number, top: number, h: number, count: number) {
@@ -608,6 +610,9 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
     let stars: number[] = []
     let starOf = new Int32Array(0)
     let starColors = ['', '']
+    // Light mode on phones: the spread's own clock, 0 → 1 (see draw).
+    let auto = 0
+    let autoShown = ''
 
     // A soft round light, drawn once and stamped on the brightest points.
     function makeGlow() {
@@ -908,8 +913,25 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
       // The real stars come in over the hero's last stretch (global.css, same numbers), while the
       // points that became them fade, so the two hand over without a flicker.
       // Light mode: the blueprint is gone before the next section comes up (global.css, same
-      // numbers), and the points on it with it.
-      const handover = !colors.dark ? clamp01((p - 0.9) / 0.1) : clamp01((p - 0.85) / 0.15)
+      // numbers), and the points on it with it. Light mode on phones (720px and under): it plays by
+      // itself, not with the scroll: the first bit of scroll sets it off, the points spread onto
+      // the blueprint and everything fades on its own (AUTO_S), and back at the top it comes back.
+      // The blueprint follows it through --bp-p (global.css).
+      const quick = !colors.dark && w <= 720
+      if (quick) {
+        auto = clamp01(auto + (p > 0.03 ? dt / AUTO_S : -dt / 0.5))
+        const shown = auto.toFixed(3)
+        if (shown !== autoShown) {
+          autoShown = shown
+          document.querySelector<HTMLElement>('.space')?.style.setProperty('--bp-p', shown)
+        }
+      }
+      const fly = quick ? clamp01(auto / 0.55) : p
+      const handover = quick
+        ? clamp01((auto - 0.6) / 0.4)
+        : !colors.dark
+          ? clamp01((p - 0.9) / 0.1)
+          : clamp01((p - 0.85) / 0.15)
       if (sx.length !== n) {
         sx = new Float32Array(n)
         sy = new Float32Array(n)
@@ -1050,7 +1072,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         // star; the others fly to theirs, below).
         if (p > 0 && star < 0) {
           const side = x >= 0 ? 1 : -1
-          const go = p ** 1.5
+          const go = fly ** 1.5
           x += side * go * (1.6 + delay)
           y += (seeds[j + 1] - 0.5) * go * 1.4
           z += (seeds[j + 2] - 0.3) * go * 2.2
@@ -1112,11 +1134,11 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
         // Dimmer while dissolved, so the forms read as forms and the change as a change.
         let a = Math.max(0, Math.min(1, (persp - 0.62) * 1.7)) * e * (1 - Math.sin(m * Math.PI) * 0.35)
         // Flying out to its star: each point on its own schedule, all there before the handover.
-        const f = star >= 0 && p > 0 ? easeInOut(clamp01((p - delay * 0.15) / 0.7)) : 0
+        const f = star >= 0 && p > 0 ? easeInOut(clamp01((fly - delay * 0.15) / 0.7)) : 0
         flight[i] = f
         if (f > 0) {
           // The streak's end: where this point was a little earlier in its flight.
-          const back = easeInOut(clamp01((p - delay * 0.15 - 0.09) / 0.7))
+          const back = easeInOut(clamp01((fly - delay * 0.15 - 0.09) / 0.7))
           tx[i] = px + (stars[star * 4] - px) * back
           ty[i] = py + (stars[star * 4 + 1] - py) * back
           px += (stars[star * 4] - px) * f
@@ -1127,7 +1149,7 @@ function AxihexCanvas({ progress, onStep, control }: Props) {
           a = f < 0.04 ? a : 0
         } else if (star < 0) {
           // The rest scatter into depth, still seen for most of the way, and fade only at the end.
-          a *= 1 - clamp01((p - 0.35) / 0.45)
+          a *= 1 - clamp01((fly - 0.35) / 0.45)
         }
         sx[i] = px
         sy[i] = py
