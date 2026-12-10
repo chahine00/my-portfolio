@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { hasRecentUpdate } from '../data/updates.ts'
+import { hasRecentUpdate } from '../data/updates.lite.ts'
 import { profile } from '../data/profile.ts'
 import ThemeToggle from './ThemeToggle.tsx'
 import { goToTop } from '../utils/goToTop.ts'

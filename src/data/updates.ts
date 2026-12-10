@@ -25,6 +25,7 @@ export interface Update {
   summary: string // one or two sentences, shown on the cards
   seoDescription?: string // for Google, when the summary is over 155 characters (a full sentence, never cut)
   content: string // the full post. Leave an empty line between paragraphs.
+  minutes?: number // leave it out: the reading time, kept by the build where the text is left out (updates.lite.ts)
   images: string[] // photos from /public, in order. The first one is the main photo. Can be empty: []
   tags?: string[]
 }
@@ -538,6 +539,11 @@ export const hasRecentUpdate = sortedUpdates.length > 0 && isRecent(sortedUpdate
 // How long a post takes to read: about 200 words a minute, rounded up, at least 1.
 export function readingTime(text: string) {
   return Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 200))
+}
+
+// A post's reading time: from its text, or the one kept for it where the text is left out.
+export function readingMinutes(post: Update) {
+  return post.minutes ?? readingTime(post.content)
 }
 
 // One formatter, made once: building it is the slow part (toLocaleDateString made a new one for

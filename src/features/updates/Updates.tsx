@@ -2,7 +2,7 @@
 // list (date, title, category; no pictures), and a link to the full Blog page.
 
 import { Link } from 'react-router'
-import { formatDate, readingTime, sortedUpdates } from '../../data/updates.ts'
+import { formatDate, readingMinutes, sortedUpdates } from '../../data/updates.lite.ts'
 import SectionTitle from '../../components/SectionTitle.tsx'
 
 // How many posts to list on the home page.
@@ -30,7 +30,7 @@ function Updates() {
               <time dateTime={post.date}>{formatDate(post.date)}</time>
               <span className="notes-list__title">{post.title}</span>
               <span className="notes-list__meta">
-                {post.category} · {readingTime(post.content)} min
+                {post.category} · {readingMinutes(post)} min
               </span>
               <span className="notes-list__arrow" aria-hidden="true">
                 ↗

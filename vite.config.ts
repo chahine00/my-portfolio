@@ -1,10 +1,13 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import seoPlugin from './scripts/seo-plugin.ts'
+import liteDataPlugin from './scripts/lite-data-plugin.ts'
 
 // Axihex is hosted at the root of https://axihex.com/
 export default defineConfig({
   // seoPlugin: a page title, description and link preview for every page, plus the sitemap.
-  plugins: [react(), seoPlugin()],
+  // liteDataPlugin: the long texts (blog posts, project write-ups) left out of the code every page
+  // loads first; only their own pages download them.
+  plugins: [liteDataPlugin(), react(), seoPlugin()],
   base: '/',
 })

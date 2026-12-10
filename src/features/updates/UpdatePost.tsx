@@ -4,7 +4,7 @@
 import { Fragment, useLayoutEffect } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { filterUpdates, formatDate, readingTime, relatedPost, sortedUpdates } from '../../data/updates.ts'
+import { filterUpdates, formatDate, readingMinutes, relatedPost, sortedUpdates } from '../../data/updates.ts'
 import { readListSpot } from './listSpot.ts'
 import PostEnd from './PostEnd.tsx'
 import PostHeading from './PostHeading.tsx'
@@ -170,7 +170,7 @@ function UpdatePost() {
           <time dateTime={post.date} className="post__date">
             {formatDate(post.date)}
           </time>
-          <span className="post__date">· {readingTime(post.content)} min read</span>
+          <span className="post__date">· {readingMinutes(post)} min read</span>
         </div>
         <h1>{post.title}</h1>
         {post.tags && (

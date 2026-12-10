@@ -1,7 +1,7 @@
 // The quiet end of a post: the Axihex mark draws itself as you reach it, then one related post.
 
 import { Link } from 'react-router'
-import { formatDate, readingTime, type Update } from '../../data/updates.ts'
+import { formatDate, readingMinutes, type Update } from '../../data/updates.ts'
 import { useReveal } from '../../utils/useReveal.ts'
 
 function PostEnd({ related }: { related?: Update }) {
@@ -19,7 +19,7 @@ function PostEnd({ related }: { related?: Update }) {
           <span>Related</span>
           <Link to={`/blog/${related.slug}`}>{related.title}</Link>
           <small>
-            {formatDate(related.date)} · {readingTime(related.content)} min read
+            {formatDate(related.date)} · {readingMinutes(related)} min read
           </small>
         </p>
       )}

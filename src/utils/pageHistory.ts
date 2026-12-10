@@ -12,8 +12,8 @@
 
 import { useState } from 'react'
 import { useNavigate, useNavigationType } from 'react-router'
-import { projects } from '../data/projects.ts'
-import { sortedUpdates } from '../data/updates.ts'
+import { projects } from '../data/projects.lite.ts'
+import { sortedUpdates } from '../data/updates.lite.ts'
 
 interface Visit {
   path: string // e.g. '/blog' or '/projects/cinetwork'

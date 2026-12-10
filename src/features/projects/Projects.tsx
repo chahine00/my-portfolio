@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { selectedProjects } from '../../data/projects.ts'
+import { selectedProjects } from '../../data/projects.lite.ts'
 import { studio } from '../../data/studio.ts'
 import { asset } from '../../utils/asset.ts'
 import GradientText from '../../components/GradientText.tsx'
