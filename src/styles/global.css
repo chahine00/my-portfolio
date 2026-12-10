@@ -17515,7 +17515,8 @@ html {
    and both fit on one screen between the navbar and the tab bar. The honeycomb gives up the room
    (its words and icons scale with it; a cell never gets smaller than a comfortable tap). The text
    box already keeps one height for every pillar, so the honeycomb never moves when one is picked.
-   "svh": the screen's height with the browser's bars shown, so it never jumps. */
+   "lvh": the screen's full height, as it is while scrolling down to it (phone browsers tuck their
+   bars away then); a fixed size, so it never jumps when the bars come and go. */
 @media (max-width: 720px) {
   .pillars-stage .hive-panel {
     order: -1;
@@ -17526,6 +17527,6 @@ html {
   }
 
   .pillars-stage .hive {
-    max-width: clamp(200px, (100svh - 505px) * 1.087, 400px);
+    max-width: clamp(240px, (100lvh - 478px) * 1.087, 400px);
   }
 }
