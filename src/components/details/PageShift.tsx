@@ -8,7 +8,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 
-const HEX = 'M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5Z'
 
 function PageShift() {
   const { pathname } = useLocation()
@@ -24,41 +23,83 @@ function PageShift() {
     const from = mark?.getBoundingClientRect()
     if (!from || from.width === 0) return
 
+    // Drawn and moved on the graphics card only (transform and opacity), so a busy moment on the
+    // page's main thread (a heavy page opening right under it) can't make it stutter. The hexagon
+    // is six thin bars around its middle: the whole flies and turns (the box), and each bar
+    // stretches only along its length as it opens, so the line stays a fine 2px all the way.
     const size = from.width
-    const shape = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    shape.setAttribute('viewBox', '0 0 24 24')
-    shape.setAttribute('aria-hidden', 'true')
-    shape.classList.add('page-shift')
-    shape.innerHTML =
-      '<defs><linearGradient id="page-shift-ink" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0" class="page-shift__from"/><stop offset="1" class="page-shift__to"/></linearGradient></defs>' +
-      `<path d="${HEX}" stroke="url(#page-shift-ink)" vector-effect="non-scaling-stroke"/>`
-    const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-    const peak = theme === 'light' ? 0.6 : 0.75
-    Object.assign(shape.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${size}px`, height: `${size}px` })
-    document.body.appendChild(shape)
-
-    // From the mark to the middle of the screen, big enough to frame it, turning a sixth of a turn.
-    // Its real size grows (not a scale), so the line stays a fine 1.2px all the way.
     const fromX = from.left + size / 2
     const fromY = from.top + size / 2
     const toX = window.innerWidth / 2
     const toY = window.innerHeight / 2
     const end = Math.max(window.innerWidth, window.innerHeight) * 0.9
-    const at = (k: number, grow: number, turn: number, opacity: number, offset?: number) => {
-      const side = size + (end - size) * grow
-      const x = fromX + (toX - fromX) * k
-      const y = fromY + (toY - fromY) * k
-      return { left: `${x - side / 2}px`, top: `${y - side / 2}px`, width: `${side}px`, height: `${side}px`, rotate: `${turn}deg`, opacity, ...(offset === undefined ? {} : { offset }) }
+    // The logo's hexagon (HEX: center 12, 12 and radius 9.5 in a 24 box), at its final size.
+    const radius = (end * 9.5) / 24
+    const shape = document.createElement('div')
+    shape.className = 'page-shift'
+    shape.setAttribute('aria-hidden', 'true')
+    Object.assign(shape.style, { left: `${toX}px`, top: `${toY}px` })
+    const theme = document.documentElement.dataset.theme ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    const peak = theme === 'light' ? 0.6 : 0.75
+    // The steps: how far along the way (k), how far open (grow), the turn, the opacity, when.
+    const steps: [number, number, number, number, number][] = [
+      [0, 0, 0, 0, 0],
+      [0.15, 0.06, 12, peak, 0.18],
+      [0.6, 0.35, 40, peak * 0.75, 0.5],
+      [1, 1, 60, 0, 1],
+    ]
+    const timing = { duration: 850, easing: 'cubic-bezier(0.25, 0.6, 0.25, 1)' }
+    const opened = (grow: number) => (size + (end - size) * grow) / end
+    // The theme's gradient across the hexagon, from its top left to its bottom right (as the
+    // drawing's own was): how far along it a corner is, 0 → 1.
+    const corner = (n: number) => {
+      const a = ((-90 + 60 * n) * Math.PI) / 180
+      const x = 12 + 9.5 * Math.cos(a)
+      const y = 12 + 9.5 * Math.sin(a)
+      return ((x - 3.8) / 16.4 + (y - 2.5) / 19) / 2
     }
+    const ink = (t: number) => `color-mix(in srgb, var(--ps-from) ${Math.round((1 - t) * 100)}%, var(--ps-to))`
+    const animations: Animation[] = []
+    for (let n = 0; n < 6; n++) {
+      const bar = document.createElement('i')
+      bar.className = 'page-shift__bar'
+      // A side runs from corner n to corner n + 1: its middle, and the way it points.
+      const mid = ((-60 + 60 * n) * Math.PI) / 180
+      const mx = radius * Math.cos(Math.PI / 6) * Math.cos(mid)
+      const my = radius * Math.cos(Math.PI / 6) * Math.sin(mid)
+      const angle = 30 + 60 * n
+      Object.assign(bar.style, {
+        width: `${radius + 2}px`,
+        marginLeft: `${-(radius + 2) / 2}px`,
+        background: `linear-gradient(90deg, ${ink(corner(n))}, ${ink(corner(n + 1))})`,
+      })
+      shape.appendChild(bar)
+      animations.push(
+        bar.animate(
+          steps.map(([, grow, , , offset]) => {
+            const k = opened(grow)
+            return { transform: `translate(${mx * k}px, ${my * k}px) rotate(${angle}deg) scaleX(${k})`, offset }
+          }),
+          timing,
+        ),
+      )
+    }
+    document.body.appendChild(shape)
     const animation = shape.animate(
-      [at(0, 0, 0, 0), at(0.15, 0.06, 12, peak, 0.18), at(0.6, 0.35, 40, peak * 0.75, 0.5), at(1, 1, 60, 0)],
-      { duration: 850, easing: 'cubic-bezier(0.25, 0.6, 0.25, 1)' },
+      steps.map(([k, , turn, opacity, offset]) => ({
+        transform: `translate(${(fromX - toX) * (1 - k)}px, ${(fromY - toY) * (1 - k)}px) rotate(${turn}deg)`,
+        opacity,
+        offset,
+      })),
+      timing,
     )
     const done = () => shape.remove()
     animation.onfinish = done
     animation.oncancel = done
-    return () => animation.cancel()
+    return () => {
+      animation.cancel()
+      animations.forEach((bar) => bar.cancel())
+    }
   }, [pathname])
 
   return null

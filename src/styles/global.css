@@ -880,6 +880,102 @@ main {
   }
 }
 
+/* The night desk as a stack of layers (RobotLab.tsx): each an <svg> on the scene's 260 × 220 grid,
+   all the same size and centered in the box, so they line up exactly. The parts that move all the
+   time (the sun's rays, the clouds, the stars, the shooting star, the lamp's light, the laptop's
+   glow, the leaves, the steam) are layers of their own and move as a whole: the graphics card
+   slides or fades a picture it has drawn once, where moving them inside one drawing redrew the
+   whole scene, glows and all, on every frame. Their moves are the same, in % of the layer (the
+   scene is 260 wide, 220 tall). The code and the cursor change in steps, a few times a second at
+   most, so they stay in the drawing. */
+.desk--stack {
+  position: relative;
+  container-type: size;
+}
+
+.desk--stack > .desk__layer {
+  position: absolute;
+  inset: 0;
+  width: min(100cqw, 118.1818cqh);
+  height: min(100cqh, 84.6154cqw);
+  margin: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* A shooting star: a short streak crossing the window (the line it ran along, 22 × 12 units). */
+.desk--stack > .desk__shooting {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk--stack > :is(.desk__sun-rays, .desk__cloud, .desk__star, .desk__shooting, .desk__cone, .desk__glow, .desk__leaves, .desk__steam) {
+    will-change: transform, opacity;
+  }
+
+  /* Around the sun's middle (94, 28). */
+  .desk--stack > .desk__sun-rays {
+    transform-origin: 36.1538% 12.7273%;
+  }
+
+  .desk--stack > .desk__cloud {
+    animation-name: desk-cloud-drift-layer;
+  }
+
+  .desk--stack > .desk__shooting {
+    animation: desk-shooting-layer 9s ease-in 2s infinite;
+  }
+
+  /* From the bottom of the leaves (36, 152). */
+  .desk--stack > .desk__leaves {
+    transform-origin: 13.8462% 69.0909%;
+  }
+
+  .desk--stack > .desk__steam {
+    animation-name: desk-steam-layer;
+  }
+}
+
+@keyframes desk-cloud-drift-layer {
+  to {
+    transform: translateX(3.8462%);
+  }
+}
+
+@keyframes desk-shooting-layer {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  1%,
+  7% {
+    opacity: 1;
+  }
+  8% {
+    transform: translate(5.9231%, 3.8182%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(5.9231%, 3.8182%);
+    opacity: 0;
+  }
+}
+
+@keyframes desk-steam-layer {
+  0% {
+    opacity: 0;
+    transform: translateY(2.7273%);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-3.6364%);
+  }
+}
+
 /* The tiny robot at home on the desk (RobotLab.tsx). It pops up, and while it
    waits for a click (sent home with "Hide"), a "click me!" tag bobs above it. */
 .lab__kid {
@@ -14846,26 +14942,30 @@ html {
   );
 }
 
-/* Seamless page changes (PageShift.tsx): the logo's hexagon, opening across the screen. */
+/* Seamless page changes (PageShift.tsx): the logo's hexagon, opening across the screen. A box on
+   the screen's middle, holding six thin bars (its sides); only transform and opacity move, so the
+   graphics card plays it alone (the hexagon used to be a drawing resized and redrawn, glow and all,
+   on every frame: a heavy page opening under it made it stutter). */
 .page-shift {
+  --ps-from: color-mix(in srgb, var(--accent) 92%, var(--bg));
+  --ps-to: color-mix(in srgb, var(--accent-2) 85%, var(--bg));
   position: fixed;
   z-index: 40;
-  overflow: visible;
+  width: 0;
+  height: 0;
+  opacity: 0;
   pointer-events: none;
-  fill: none;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-2) 45%, transparent));
   will-change: transform, opacity;
 }
 
-/* The theme's gradient, softened toward the page color so it never flashes. */
-.page-shift__from {
-  stop-color: color-mix(in srgb, var(--accent) 92%, var(--bg));
-}
-
-.page-shift__to {
-  stop-color: color-mix(in srgb, var(--accent-2) 85%, var(--bg));
+.page-shift__bar {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: 1px;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent-2) 45%, transparent);
+  will-change: transform;
 }
 
 /* Scroll signature (AxihexMark.tsx, navbar): the cyan pieces fly in and join as you scroll. */
@@ -17187,4 +17287,142 @@ html {
 .caps__list:not(.caps__list--live) .caps__preview *,
 .build-code:not(.build-code--live) .hero__code-caret {
   animation-play-state: paused;
+}
+
+/* ================================================================================================
+   Small loops that changed a shadow or a color on every frame (each a redraw), now the same look
+   on a layer of their own that only fades (no redraw):
+   - the glowing app in the Mobile preview (Capabilities.tsx): it still grows; its glow fades in
+     and out on its own layer;
+   - the chat preview's typing dots: they still hop; the cyan fades in over each dot;
+   - phones, the anatomy's layer buttons until the first pick (HeroMark.tsx): the brighter edge
+     fades in and out (inside the button now: its corners clip anything outside).
+   ================================================================================================ */
+@keyframes cv-app {
+  50% {
+    scale: 1.15;
+  }
+}
+
+@keyframes cv-app-glow {
+  50% {
+    opacity: 1;
+  }
+}
+
+.cv-phone__apps > i:nth-child(5) {
+  position: relative;
+}
+
+.cv-phone__apps > i:nth-child(5)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: 0;
+  animation: cv-app-glow 2.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes cv-dot {
+  40% {
+    translate: 0 -3px;
+  }
+}
+
+@keyframes cv-dot-tint {
+  40% {
+    opacity: 1;
+  }
+}
+
+.cv-chat__dots > i {
+  position: relative;
+  will-change: translate;
+}
+
+.cv-chat__dots > i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-2);
+  opacity: 0;
+  animation: cv-dot-tint 1.2s ease-in-out infinite;
+  animation-delay: inherit;
+}
+
+@media (max-width: 720px) {
+  .layer-figure:not([data-touched]) .layer-switch input:not(:checked) + span {
+    animation: none;
+  }
+
+  .layer-figure:not([data-touched]) .layer-switch input:not(:checked) + span::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent),
+      inset 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    animation: layer-nudge-glow 2.4s ease-in-out infinite;
+    animation-delay: inherit;
+  }
+
+  .layer-figure:not([data-touched]) .layer-switch label:nth-of-type(2) input:not(:checked) + span::before { animation-delay: 0.3s; }
+  .layer-figure:not([data-touched]) .layer-switch label:nth-of-type(3) input:not(:checked) + span::before { animation-delay: 0.6s; }
+}
+
+@keyframes layer-nudge-glow {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Paused like before: off screen (the previews and the anatomy), lite phones, no animations. */
+.caps__list:not(.caps__list--live) .caps__preview *::after,
+.layer-figure:not([data-onscreen]) .layer-switch span::before,
+:root[data-lite] .cv-phone__apps > i::after,
+:root[data-lite] .cv-chat__dots > i::after {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-phone__apps > i::after,
+  .cv-chat__dots > i::after,
+  .layer-switch span::before {
+    animation: none;
+  }
+}
+
+/* The anatomy's three layer buttons (HeroMark.tsx): all the same size, a third of the switch each.
+   Each button is the measure of its own word: the words share one size, set so that the longest,
+   "Infrastructure" (about 6.7 times the type size wide), keeps at least 12px of room on each side of
+   its button, on every screen. Up to the size they had on wide screens. */
+.layer-switch label {
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.layer-switch label span {
+  padding: 0 4px;
+  font-size: clamp(0.62rem, (100cqi - 24px) / 6.9, 0.92rem);
+}
+
+/* Narrow phones: a little more width for the three buttons (the card's sides and the switch's own
+   spacing a touch tighter), so their words stay a readable size. */
+@media (max-width: 400px) {
+  .layer-figure {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .layer-switch {
+    gap: 2px;
+    padding: 2px;
+  }
 }
