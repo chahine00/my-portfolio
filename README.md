@@ -20,7 +20,8 @@ While `npm run dev` is running, saving a file updates the browser right away.
 index.html                  The single HTML page. It has an empty <div id="root">.
 public/                     Files served as they are: photos, logos, the CV, icons.
 scripts/make-thumbs.sh      Makes the small card photos (run it after adding photos).
-apps-script/contact-form.gs The Google Apps Script that emails contact-form messages.
+lambda/contact-form/        The AWS Lambda that emails contact-form messages and the
+                            auto-reply (deploy with its deploy.sh).
 src/
   main.tsx                  Entry point: puts <App /> inside #root.
   app/App.tsx               The pages and their addresses (routes).
