@@ -69,6 +69,15 @@ gzip_comp_level 5;
 gzip_min_length 1024;
 gzip_types text/css application/javascript application/json application/xml text/xml text/plain image/svg+xml;
 
+# Brotli (15-20% smaller than gzip; the others still get gzip). Needs the modules:
+#   sudo apt install libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static
+# The build writes a ready-made .br copy of each text file (scripts/brotli-plugin.ts): sent as is.
+brotli on;
+brotli_comp_level 5;
+brotli_min_length 1024;
+brotli_types text/css application/javascript application/json application/xml text/xml text/plain image/svg+xml;
+brotli_static on;
+
 # Files with a hash in their name never change: let browsers keep them for a year.
 location ^~ /assets/ {
     add_header Cache-Control "public, max-age=31536000, immutable";
