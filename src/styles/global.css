@@ -12383,6 +12383,103 @@ a {
   animation-duration: 10s;
 }
 
+/* The orbit's light as runners (PillarHive.tsx): a train of short glowing pieces, each its own small
+   layer moving along the orbit (offset-path), so nothing is redrawn as it runs (the dashed line
+   above was redrawn with its glow on every frame). Together they bend round the corners like the
+   line, with the same length, place and timing (4.2s a lap, in step with the cells' twinkle; a
+   slow 10s glide, dimmed, while reading). Browsers that can't move along a path keep the line. */
+.hive__runway {
+  display: none;
+}
+
+@supports (offset-path: path('M0 0 L1 1')) {
+  .hive__orbit-light {
+    display: none;
+  }
+
+  .hive__runway {
+    --dur: 4.2s;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100px;
+    height: 92px;
+    transform: scale(var(--hs, 1));
+    transform-origin: 0 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+
+  .hive:not(.hive--opened) .hive__runway {
+    opacity: 0.011;
+  }
+
+  .hive--opened .hive__runway {
+    transition: opacity 1.3s ease 0.9s;
+  }
+
+  .hive--reading .hive__runway {
+    --dur: 10s;
+    opacity: 0.35;
+  }
+
+  .hive__runner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.5px;
+    height: 1.1px;
+    border-radius: 0.55px;
+    background: var(--accent-2);
+    box-shadow: 0 0 2.5px var(--accent-2);
+    offset-rotate: auto;
+    offset-distance: calc(var(--f) * 100%);
+    will-change: transform, offset-distance;
+  }
+
+  .hive--settled .hive__runner {
+    animation: hive-run var(--dur) linear calc(var(--f) * -1 * var(--dur)) infinite;
+  }
+
+  .hive[data-away] .hive__runner {
+    animation-play-state: paused;
+  }
+
+  :root[data-theme='light'] .hive__runner {
+    height: 1.2px;
+    background: var(--accent);
+    box-shadow: 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme='dark']) .hive__runner {
+      height: 1.2px;
+      background: var(--accent);
+      box-shadow: 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+  }
+
+  :root[data-lite] .hive__runner {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes hive-run {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hive__runway {
+    display: none !important;
+  }
+}
+
 /* ------------------------------------------------------------------------------------------------
    The Studio page (StudioPage.tsx): each section gets its own shape, so the page doesn't read as
    one long stack of identical boxes. Same text everywhere, only the layout changes.

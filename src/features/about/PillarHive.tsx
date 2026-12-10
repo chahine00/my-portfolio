@@ -55,6 +55,17 @@ const orbit =
     })
     .join(' ') + ' Z'
 
+// The orbit's line of light, as a train of short glowing pieces moving along it (global.css,
+// hive__runner): each its own small layer, so nothing is redrawn as it runs, and together they bend
+// round the corners like the line. The line is 0.9 of the orbit's 6 sides; at the start its middle
+// is just past the start (0.02 of a side), as in the line's own animation. "f": where each piece
+// starts, as a share of the way round.
+const RUNNERS = 8
+const runnerStarts = Array.from({ length: RUNNERS }, (_, k) => {
+  const f = 0.02 / 6 - 0.45 / 6 + ((k + 0.5) * 0.9) / 6 / RUNNERS
+  return (f + 1) % 1
+})
+
 // How long each pillar shows by itself (also the progress bar's length, --hive-step in CSS).
 const STEP_MS = 3400
 
@@ -115,6 +126,16 @@ function PillarHive() {
     }
   }, [opened])
   const hiveRef = useRef<HTMLDivElement>(null)
+  // The runners' track is 100 × 92 px, scaled to the hive: "--hs", one unit of the hive in pixels.
+  useEffect(() => {
+    const hive = hiveRef.current
+    if (!hive) return
+    const measure = () => hive.style.setProperty('--hs', (hive.clientWidth / 100).toFixed(4))
+    measure()
+    const resized = new ResizeObserver(measure)
+    resized.observe(hive)
+    return () => resized.disconnect()
+  }, [])
 
   // A small play: clicking the Axihex hexagon in the middle sends its mark and name flying toward
   // the visitor, big in the middle of the screen (a moment's pull back first, as if from far away),
@@ -280,6 +301,13 @@ function PillarHive() {
           <path className="hive__orbit-track" d={orbit} />
           <path className="hive__orbit-light" d={orbit} pathLength={6} />
         </svg>
+        {/* The same light, where the browser can move a part along a path (most today): drawn once
+            and only moved (global.css shows one or the other). */}
+        <div className="hive__runway" aria-hidden="true">
+          {runnerStarts.map((f, k) => (
+            <span key={k} className="hive__runner" style={{ offsetPath: `path('${orbit}')`, '--f': f.toFixed(4) } as CSSProperties} />
+          ))}
+        </div>
 
         {/* The center: the Axihex mark itself. */}
         {/* Clicking it plays the small play above (playCore). A pointer toy only: the pillars are
